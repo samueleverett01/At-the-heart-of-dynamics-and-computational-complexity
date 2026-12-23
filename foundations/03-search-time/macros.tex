@@ -1,0 +1,126 @@
+\DeclareMathOperator{\len}{length}
+\DeclareMathOperator{\comp}{comp}
+\DeclareMathOperator{\interior}{int}
+\DeclareMathOperator{\Id}{Id}
+\DeclareMathOperator{\NW}{NW}
+\DeclareMathOperator{\Per}{Per}
+\DeclareMathOperator{\precision}{prec} % precision
+\DeclareMathOperator{\Size}{size}
+\DeclareMathOperator{\poly}{poly}
+\DeclareMathOperator{\image}{Im}
+\DeclareMathOperator{\Pythic}{Pythic}
+\DeclareMathOperator{\Telic}{Telic}
+\DeclareMathOperator{\BSS}{BSS}
+\DeclareMathOperator{\Time}{Time}
+\DeclareMathOperator{\Queries}{Queries}
+\DeclareMathOperator{\One}{\textbf{1}}
+\DeclareMathOperator{\Diff}{Diff}
+\DeclareMathOperator{\Top}{top}
+\DeclareMathOperator{\Vol}{vol}
+\DeclareMathOperator{\Span}{span}
+
+%---------SCR---------
+
+\newcommand{\scrH}{\mathscr{H}}
+
+%---------letters----------
+\renewcommand{\AA}{\mathbb{A}}
+\newcommand{\BB}{\mathbb{B}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\DD}{\mathbb{D}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\GG}{\mathbb{G}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\II}{\mathbb{I}}
+\newcommand{\JJ}{\mathbb{J}}
+\newcommand{\KK}{\mathbb{K}}
+\newcommand{\LL}{\mathbb{L}}
+\newcommand{\MM}{\mathbb{M}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\OO}{\mathbb{O}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\renewcommand{\SS}{\mathbb{S}}
+\newcommand{\TT}{\mathbb{T}}
+\newcommand{\UU}{\mathbb{U}}
+\newcommand{\VV}{\mathbb{V}}
+\newcommand{\WW}{\mathbb{W}}
+\newcommand{\XX}{\mathbb{X}}
+\newcommand{\YY}{\mathbb{Y}}
+\newcommand{\ZZ}{\mathbb{Z}}
+
+% complexity class macros
+\newcommand{\ccBPP}{\textsf{\upshape BPP}}
+\newcommand{\ccEXPTIME}{\textsf{\upshape EXPTIME}}
+\newcommand{\ccNEXPTIME}{\textsf{\upshape NEXPTIME}}
+\newcommand{\ccPSPACE}{\textsf{\upshape PSPACE}}
+\newcommand{\ccFPSPACE}{\textsf{\upshape FPSPACE}}
+\newcommand{\ccL}{\textsf{\upshape L}}
+\newcommand{\ccP}{\textsf{\upshape P}}
+\newcommand{\ccNP}{\textsf{\upshape NP}}
+\newcommand{\ccCoNP}{\textsf{\upshape coNP}}
+\newcommand{\ccPpoly}{\textsf{\upshape P/poly}}
+\newcommand{\ccNC}{\textsf{\upshape NC}}
+\newcommand{\ccAC}{\textsf{\upshape AC}}
+\newcommand{\ccDTIME}{\textsf{\upshape DTIME}}
+\newcommand{\ccTIME}{\textsf{\upshape TIME}}
+\newcommand{\ccA}{\textsf{\upshape A}}
+\newcommand{\ccB}{\textsf{\upshape B}}
+\newcommand{\ccD}{\textsf{\upshape D}}
+\newcommand{\ccG}{\textsf{\upshape G}}
+\newcommand{\ccT}{\textsf{\upshape T}}
+\newcommand{\ccC}{\textsf{\upshape C}}
+\newcommand{\ccE}{\textsf{\upshape E}}
+\newcommand{\ccH}{\textsf{\upshape H}}
+\newcommand{\ccM}{\textsf{\upshape M}}
+\newcommand{\ccN}{\textsf{\upshape N}}
+\newcommand{\ccR}{\textsf{\upshape R}}
+\newcommand{\ccK}{\textsf{\upshape K}}
+\newcommand{\ccV}{\textsf{\upshape V}}
+\newcommand{\ccU}{\textsf{\upshape U}}
+\newcommand{\ccPPT}{\textsf{\upshape PPT}}
+\newcommand{\ccSAT}{\textsf{\upshape SAT}}
+\newcommand{\ccFP}{\textsf{\upshape FP}}
+\newcommand{\ccFNP}{\textsf{\upshape FNP}}
+\newcommand{\ccTELIC}{\textsf{\upshape TELIC}}
+\newcommand{\ccOTELIC}{\mathcal{O}\textsf{\upshape --TELIC}}
+\newcommand{\ccPYTHIC}{\textsf{\upshape PYTHIC}}
+
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cZ}{\mathcal{Z}}
+
+
+% ----- Delimiters ----
+\newcommand{\paren}[1]{\left( #1 \right)}
+\newcommand{\brac}[1]{\left[ #1 \right]}
+\newcommand{\set}[1]{\left\{ #1 \right\}}
+\newcommand{\parencond}[2]{\left( #1 \;\middle\vert\; #2 \right)}
+
+
+

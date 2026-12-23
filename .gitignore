@@ -1,0 +1,31 @@
+# Local working material and editor settings
+/telic-problems.zip
+/telic-problems-public.zip
+.build/
+.DS_Store
+.agents/
+.aws/
+.claude/
+.codex/
+.env
+.env.*
+.ssh/
+.vscode/
+*.pages
+
+# Lean toolchains, dependencies and build products
+.elan/
+.lake/
+
+# TeX intermediates. Keep the reader editions of the papers.
+*.aux
+*.bbl
+*.blg
+*.dvi
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+!*.pdf

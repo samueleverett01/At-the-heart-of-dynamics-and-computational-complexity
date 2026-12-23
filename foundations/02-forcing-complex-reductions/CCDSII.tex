@@ -1,0 +1,1225 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,graphicx,mathtools,amsthm,microtype,mathrsfs,crossreftools,color,amsmath,setspace,geometry}
+
+%\geometry{margin=3cm} % good for 10pt
+\geometry{margin=1in,footskip=30pt}
+\UseMicrotypeSet[expansion]{basictext} % Avoid late font expansion with amsart.
+
+\definecolor{darkblue}{rgb}{0.1,0,0.5}
+\usepackage[hypertexnames=false,linktocpage=true,colorlinks,linkcolor=darkblue,anchorcolor=green,citecolor=darkblue]{hyperref}
+
+\usepackage{thmtools}
+\usepackage[noabbrev,capitalise]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{claim}[theorem]{Claim}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\AtEndEnvironment{remark}{\hfill$\blacktriangleleft$}
+\newtheorem{example}[theorem]{Example}
+\AtEndEnvironment{example}{\hfill$\blacktriangleleft$}
+
+\input{macros.tex}
+
+\title[Correspondences in computational and dynamical complexity II]{Correspondences in computational and dynamical complexity II: entropy and telic search reductions}
+\author{Samuel Everett}
+\address{University of Chicago}
+\email{same@uchicago.edu}
+
+\begin{document}
+
+\begin{abstract}
+Let $F$ be a continuous map of the unit interval and $g$ a homeomorphism of the interval, both computable in the Blum--Shub--Smale model.
+Given a closed sub-interval $J$ and a positive integer $n$ in unary, we study the problem of determining whether there is a dyadic rational $x$ of precision $n^2$ such that $F^n(g(x))\in J$.
+We ask how the dynamics constrain reductions between the search versions of these problems. A \emph{natural search reduction} transforms the target interval, preserves $n$ and the yes/no answer, and requires every witness for the new instance to be a witness for the original one.
+We prove that a natural search reduction from $F$ to $T$ preserving all witnesses implies the entropy inequality $h_{\rm top}(F)\leq h_{\rm top}(T)$. In reducing to the identity, the minimum number of target intervals needed to preserve all witnesses in the worst case grows as $e^{nh_{\rm top}(F)+o(n)}$.
+We also give a bounded problem for a circle rotation for which every natural search reduction to the identity is necessarily discontinuous for all sufficiently large $n$. For the doubling map we prove a multiplication depth lower bound of $n^2/4-O(1)$ for branch-free arithmetic circuits with binary $+$ and $\times$ gates.
+\end{abstract}
+
+\maketitle
+
+\vfill
+%\setcounter{tocdepth}{1}
+{\small\tableofcontents}
+\vfill
+\newpage
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+A ``dynamical system'' is a mathematical formalization of a system that changes with time. It is common to speak informally of systems which exhibit simple behavior as ``regular'' and those which exhibit complicated behavior as ``chaotic.'' An obvious question to ask is whether there is a relationship between these two broad categories of dynamical systems, and ``easy'' and ``hard'' computational problems.
+The goal of this paper is to show that there is, in fact, a useful and meaningful relationship to be exploited here.
+% We make the foregoing question precise by considering, among other things, the topological entropy of a dynamical system and the forms of reduction admissible between certain computational problems coming from dynamical systems.
+
+In the first part of this work \cite{everett1} we associated with a dynamical system a collection of decision problems which we called \emph{telic problems}. Informally, given a region $J$ of the state space of the dynamical system and a positive integer $n$, is there a succinctly describable initial condition whose orbit is in $J$ after precisely $n$ time steps? In \cite{everett1} we studied what one could deduce about the dynamics of a system from a lower bound on the time required to decide one of its telic problems; this is pushed further in \cite{everett3}. Here we ask how the dynamics restrict the kinds of algorithms we can use to solve telic problems.
+
+Suppose, for instance, that we have at our disposal an efficient algorithm for solving telic problems coming from a particularly simple dynamical system. Can we use this algorithm to solve a telic problem coming from a more complicated system by suitably changing the target $J$? To see how such a reduction might come about, suppose $F$ and $T$ are transformations of the unit interval and $h$ is a homeomorphism conjugating $F$ to $T$, i.e.\ $h\circ F=T\circ h$. Then
+\[
+ F^n(x)\in J\iff T^n(h(x))\in h(J).
+\]
+Thus, if we make the corresponding change of initial conditions, we need only replace the target $J$ by $h(J)$.
+
+What is perhaps less obvious is that we can make use of this observation in the opposite direction. If the existence of a \emph{reduction} of a given form forces the two systems to share certain dynamical properties, \emph{we can use the classification theory of dynamical systems to rule out all reductions of this form at once}. We shall see, for example, that if we wish to preserve all the solutions of an instance of the first problem, a difference in topological entropy can force us to use exponentially many instances of the second.
+
+There is a sizable literature devoted to the computability and complexity of reachability questions and the computation of invariant sets \cite{blanc2026robustness,gracca2018computing,braverman2009constructing,braverman2006non,rojas2019computational,gracca2024robust}, as well as to questions of universality and simulation in dynamical systems \cite{moore1991generalized,cotler2024computational,koiran1999closed,bournez2013computation,cardona2021constructing,cardona2022turing,cardona2024hydrodynamic}. In particular, Blanc and Bournez \cite{blanc2026robustness} relate the space complexity of deciding reachability to the size of the perturbations under which the reachability relation is unchanged. In treating systems over the reals, they use the framework of computable analysis. Here we work in the Blum--Shub--Smale (BSS) model over $\RR$, in which we are given the endpoints of $J$ exactly and perform exact arithmetic at unit cost.
+
+%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Overview of main definitions and results}
+\newtheorem*{introdefinition}{Definition}
+
+For the purpose of this paper, a \emph{dynamical system} is a pair $(X,F)$ consisting of a compact metric space $X$ (the \emph{state space}) and a continuous transformation $F:X\to X$. To witness dynamical behavior, iterate $F$ on points $x\in X$, writing $F^n(x)$ for the $n$-fold composition of $F$ applied to $x$ (with $n\in\NN$, or $n\in\ZZ$ when $F$ is invertible).
+
+In this paper we consider primarily dynamical systems $(I, F)$ of the unit interval $I=[0,1]$ that are \emph{computable by Blum--Shub--Smale machines}. BSS-computable systems are those for which there exists a BSS-machine that on input $x\in I$ returns $F(x)\in I$. We require the number of steps taken by the machine to be bounded independently of $x$, and make the same assumption for the homeomorphisms of $I$ appearing below.
+
+Notice that if $F$ maps $I$ onto itself and we are free to choose any initial condition in $I$, the answer to our reachability question is always affirmative for nonempty $J=[a,b]$. As in \cite{everett1}, we restrict ourselves to a finite collection of initial conditions, increasing the precision with which we specify them as we increase the number of iterates.
+
+\begin{introdefinition}
+An \emph{algebraic telic problem}, or simply a \emph{telic problem} coming from a dynamical system $(I, F)$ is a decision problem contained in $\ccNP_\RR$, and defined as follows.
+Let $g:I\rightarrow I$ be a BSS-computable homeomorphism of the unit interval (e.g.\ a polynomial whose restriction to $I$ is a bijection).
+Let $I_m=\{p/2^m:p\in\ZZ,\ 0\leq p\leq 2^m\}$ denote the precision $m$ dyadic rationals contained in $I$.
+Then on length $n+2$ input $(a, b, 1,\dots,1)$ for $a, b \in I$ and $a\leq b$, decide whether there is a dyadic rational $y$ of precision $n^2$, i.e.\ $y \in I_{n^2}$, such that $F^n(g(y)) \in [a, b]$.
+We denote an algebraic telic problem coming from a dynamical system $(I, F)$ by $\ccRTELIC_{(I, F)}(g)$.
+\end{introdefinition}
+
+Consider, for example, the logistic map $F(x)=4x(1-x)$, and take $g(x)=x^2$. How might we go about finding an $x\in I_{n^2}$ for which $F^n(x^2)\in J$? A natural first attempt would be to reduce this problem to one coming from the trivial system $(I,\Id)$. To solve $\ccRSTELIC_{(I,\Id)}(\Id)$ we need only find a dyadic rational of precision $n^2$ in a given interval, if one exists. This we can do by binary search in time $O(n^2)$.
+
+We will also work with a variant of algebraic telic problems called \emph{bounded algebraic telic problems}, defined as follows.
+
+\begin{introdefinition}
+Let $(I, F)$ be a BSS-computable dynamical system and $g:I\rightarrow I$ a BSS-computable homeomorphism. Writing $1^n$ for the vector of $n$ ones, let $k:\NN\rightarrow\NN$ and $a:\NN\rightarrow[0,1/2]$ be functions for which $1^{k(n)}$ and $a(n)$ are computable in polynomial time by BSS-machines on input $1^n$.
+Then on length $n+1$ input $(c, 1,\dots,1)$ for $a(n)\leq c\leq 1-a(n)$, decide whether there is a precision $n^2$ dyadic rational $y \in I_{n^2}$ such that $F^{k(n)}(g(y)) \in [c-a(n), c+a(n)]$. Bounded algebraic telic problems are denoted $\ccRBTELIC_{(I, F)}(a, k, g)$.
+\end{introdefinition}
+
+We find the most success in studying the search versions of telic problems, in which a dyadic rational $y$ witnessing an affirmative answer is returned, and ``No'' is returned otherwise. Search versions of standard algebraic telic problems and bounded algebraic telic problems are denoted
+\[
+\ccRSTELIC_{(I, F)}(g) \text{ and } \ccRSBTELIC_{(I, F)}(a,k,g),\text{ respectively}.
+\]
+
+Suppose now that for a second dynamical system $(I,T)$ and homeomorphism $\hat g:I\rightarrow I$ we know how to solve $\ccRSTELIC_{(I,T)}(\hat g)$ in polynomial time, as is the case, for instance, whenever $T$ is monotone (\cref{propRotationInP}).
+A natural method for solving $\ccRSTELIC_{(I,F)}(g)$ is to reduce it to $\ccRSTELIC_{(I,T)}(\hat g)$ by changing the target interval $J$, leaving $n$ and the solution returned by the algorithm unchanged.
+
+Let $\cI$ label the collection of all points and closed intervals contained in $I$, represented as the convex subset of $\RR^2$ consisting of the points $(c,r)$ for which $0\leq r\leq 1/2$ and $r\leq c\leq 1-r$. Here $(c,r)$ corresponds to the interval $[c-r,c+r]$.
+
+\begin{introdefinition}
+A family of maps $\{\eta_n\}_{n=1}^\infty$, with each $\eta_n:\cI\rightarrow\cI$, is a \emph{level 3 natural search reduction} from $\ccRSTELIC_{(I,F)}(g)$ to $\ccRSTELIC_{(I,T)}(\hat g)$ provided that for all $x\in I_{n^2}$ and $J\in\cI$,
+\[
+ F^n(g(x))\in J\iff T^n(\hat g(x))\in\eta_n(J).
+\]
+\end{introdefinition}
+
+A central idea of this paper is that writing down the form of such a reduction comes very close to simply writing down the definition of a conjugacy of dynamical systems. Indeed, in the example of a conjugacy $h$ given above we need only put $\hat g=h\circ g$ and $\eta_n(J)=h(J)$, provided $h\circ g$ is computable in bounded time. Notice that the two instances have precisely the same solutions $x$, although the initial conditions $g(x)$ and $\hat g(x)$ may differ.
+
+We define stricter reductions (levels 1 and 2) in \cref{defSearchLevels}. At level 1 we take $g=\hat g$ and require that $\eta_n$ act on intervals by taking their images under a map of $I$. At level 2 we require the foregoing equivalence to hold for all $x\in I$. In a more permissive reduction (level 4) we require only the one-way implication
+\[
+ T^n(\hat g(x))\in\eta_n(J)\implies F^n(g(x))\in J,
+\]
+together with the requirement that if the original instance has a solution then so does the new one.
+Although focusing on the existence of \emph{reductions} between problems is an unusual approach, it is the right frame of mind to use in our setting.
+
+Our first theorem shows that if the topological entropy of $F$ exceeds that of $T$, no choice of $g$ and $\hat g$ will allow a level 1, 2, or 3 natural search reduction to go through. We place no restriction on the time required to compute the functions $\{\eta_n\}_{n=1}^\infty$ composing the reduction.
+
+\begin{theorem}[\cref{thmNoNaturalSearch}]\label{thmNoNaturalSearch1}
+Let $(I,F)$ and $(I,T)$ be dynamical systems, and let $g,\hat g:I\to I$ be homeomorphisms, all four maps computable in bounded time by BSS-machines. If $\ccRSTELIC_{(I,F)}(g)$ is reducible to $\ccRSTELIC_{(I,T)}(\hat g)$ by a level 1, 2, or 3 natural search reduction, then
+\[
+ h_{\rm top}(F)\leq h_{\rm top}(T).
+\]
+\end{theorem}
+
+Here $h_{\rm top}(F)$ denotes the topological entropy of $F$. For instance, the logistic map in our example has topological entropy $\log 2$, while the identity has topological entropy zero. Hence we cannot always find a single interval containing precisely those points of $I_{n^2}$ which are solutions to our problem. How many intervals do we need?
+
+More generally, let $Q_n$ be the least $q$ such that for each $J\in\cI$ there are intervals $J_1,\ldots,J_q$ for which
+\[
+ F^n(g(x))\in J\iff x\in J_1\cup\cdots\cup J_q\qquad(x\in I_{n^2}).
+\]
+
+\begin{theorem}[\cref{thmWitnessIntervals}]\label{thmWitnessIntervalsIntro}
+Let $(I,F)$ and $g$ be as in \cref{thmNoNaturalSearch1}. Then
+\[
+ \lim_{n\to\infty}\frac{1}{n}\log Q_n=h_{\rm top}(F).
+\]
+Moreover, a BSS-machine can solve $\ccRSTELIC_{(I,F)}(g)$ in time at most $e^{nh_{\rm top}(F)+o(n)}$.
+\end{theorem}
+
+Thus for the logistic map we need $2^{n+o(n)}$ intervals in the worst case. On the other hand, if we insist on using just one interval, how many solutions must we discard? In \cref{thmWitnessLoss} we show that for $g(x)=x^2$ and the fixed target $J=[0,1/2]$, any level 4 natural search reduction must discard a proportion of the solutions tending to one, even if we replace the identity by any interval map $T$ with $h_{\rm top}(T)<\log 2$.
+
+Our next theorem shows that even level 4 reductions can be forced to be highly irregular. It is stated for bounded algebraic search telic problems coming from dynamical systems of the circle $S^1=\RR/\ZZ$. On the circle we take the image of $[a,b]$ modulo one and replace $I_{n^2}$ by $\Gamma_{n^2}=I_{n^2}\setminus\{1\}$.
+
+Let $\rho$ be the Euclidean metric on $\RR^2$, and let $\cI_a\subset\RR^2$ denote the line segment consisting of the points $(c,a)$ corresponding to intervals $[c-a,c+a]\subseteq I$ of fixed radius $a$. In reducing between bounded problems with a common radius function $a$ we require $\eta_n:\cI_{a(n)}\rightarrow\cI_{a(n)}$. Recall that $\varphi:\RR^2\rightarrow[0,\infty)$ is \emph{lower semicontinuous} if $\varphi(z)\leq\liminf_{j\to\infty}\varphi(z_j)$ whenever $z_j\to z$.
+
+\begin{theorem}[\cref{thm:fixedPoint}]\label{thm:fixedPoint1}
+Let $F$ be an irrational circle rotation. There exist functions $a$ and $k$ for which a level 4 natural search reduction
+\[
+ \ccRSBTELIC_{(S^1,F)}(a,k,\Id)
+ \longrightarrow \ccRSBTELIC_{(S^1,\Id)}(a,\Id,\Id)
+\]
+exists, but for all sufficiently large $n$ the map $\eta_n:\cI_{a(n)}\to\cI_{a(n)}$ of any such reduction has no fixed point. In particular, none of the following conditions holds for such $n$.
+\begin{enumerate}
+\item $\eta_n$ is continuous.
+\item $\eta_n$ is non-expansive, i.e.\ $\rho(\eta_n(z),\eta_n(w))\leq\rho(z,w)$ for all $z,w\in\cI_{a(n)}$.
+\item There is a lower semicontinuous function $\varphi:\RR^2\rightarrow [0,\infty)$ such that
+\[
+\rho(z, \eta_n(z))\leq \varphi(z)-\varphi(\eta_n(z))
+\]
+for all $z \in \cI_{a(n)}$.
+\end{enumerate}
+\end{theorem}
+
+The continuity restriction alone in \cref{thm:fixedPoint1} rules out level 4 reductions realized by arithmetic circuit families with only $+$ and $\times$ gates. Both search problems in \cref{thm:fixedPoint1} are nevertheless solvable in polynomial time (rigid rotations of the circle are among the simplest systems).
+
+Finally, we consider what may be said about a circuit returning a solution to a search telic problem directly (this is essentially equivalent to reducing to the trivial system). For the doubling map $E_2(x)=2x\bmod 1$ and a particular piecewise linear homeomorphism $g$, a very small change in the location of a point target can force a large change in its unique solution. In \cref{thmCircuitDepth} we use this fact to obtain a lower bound of $n^2/4-O(1)$ on the multiplication depth of any branch-free arithmetic circuit with binary $+$ and $\times$ gates which maps $I$ into itself and returns a solution for every reachable point target.
+
+Notice we do not place emphasis on studying the \emph{complexity} of computing the functions $\{\eta_n\}_{n=1}^\infty$ composing the reductions. Rather, we aim to determine what mathematical structures they must take; if enough complicated structure is forced upon the $\{\eta_n\}$, this will imply complexity lower bounds.
+Additionally, the decision problems introduced in this paper are contained in $\ccNP_\RR$.
+Hence, to place our results into a deeper perspective, telic problems add texture to the notion of \emph{complexity} in dynamical systems: separations in the complexity of solving telic problems associated with distinct dynamical systems imply the systems are distinguished at a deep, logical level extending beyond any standard topological or analytic differences they may have.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Organization}
+This paper is the second in a collection \cite{everett1,everett3} that seeks to develop a bidirectional relationship between dynamical systems and computational complexity theory. In each paper we study a common class of decision problems coming from dynamical systems. Moreover, the papers are each self-contained and may be read in any order.
+
+In this paper, after the preliminaries in \cref{secPreliminaries}, we prove membership in $\ccNP_\RR$ in \cref{secRealTelic}. In \cref{secRealTelicReductions} we show that level 2 decision reductions always exist without a time bound, although in some cases no surjection suffices (\cref{thmRulingOutNaturalTelic}). In \cref{secSearchRed} we prove the entropy inequality, the circuit lower bound and the fixed point obstruction (\cref{thmNoNaturalSearch,thmCircuitDepth,thm:fixedPoint}).
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Acknowledgements}
+I would like to thank David Cash for the feedback and support throughout the rather long development of this project. I would like to thank Youming Qiao for helpful feedback on the exposition. I would finally like to thank the anonymous reviewers of this paper whose feedback helped to substantially improve its quality.
+This work was partially supported by the National Science Foundation Graduate Research Fellowship Program under Grant No. 2140001.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Preliminaries}\label{secPreliminaries}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Background on dynamical systems}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+We only state a few basic notions in this subsection, with less commonly used ideas presented as needed. If the reader wishes to obtain a more comprehensive background in dynamics, we suggest \cite{robinson1998dynamical,akin1993general}.
+
+In the broadest sense, a \emph{dynamical system} is any group or semigroup action $\phi:G\times X\rightarrow X$. The actions can be discrete, continuous or smooth. Accordingly, there is a deep theory for general groups, both amenable and non-amenable, discrete, and topological. However, the general theory is based in the initial study of the well understood $\ZZ$- and $\RR$-actions and their associated semigroup actions. In this paper we are concerned with the action of the nonnegative integers obtained by iterating a single continuous transformation $T:X\to X$. When $T$ is a homeomorphism this action extends to a $\ZZ$-action.
+
+In particular, whenever we say the pair $(X,T)$ is a dynamical system or simply a system, we mean $X$ is a compact metric space and $T$ is a continuous transformation. Unless otherwise specified, we take $X$ to be a compact subset of a Euclidean space with the induced metric. Continuity is understood with respect to the given metrics, and is uniform by compactness. In the case of the circle $S^1=\RR/\ZZ$ we take representatives in $[0,1)$ and use the metric
+\[
+ d(u,v)=\min\{|u-v|,1-|u-v|\}.
+\]
+In particular, the doubling map and circle rotations are continuous for this metric.
+
+Two continuous transformations $T:X \rightarrow X$ and $S:Y \rightarrow Y$ are  \emph{topologically conjugate}, or just \emph{conjugate}, if there exists a homeomorphism $h:X \rightarrow Y$ such that $h\circ T = S \circ h$. We say $h$ is a \emph{topological semi-conjugacy} or \emph{morphism} from $T$ to $S$ provided $h$ is continuous, onto, and $h\circ T = S \circ h$.
+If two systems are conjugate, they are considered essentially identical because most important measures of complexity (such as the entropy) are invariant under conjugacy.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Background on real complexity theory and the Blum--Shub--Smale model}\label{secBSS}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+For a proper source covering the basics of computational complexity theory see \cite{arora2009computational,papadimitriou}.
+We begin by defining a Blum--Shub--Smale (BSS) machine \cite{blum1989theory}. We refer the reader to \cite{blum2012complexity} for a comprehensive introduction to BSS-machines, and the corresponding theory of real computation, while \cite{meer1997survey} gives a nice survey of real structural complexity theory.
+
+Essentially, a Blum--Shub--Smale (BSS) machine is a Random Access Machine capable of performing the basic arithmetic operations at unit cost, with registers holding arbitrary real numbers. In more detail, a BSS-machine is a generalization of the standard Turing machine model with bit operations, and is instead capable of computing over arbitrary rings and fields. BSS-machines have a finite number of internal states, each of which corresponds to one of three types: (1) shift state: moving the head left or right, (2) branch state: changing states based on content of current cell, and (3) computation state: this state has a hard-wired function $f$ that reads the content $a$ of the current cell and replaces it with $f(a)$. When computing over $\RR$, $f$ is  a rational function of the form $g/h$ where $g$ and $h$ are polynomials.
+
+For completeness, we give the formal definition of Blum--Shub--Smale machines, although we do not work closely with the definition. We use the clear definition of BSS-machines over $\RR$ given by Meer and Michaux in their lucid paper \cite{meer1997survey}.
+
+\begin{definition}
+Let
+\[
+Y \subseteq \RR^\infty\coloneqq \bigcup_{d \in \NN}\RR^d.
+\]
+A \emph{BSS-machine $\ccM$ over $\RR$ with admissible input set $Y$} is defined by a finite set $J$ of instructions labeled by $1,\dots,N$, and a finite set of \emph{machine constants} denoted $\alpha_q$.
+A \emph{configuration} of $\ccM$ is a quadruple
+\[
+(n, i, j, x) \in J \times \NN \times \NN \times \RR^\infty,
+\]
+where $n$ denotes the currently executed instruction, $i$ and $j$ are addresses, and $x$ is the content of the registers of $\ccM$. We number instructions and copy addresses starting at $1$, reserving $x_0$ for the branch test. The initial configuration of $\ccM$'s computation on input $y \in Y$ is $(1, 1, 1, y)$. If $n = N$ and the actual configuration is $(N, i, j, x)$, the computation stops with output $x$. The instructions $\ccM$ can perform are as follows:
+\begin{enumerate}
+\item \textit{Computation:} $n:x_s \leftarrow x_k \circ_n x_l$ where $\circ_n$ is an operation in $\{+,-,\times,/\}$ (with nonzero divisor for division), or $n :x_s \leftarrow \alpha_q$ for machine constant $\alpha_q \in \RR$. The register $x_s$ is assigned the value $x_k \circ_n x_l$ or $\alpha_q$ respectively. The other registers remain unchanged. The next instruction will be $n+1$, and the copy registers are changed according to $i \leftarrow i+1$ or $i \leftarrow 1$ and similarly for $j$.
+\item \textit{Branching:} \emph{$n$: if $x_0 \geq 0$ goto $\beta(n)$ else goto $n+1$}, where $\beta(n) \in J$. The answer to the check determines the next instruction.
+\item \textit{Copying:} \emph{$n:x_i \leftarrow x_j$}. The ``read''-register is copied into the ``write''-register. The next instruction will be $n+1$.
+\end{enumerate}
+\end{definition}
+
+To any BSS-machine $\ccM$ over $Y$ corresponds the partial function $\Phi_\ccM:Y\rightarrow \RR^\infty$ computed by $\ccM$. This is called the \emph{input-output map}.
+In order to deal with complexity theoretic issues for BSS-machines, we must define appropriate cost measures for computation.
+
+\begin{definition}
+Let $x=(x_1,\ldots,x_k)\in\RR^k$. Then the \emph{size} of $x$ is defined as $\Size(x)\coloneqq k$. Then the size of the vector of $n$ ones $\One_n=1^n=(1,\ldots,1)$ is $\Size(\One_n)=n$.
+
+Let $\ccM$ be a BSS-machine over $Y\subseteq \RR^\infty$, and $y \in Y$. The \emph{running time} of $\ccM$ on $y$ is defined by
+\[
+\Time_\ccM(y)\coloneqq \begin{cases}
+\text{Number of operations executed by $\ccM$ if $\Phi_\ccM(y)$ is defined},\\
+\infty \text{ otherwise}.
+\end{cases}
+\]
+If $f:\NN\rightarrow \NN$, we say $\ccM$ computes $\Phi_\ccM$ in \emph{$f$-time} or \emph{in time $f$} if on every input $x$ we have $\Time_\ccM(x) \leq f(\Size(x))$.
+\end{definition}
+
+We shall say  a machine $\ccM$ over $\RR$ is a \emph{polynomial time} machine on $Y \subseteq \RR^\infty$ if there are positive integers $c$ and $q$ such that $\Time_\ccM(y) \leq c(\Size(y))^q$ for all $y \in Y$. Then a map $\varphi:X\rightarrow Y \subseteq \RR^\infty$ is said to be a \emph{$p$-morphism} over $\RR$, or \emph{polynomial time computable}, if $\varphi$ is computable by a polynomial time machine on $X$.
+
+Notice the definitions of size and run-time are independent of the magnitude of the real numbers contained in the ``tape cells" of the machine.
+Moreover, the cost of any basic operation is 1, no matter what the operands are.
+In fact this can lead to a number of peculiar results, breaking from the intuition of the Turing model; this has motivated the introduction of alternate measures of complexity (see the foregoing references).
+
+The \emph{halting set} of $\ccM$ is the set of all inputs $y$ for which $\Phi_\ccM(y)$ converges (is defined).
+A \emph{decision problem} over $\RR$ is a set $S\subseteq\RR^\infty$. Its decidability and complexity are measured by the computability and complexity of its characteristic function $\chi_S$, which takes the value $1$ on $S$ and $0$ elsewhere.
+In keeping with tradition, we are most interested in \emph{structured} decision problems.
+Let $A \subseteq B \subseteq \RR^\infty$.
+A pair $(B, A)$ is called a \emph{structured decision problem}, and is \emph{decidable} if and only if there exists a BSS-machine $\ccM$ with admissible input set $B$, such that $\Phi_\ccM$ is the characteristic function of $A$ in $B$. Then $\ccM$ is said to \emph{decide} the decision problem $(B, A)$.
+
+Notice if we suppose (as we do unless stated otherwise) that the set of problem instances $B$ is decidable over $\RR$, then $A$ is computable if and only if $\chi_{A}$ is. Thus, we freely use \emph{decision problem} to denote either a structured or an unstructured problem.
+
+\begin{definition}
+A decision problem $(B, A)$ with $A \subseteq B \subseteq \RR^\infty$ belongs to the class $\ccP_\RR$ (\emph{deterministic polynomial time}) if and only if there exists a BSS-machine $\ccM$ with admissible input set $B$ and constants $k \in \NN$, $c>0$ such that $\ccM$ decides $(B, A)$ and for all $y \in B$, $\Time_\ccM(y) \leq c\cdot \Size(y)^k$.
+\end{definition}
+
+\begin{definition}
+A decision problem $(B, A)$ with $A \subseteq B \subseteq \RR^\infty$ belongs to the class $\ccNP_\RR$ (\emph{non\-de\-ter\-min\-is\-tic polynomial time}) if and only if there exists a BSS-machine $\ccM$ with admissible input set $B \times \RR^\infty$ and constants
+$k \in \NN$,
+$c>0$
+such that the following conditions hold:
+$\Phi_\ccM(y, z) \in \{0,1\}$, $\Phi_\ccM(y, z) =1 \implies y \in A$, and
+\[
+\forall y \in A, \exists z \in \RR^\infty, \text{ such that } \Phi_\ccM(y, z) = 1 \text{ and } \Time_\ccM(y, z) \leq c \cdot \Size(y)^k.
+\]
+\end{definition}
+
+The nondeterminism in the definition of $\ccNP_\RR$ refers to the vector $z$---it is the certificate or ``guess" that proves $y \in A$ in polynomial time (there is no indication of how to obtain the certificate).
+Similarly to the classical setting, $\ccP_\RR \subseteq \ccNP_\RR$, and it is a central question whether $\ccP_\RR = \ccNP_\RR$. In addition, all problems in $\ccNP_\RR$ are solvable in deterministic singly exponential time \cite{blum1989theory}.
+
+We conclude this section by introducing the crucial concept of a reduction between decision problems.
+
+\begin{definition}
+Let $(B_1, A_1)$ and $(B_2, A_2)$ be decision problems.
+We shall say $(B_2, A_2)$ is \emph{reducible in polynomial time} to $(B_1, A_1)$ if and only if there exists a BSS-machine $\ccM$ over $B_2$ such that $\Phi_\ccM(B_2) \subseteq B_1$, $\Phi_\ccM(y) \in A_1 \iff y \in A_2$, and $\ccM$ halts in polynomial time. This is denoted as $(B_2, A_2) \leq_\RR (B_1,A_1)$. A decision problem $(B, A)$ in $\ccNP_\RR$ is \emph{$\ccNP_\RR$-complete} if and only if every other problem in $\ccNP_\RR$ reduces to $(B, A)$ in polynomial time.
+\end{definition}
+
+Although search problems in the BSS model do not have the same meaning as in the Turing model on account of computability issues, we successfully work with the concept, giving a definition in the body of the paper.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Algebraic telic problems}\label{secRealTelic}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Let $\DD$ denote the set of \emph{dyadic rational numbers}; the numbers $y \in \DD$ have form $y = p/2^r$ for some integers $p$ and $r \geq 0$.
+Let $\DD_r = \{m \cdot 2^{-r} : m \in \ZZ\}$ denote the collection of dyadic rationals with precision $r$.
+If $J \subset \RR$, let $J_r = J \cap \DD_r$. We call $J_r$ the \emph{$r$-discretization of the set $J$}.
+
+Let $I=[0,1]$, and let $F:I\rightarrow I$ be a transformation computable by a BSS-machine $\ccM$, so $\Phi_\ccM(x)=F(x)$ for all $x\in[0,1]$. Since a BSS-machine can compute rational functions $f/g$ of its operands, where $f$ and $g$ are hard-wired polynomials, and branching is allowed, it is clear that standard dynamical systems of the interval, such as quadratic maps, piecewise linear dynamical systems such as the tent map, as well as other systems like the doubling map and circle rotations (implemented as $2x\bmod 1$ or $x+\alpha\bmod 1$) can all be computed in bounded time by BSS-machines. We say such systems $(I,F)$ are computable by BSS-machines.
+
+More generally, we will say a function $f:X\rightarrow Y$, $X\subseteq\RR^d$, $Y\subseteq\RR^m$, is \emph{computable by a BSS-machine} if there exists a BSS-machine $\ccM$ such that $\Phi_\ccM(x)=f(x)$ for all $x\in X$. As in the introduction, in obtaining complexity bounds we require that the number of steps taken by a BSS-machine computing any one of the fixed maps be bounded independently of $x$.
+
+Here $I_r=\DD_r\cap[0,1]$ denotes the $r$-discretization of the unit interval. Notice that $I_r$ contains $2^r+1$ points, two of which, namely $0$ and $1$, represent the same point of the circle. Thus on the circle we take $\Gamma_r=\DD_r\cap[0,1)$, which contains $2^r$ points. Putting $q(t)=t\bmod 1$, we interpret the target $[a,b]$ as $q([a,b])$, retaining $a,b$ as part of the instance. In particular, $0\in q([a,1])$ and $q([1,1])=q([0,0])$. Since a homeomorphism of $I$ permutes the endpoints, it induces a homeomorphism of the circle.
+
+We now define \emph{algebraic telic problems}. Recalling the intuition from the introduction, a telic problem is essentially a reachability problem asking whether some collection of points intersects with a target subset in state space after the dynamical system has evolved for $n$ time-steps.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{definition}[Algebraic telic problems]\label{defRtelic}%%%%%%%%%%%%
+Let $(I, F)$ be a dynamical system computable in bounded time by a BSS-machine $\ccM$. Let $\cB\subseteq \RR^\infty$ be the set $\cB = \cup_{n=1}^\infty \cB^{(n)}$ where
+\[
+\cB^{(n)} = \{(a,b)\in I^2:a\leq b\} \times \prod_{j=1}^n \{1\},
+\]
+each of which is interpreted as a subset of $\RR^{n+2}$; if $y \in \cB^{(n)}$ then $\Size(y) = n+2$.
+Let $g:I \rightarrow I$ be a homeomorphism of $I$ computable in bounded time by a BSS-machine, and define
+\[
+\cA^{(n)}=\{(a,b,1^n)\in\cB^{(n)}:\exists s\in I_{n^2}\text{ such that }F^n(g(s))\in[a,b]\}.\mbox{\footnotemark}
+\]
+\footnotetext{The choice of $n^2$ for $I_{n^2}$ is arbitrary for the purposes of \cref{lemRealTelicNP}. In place of $n^2$ we can take any strictly increasing function $l(n)\geq n$ for which $\One_{l(n)}$ can be computed in polynomial time on input $\One_n$. We will make use of the rate of growth of the precision in \cref{secSearchRed}.}
+Let $\cA = \cup_{n=1}^\infty \cA^{(n)}$.
+An \emph{algebraic telic problem} coming from a BSS-computable one-dimensional dynamical system $(I,F)$ is the structured decision problem $\ccRTELIC_{(I,F)}(g)\coloneqq(\cB,\cA)$.\footnote{The word \emph{telic} comes from the Greek word \emph{telos} for end/goal, or ``reaching a goal,'' which aptly characterizes the problems considered in this paper as a class of reachability problems.} On the circle we replace $I_{n^2}$ by $\Gamma_{n^2}$ and $[a,b]$ by $q([a,b])$.
+\end{definition}%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Let $\cG$ be the class of all homeomorphisms of the unit interval computable in bounded time by BSS-machines. Put
+\[
+\Telic_{(I,F)}=\{\ccRTELIC_{(I,F)}(g):g\in\cG\}.
+\]
+
+\begin{lemma}\label{lemRealTelicNP}
+Let $(I,F)$ be a BSS-computable system as in \cref{defRtelic}. Then $\Telic_{(I,F)}\subseteq\ccNP_\RR$. The same holds on the circle.
+\end{lemma}
+\begin{proof}
+We construct a verifier BSS-machine $\ccN$ for a fixed algebraic telic problem $\ccRTELIC_{(I,F)}(g)$, $g\in\cG$.
+
+Let $\ccN$ be a BSS-machine with admissible input set $\cB\times\RR^\infty$ that operates as follows. On input $(x,y)\in\cB\times\RR^\infty$, $x=(a,b,1^n)$, begin by checking if $y\in I_{n^2}$ where $n=\Size(x)-2$. This can be checked in $O(n^2)$ time by the following standard procedure.
+\begin{enumerate}
+\item First check whether $y$ is a single real number, and reject if it is not or if $y<0$ or $y>1$. In the case of the circle also reject if $y=1$.
+\item Otherwise continue, setting $z\leftarrow y$ ($z\leftarrow 0$ if $y=1$) and loop $n^2$ times performing the following operations. Put $z\leftarrow 2z$, then if $z\geq 1$ put $z\leftarrow z-1$. After the loop has terminated, reject if $z\neq 0$.
+\item Continue by computing $F^n(g(y))$, and accept if and only if $a\leq F^n(g(y))\leq b$, using $q([a,b])$ for the membership test on the circle.
+\end{enumerate}
+Indeed, after the loop has terminated $z$ is just the fractional part of $2^{n^2}y$. Moreover, since computing $g(y)$ and computing a single iteration of $F$ both take bounded time, the last step is an $O(n)$ operation. Thus $\ccRTELIC_{(I,F)}(g)$ belongs to the class $\ccNP_\RR$.
+\end{proof}
+
+There are many systems $(I,F)$ for which $\Telic_{(I,F)}\subseteq\ccP_\RR$. For the following systems we can also find a witness in polynomial time.
+
+\begin{proposition}\label{propRotationInP}
+Let $F$ be a monotone map of $I$ or an isometry of $S^1$. For every $g\in\cG$ the associated algebraic telic problem belongs to $\ccP_\RR$, and its search version is solvable in polynomial time.
+\end{proposition}
+\begin{proof}
+Notice that since $g$ is either increasing or decreasing, it preserves or reverses the order of $I$ with respect to $\leq$, i.e.\ either $a\leq b\implies g(a)\leq g(b)$, or $a\leq b\implies g(b)\leq g(a)$. Hence, if $F$ is monotone, so is $F^n\circ g$. It follows that determining whether there is an $s\in I_{n^2}$ such that $F^n(g(s))\in[a,b]$ reduces to performing a binary search over the space of precision $n^2$ dyadic rationals $I_{n^2}$. Indeed, supposing $F^n\circ g$ is nondecreasing, we simply find the first $s$ for which $a\leq F^n(g(s))$, if one exists, and check whether $F^n(g(s))\leq b$. If $F^n\circ g$ is nonincreasing we reverse the order of the search. Each of the $O(n^2)$ comparisons involves computing $n$ iterations of $F$, an $O(n)$ operation.
+
+Now a circle rotation need not preserve the order of the representatives in $[0,1)$. However, if $F(x)=x+\beta\bmod 1$, then $F^n(g(s))\in q([a,b])$ if and only if $q(g(s))\in q([a-n\beta,b-n\beta])$. The latter set, written in terms of its representatives in $I$, is the union of at most two closed intervals (we include both $0$ and $1$ whenever it contains $q(0)$). Thus we need only perform the foregoing binary search on $\Gamma_{n^2}$ with the monotone function $g$ at most twice. The only other isometries of the circle are the reflections $F(x)=\beta-x\bmod 1$, in which case we leave the target alone for $n$ even and replace it by $q([\beta-b,\beta-a])$ for $n$ odd.
+\end{proof}
+
+It is often the case in the Boolean model of computation that search and decision problems are closely connected or equivalent in an appropriate sense, i.e.\ through search to decision reductions as found in $\ccSAT$.
+However, when working with real numbers at perfect precision search problems cannot be expected to be computable in general---instead one must study approximation algorithms. One example is finding zeros of polynomials. This generally leads to issues of numerical analysis. See \cite{blum2012complexity} for discussion.
+
+On the other hand, the search version of telic problems is clearly computable, since a certificate is just a dyadic rational taken from some finite set of candidates. Moreover, we find it useful to work with search (function) problems when studying complexity theoretic issues of telic problems. For this reason we take a moment to formalize this notion.
+
+\begin{definition}
+A \emph{search problem} over $\RR$ is a polynomially bounded (in the size of inputs) and polynomially decidable (by a BSS-machine) relation  $R\subseteq \RR^\infty \times \RR^\infty$. As in the classical setting, given an input $x \in \RR^\infty$, the task is to find a $y \in \RR^\infty$ such that $(x, y) \in R$, and return ``No" if no such $y$ exists. Let $\ccFNP_\RR$ denote the class of all polynomially bounded relations $R$ that are BSS-decidable in polynomial time. We let $\ccRSTELIC_{(I, F)}(g) \subseteq \RR^\infty \times \RR^\infty$ denote the search version of the telic problem $\ccRTELIC_{(I, F)}(g)$.
+\end{definition}
+Reductions between search (function) problems in $\ccFNP_\RR$ are defined as in the classical case. We say a search problem $\cQ$ reduces in polynomial time to a search problem $\cW$ if there are functions $R$ and $S$, both computable in polynomial time by a BSS-machine, such that for any inputs $x,z\in\RR^\infty$, if $x$ is an instance of $\cQ$, then $R(x)$ is an instance of $\cW$, and if $z$ is a correct output of $R(x)$, then $S(z)$ is a correct output of $x$. This includes the output ``No''. In the natural search reductions below we take $S(z)=z$.
+
+An immediate corollary of \cref{lemRealTelicNP} is
+\begin{corollary}
+Let $(I, F)$ be a system as in \cref{lemRealTelicNP}. Then $\ccRSTELIC_{(I, F)}(g) \in \ccFNP_\RR$ for all $g \in \cG$.
+\end{corollary}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Natural reductions between algebraic telic problems}\label{secRealTelicReductions}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+In this section we show that natural classes of reductions between decision versions of algebraic telic problems can be entirely ruled out. We interpret these results as rigorous means of saying that reductions between certain telic problems are forced to take a complicated form, since reductions with simple or obvious structure do not exist. This section serves as a prerequisite to \cref{secSearchRed}, in which we obtain stronger results in the case of search versions of algebraic telic problems.
+
+\begin{remark}
+Emphasizing the study of \emph{reductions} between telic problems is most appropriate due to the very well-developed classification theory of dynamical systems, and the fact that---as will be demonstrated below---writing down the form of a reduction which carries points to points and preserves orbit membership comes very close to simply writing down the definition of a conjugacy of dynamical systems (recall two systems are conjugate if their dynamics are equivalent up to homeomorphism). Notice, however, that in place of a single homeomorphism $h$ satisfying $h\circ F=T\circ h$ we shall allow ourselves a different transformation of targets for each $n$.
+
+By showing that a reduction of a given form in fact forces the associated dynamical systems to share dynamical properties, we obtain an indirect method of proving that algorithms solving certain telic problems are forced to take certain forms. In particular, notice that reductions to the trivial system $(I,\Id)$ with $\hat g=\Id$ correspond with algorithms simply solving the problem directly, up to checking whether an interval contains a dyadic rational of precision $n^2$.
+\end{remark}
+
+\subsection{Ruling out natural telic reductions}
+
+Suppose $(I,F)$ is a dynamical system computable by a BSS-machine, and $(I,F)$ has a complicated orbit structure so deciding $\ccRTELIC_{(I,F)}(g)\in\Telic_{(I,F)}$ may be challenging. Perhaps the most obvious approach in attempting to decide the problem efficiently is to find a simpler dynamical system $(I,T)$ so that instances of $\ccRTELIC_{(I,F)}(g)$ can be efficiently transformed into instances of some telic problem $\ccRTELIC_{(I,T)}(\hat g)$ and solved in the nicer dynamical setting.
+
+A most basic first attempt at seeing such a reduction through would involve constructing a function family $\{\psi_n\}_{n=1}^\infty$ with $\psi_n:I\rightarrow I$ satisfying the property that, for any $x\in I$ and $J=[a,b]\subseteq I$,
+\[
+ F^n(g(x))\in J\iff T^n(\hat g(x))\in\psi_n(J).
+\]
+If such a function family $\{\psi_n\}$ were successfully constructed and the endpoints of $\psi_n(J)$ were computable in time polynomial in $n$ by a BSS-machine, then it could be used as a reduction from $\ccRTELIC_{(I,F)}(g)$ to $\ccRTELIC_{(I,T)}(\hat g)$.
+
+We call reductions of this form \emph{level 1 natural telic reductions}. As the name suggests, we define a hierarchy of natural telic reductions for both decision and search telic problems.
+
+Now suppose the original condition on the $\psi_n$ in level 1 natural telic reductions is weakened so that, in reducing $\ccRTELIC_{(I,F)}(g)$ to $\ccRTELIC_{(I,T)}(\hat g)$ we instead construct a function family $\{\psi_n\}_{n=1}^\infty$ with $\psi_n:I\to I$ satisfying the property that for any $J=[a,b]\subseteq I$, there is an $x\in I_{n^2}$ such that $F^n(g(x))\in J$ if and only if there is a $y\in I_{n^2}$ such that $T^n(\hat g(y))\in\psi_n(J)$. We call reductions of this type \emph{level 2 natural telic reductions}.
+
+
+Let $\cI$ denote the space of all points and closed intervals contained in the unit interval $I$. We will identify $\cI$ with the closed triangle
+\[
+\{(c, r) \in \RR^2 : 0 \leq c \leq 1, 0\leq r, r \leq \min\{c, 1-c\}\} \subset \RR^2,
+\]
+so that each element $(c, r) \in \cI$ describes a closed interval for which $c$ is the midpoint and $r$ is the radius: $[c-r, c+r]$.
+We treat functions $f:\cI\rightarrow \cI$ of $\cI$ as functions of the set $\cI \subset \RR^2$. In addition, we abuse notation and write $x \in J=(c,r) \in \cI$ to mean $x \in I$ is contained in the closed interval $[c-r,c+r]$.
+
+Fix $g,\hat g\in\cG$. For use here and in \cref{secSearchRed}, write
+\[
+ f_n=F^n\circ g,\qquad t_n=T^n\circ\hat g,\qquad
+ A_n=f_n(I_{n^2}),\qquad B_n=t_n(I_{n^2}).
+\]
+In the foregoing discussion $\psi_n(J)$ denotes the set $\{\psi_n(x):x\in J\}$, which we require to be a closed interval, possibly a point. Now consider function families $\{\psi_n\}_{n=1}^\infty$ with $\psi_n:\cI\to\cI$ (treated as functions of $\cI\subset\RR^2$). In this case we are free to specify $\psi_n(J)$ quite independently of the images of the points of $J$. We list what we deem to be the foundational natural telic reductions below, up to the most general form that must include any many-one reduction between telic problems, and then supply a result ruling out the existence of some of these classes of reduction in certain cases.
+
+\begin{definition}[Natural telic reductions]\label{defDecisionLevels}
+A \emph{natural telic reduction} from $\ccRTELIC_{(I,F)}(g)$ to $\ccRTELIC_{(I,T)}(\hat g)$ of the indicated level consists of a function family $\{\psi_n\}_{n=1}^\infty$ (and at level 4 an additional family $\{\omega_n\}_{n=1}^\infty$) satisfying the corresponding condition for all $n\geq 1$ and $J\in\cI$.
+\begin{enumerate}
+\item At level 1, $\psi_n:I\to I$ and for every $x\in I$,
+\[
+ f_n(x)\in J\iff t_n(x)\in\psi_n(J).
+\]
+\item At level 2, $\psi_n:I\to I$ and
+\[
+ A_n\cap J\neq\emptyset\iff B_n\cap\psi_n(J)\neq\emptyset.
+\]
+\item At level 3, $\psi_n:\cI\to\cI$ and the same equivalence as at level 2 holds.
+\item At level 4, $\psi_n:\cI\to\cI$ and we may also change the time parameter by a map $\omega_n:\cI\to\NN$. We require
+\[
+ A_n\cap J\neq\emptyset\iff B_{\omega_n(J)}\cap\psi_n(J)\neq\emptyset.
+\]
+\end{enumerate}
+\end{definition}
+
+Notice that any many-one reduction between algebraic telic problems takes the form of a level 4 natural telic reduction. Indeed, having specified the new target interval and the number of iterates (hence also the precision of the discretization), we have completely specified the new instance.
+
+\begin{remark}
+Reductions by function families $\{\psi_n\}_{n=1}^\infty$ bring to mind reductions by non-uniform circuit families such as algebraic computation trees. However, in speaking of polynomial time reductions we take these families to be uniformly computable, i.e.\ a \emph{single} BSS-machine must compute the endpoints of the new interval and the new unary parameter in time polynomial in $n$. Even when $\psi_n$ acts on points, it is the endpoints of $\psi_n(J)$ that we must compute. The same convention applies to search reductions.
+\end{remark}
+
+Furthermore, notice that the restrictions imposed at each level of natural telic reductions are not so strong as to be vacuous. Indeed, it is not hard to identify nontrivial systems for which their associated telic problems are reducible to one another by level 1 natural telic reductions. For example, let $F(x)=2\min\{x,1-x\}$ be the tent map, put $h(x)=1-x$, and let $T=h\circ F\circ h$. Then $T^n\circ h=h\circ F^n$, so taking $g=\Id$, $\hat g=h$ and $\psi_n=h$ for all $n$ gives a level 1 natural telic reduction.
+
+In fact it is not hard to see that level 3 natural telic reductions are ``enough,'' in the sense that any telic problem $\ccRTELIC_{(I,F)}(g)$ can be reduced to any other $\ccRTELIC_{(I,T)}(\hat g)$ by some level 3 natural telic reduction, although the reduction may not be computable by polynomial-time BSS-machines. Simply enumerate the points of $I_{n^2}$ to determine whether $A_n\cap J\neq\emptyset$. If so, put $\psi_n(J)=\{t_n(0)\}$, and otherwise put $\psi_n(J)=\{y\}$ for some $y\notin B_n$. Since $B_n$ is finite, we need only try $|B_n|+1$ distinct points to find such a $y$.
+
+\begin{remark}
+It may seem natural to augment many of the levels of natural telic reductions with additional function families $\{\sigma_n\}$ so that, for instance, we have
+\[
+ F^n(x)\in J\iff T^n(\sigma_n(x))\in\psi_n(J).
+\]
+If the $\sigma_n$ are all identical and belong to $\cG$, we simply take this homeomorphism for $\hat g$. Otherwise we cannot in general absorb the $\sigma_n$ into the definition of the telic problem, since algebraic telic problems $\ccRTELIC_{(I,T)}(\hat g)$ assume the homeomorphism $\hat g$ is fixed, and cannot take the form $\sigma_n\circ g$ for different $\sigma_n$ on each new instance $n$. Notice, however, that if each $\sigma_n$ permutes $I_{n^2}$, then allowing $x$ to range over $I_{n^2}$ gives a level 2 natural telic reduction with $\hat g=\Id$ even if the permutations are different for each $n$.
+\end{remark}
+
+The following theorem gives a condition under which level 1 natural telic reductions cannot exist. Moreover, we will see that the very same condition tells us how many points of $B_n$ must be omitted from the image of $\psi_n$ in any level 2 natural telic reduction.
+
+\begin{theorem}\label{thmRulingOutNaturalTelic}
+If $|A_n|<|B_n|$ for some $n$, there is no level 1 natural telic reduction, and in every level 2 natural telic reduction $\psi_n$ omits at least $|B_n|-|A_n|$ points of $B_n$. In particular, there is no level 2 reduction by surjections.
+\end{theorem}
+\begin{proof}
+We begin by showing a level 1 natural telic reduction from $\ccRTELIC_{(I,F)}(g)$ to $\ccRTELIC_{(I,T)}(\hat g)$ does not exist. Suppose there existed a family $\{\psi_n\}_{n=1}^\infty$ of maps $\psi_n:I\to I$ such that for any $x\in I$ and closed interval or point $J\subseteq I$, $F^n(g(x))\in J$ if and only if $T^n(\hat g(x))\in\psi_n(J)$. Fix an $n$ for which $|A_n|<|B_n|$ and put $J=\{y\}$ a point. Then $f_n(x)=y$ if and only if $t_n(x)=\psi_n(y)$. Hence, putting $y=f_n(x)$, we conclude that
+\[
+ \psi_n\circ F^n\circ g=T^n\circ\hat g.
+\]
+But then, letting $x$ range over $I_{n^2}$, we have $\psi_n(A_n)=B_n$, a contradiction since $|\psi_n(A_n)|\leq |A_n|<|B_n|$. Thus no such function family $\{\psi_n\}$ can exist.
+
+We may rewrite the definition of level 2 natural telic reductions into the following equivalent form. One telic problem is reducible to another telic problem by level 2 natural telic reductions if there is a function family $\{\psi_n\}$ with $\psi_n:I\to I$ as above such that for all $J=[a,b]\subseteq I$, $a\leq b$,
+\[
+ J\cap A_n\neq\emptyset\iff J\cap\psi_n^{-1}(B_n)\neq\emptyset\qquad\text{for all }n\geq 1.
+\]
+Here $\psi_n^{-1}(B_n)$ denotes a set-theoretic preimage and requires no computation of an inverse. We need the following elementary claim.
+
+\begin{claim}\label{claimLvl2}
+Let $A,B\subseteq I$. If for every point $y\in I$ we have $A\cap\{y\}\neq\emptyset\iff B\cap\{y\}\neq\emptyset$, then $A=B$.
+\end{claim}
+\begin{proof}[Proof of \cref{claimLvl2}]
+For any $y\in A$ we have $A\cap\{y\}\neq\emptyset$, so by hypothesis $B\cap\{y\}\neq\emptyset$, hence $y\in B$. Thus $A\subseteq B$, and by a symmetric argument $B\subseteq A$, so $A=B$.
+\end{proof}
+
+Now, due to \cref{claimLvl2}, we have $A_n=\psi_n^{-1}(B_n)$. Conversely, this equality suffices for every interval $J$. Applying $\psi_n$ to both sides we obtain
+\[
+ \psi_n(A_n)=B_n\cap\psi_n(I),
+\]
+so at most $|A_n|$ points of $B_n$ can belong to the image of $\psi_n$.
+\end{proof}
+
+For instance, let $(I,F)$ be the tent-map system $F(x)=2\min\{x,1-x\}$, let $T(x)=x^2$ be a homeomorphism of the unit interval, and take $g=\hat g=\Id$. In this case the impossibility at level 1 can be seen directly. The tent map carries $x$ and $1-x$ to the same point. Thus for $x\neq 1/2$ we would have
+\[
+ T^n(x)=\psi_n(F^n(x))=\psi_n(F^n(1-x))=T^n(1-x),
+\]
+contradicting injectivity. Moreover, $F$ carries dyadic rationals on opposite sides of $1/2$ to the same point, so $|A_n|<|B_n|=2^{n^2}+1$ for every $n$. By \cref{thmRulingOutNaturalTelic} we cannot have a level 2 reduction by surjections either.
+
+One might be tempted to conclude from $A_n=\psi_n^{-1}(B_n)$ that $\psi_n(A_n)=B_n$, thus ruling out level 2 natural telic reductions altogether. To see just how much depends on surjectivity, we show that in the absence of any time bound a level 2 natural telic reduction is \emph{always} possible. Indeed, choose $b\in B_n$ and $\delta\neq 0$ so that the closed interval with endpoints $b,b+\delta$ lies in $I$ and meets $B_n$ only at $b$. Put
+\[
+ \psi_n(x)=b+\delta\min_{u\in A_n}|x-u|.
+\]
+Then $\psi_n$ is continuous and carries precisely the points of $A_n$ to $b$. Thus $\psi_n^{-1}(B_n)=A_n$, as desired. Moreover, having enumerated $A_n$, we can compute the endpoints of $\psi_n(J)$ simply by evaluating $\psi_n$ at the endpoints of $J$ and at those points of $A_n$ and midpoints of consecutive points of $A_n$ which lie in $J$, since $\psi_n$ is linear between successive such points.
+
+The proof of \cref{thmRulingOutNaturalTelic} used only elementary concepts. In our perspective this should be viewed positively. That level 1 reductions and level 2 reductions by surjections can be ruled out in the first place is not necessarily obvious, and the fact that this was accomplished using such elementary arguments suggests ruling out higher level reductions may be approachable using more sophisticated but already developed tools and techniques.
+
+More may also be said about ruling out reductions between telic problems defined for a more general class of dynamical systems of higher-dimensional state spaces. See \cref{secGeneralReductions} for a general result ruling out reductions which act on both the initial condition and the target when the dynamical systems fail to share certain basic dynamical properties.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Ruling out natural search reductions}\label{secSearchRed}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+While the search version of natural telic reductions shares many similarities with the decision version, the additional requirement in search problems that a solution be returned is enough to force stronger results than in the decision case.
+
+Let $(I,F)$ and $(I,T)$ be dynamical systems computable by BSS-machines, and let $\ccRSTELIC_{(I,F)}(g)$ and $\ccRSTELIC_{(I,T)}(\hat g)$ be associated algebraic search telic problems. Solving an instance $(a,b,1,\ldots,1)$ of $\ccRSTELIC_{(I,F)}(g)$ involves returning an $s\in I_{n^2}$ such that $F^n(g(s))\in[a,b]$, if one exists. If $\ccRSTELIC_{(I,F)}(g)$ reduces to $\ccRSTELIC_{(I,T)}(\hat g)$ in polynomial time, then there are functions $R$ and $S$ computable by a polynomial time BSS-machine, such that for any inputs $x,z\in\RR^\infty$, if $x$ is an instance of $\ccRSTELIC_{(I,F)}(g)$ then $R(x)$ is an instance of $\ccRSTELIC_{(I,T)}(\hat g)$, and if $z$ is a correct output of $R(x)$ then $S(z)$ is a correct output of $x$.
+
+In constructing such reductions, it is natural to define $R$ so that it carries an instance $x=(a,b,1,\ldots,1)$ of size $n+2$ from $\ccRSTELIC_{(I,F)}(g)$ to an instance $R(x)=(a',b',1,\ldots,1)$ also of size $n+2$ from $\ccRSTELIC_{(I,T)}(\hat g)$. That is, we map to instances involving the same number of iterations of the dynamical system. But in either case the solutions belong to $I_{n^2}$, so it is natural to set $S\coloneqq\Id$ so that $R$ is now a function taking instances $x$ from $\ccRSTELIC_{(I,F)}(g)$ to instances $R(x)$ from $\ccRSTELIC_{(I,T)}(\hat g)$ with the property that if $z$ is a solution to $R(x)$ then $z$ is a solution to instance $x$.
+
+In addition, since the function $R$ leaves the length of an instance invariant, for fixed $n$, it may be reinterpreted as a function taking closed intervals to closed intervals. Hence, we can identify $R$ with a family of functions $\{\eta_n\}_{n=1}^\infty$ with $\eta_n:\cI\rightarrow\cI$. As in the case of decision telic problems, we shall determine when reductions exist under various restrictions on the functions $\eta_n$.
+
+Recall the notation $f_n=F^n\circ g$ and $t_n=T^n\circ\hat g$. For $J\in\cI$ put
+\[
+ W_n(J)=\{x\in I_{n^2}: f_n(x)\in J\},\qquad
+ V_n(J)=\{x\in I_{n^2}: t_n(x)\in J\}.
+\]
+These are the sets of witnesses for the two search problems. On the circle we use $\Gamma_{n^2}$ and $q(J)$ in both definitions.
+
+\begin{definition}[Natural search reduction]\label{defSearchLevels}
+A natural search reduction from $\ccRSTELIC_{(I,F)}(g)$ to $\ccRSTELIC_{(I,T)}(\hat g)$ takes $(J,1^n)$ to $(\eta_n(J),1^n)$ and leaves the output unchanged. The following conditions are imposed for every $n\geq 1$ and every $J\in\cI$.
+\begin{enumerate}
+\item At level 1, $g=\hat g$, $\eta_n:I\to I$ acts by taking images of intervals, and $W_n(J)=V_n(\eta_n(J))$.
+\item At level 2, $\eta_n:\cI\to\cI$ and for all $x\in I$,
+\[
+ f_n(x)\in J\iff t_n(x)\in\eta_n(J).
+\]
+\item At level 3, $\eta_n:\cI\to\cI$ and $W_n(J)=V_n(\eta_n(J))$.
+\item At level 4, $\eta_n:\cI\to\cI$ and
+\[
+ V_n(\eta_n(J))\subseteq W_n(J),\qquad
+ W_n(J)\neq\emptyset\implies V_n(\eta_n(J))\neq\emptyset.
+\]
+\end{enumerate}
+\end{definition}
+
+At level 1 we take $g=\hat g$ and require that the $\eta_n$ be transformations of the unit interval. Thus for all closed intervals $J\in\cI$ and all $x\in I_{n^2}$, $F^n(g(x))\in J$ if and only if $T^n(g(x))\in\eta_n(J)$. At level 2 we drop the restriction that the $\eta_n$ be transformations of the unit interval and allow them to be functions of the space of closed intervals $\cI$. We require, however, that for all $x\in I$ and $J\in\cI$, $F^n(g(x))\in J$ if and only if $T^n(\hat g(x))\in\eta_n(J)$. Level 3 natural search reductions are similarly defined, only we take $x\in I_{n^2}$ instead of $I$. Thus either a level 1 or a level 2 natural search reduction gives rise to a level 3 natural search reduction. On the circle we take $x\in S^1$ at level 2, and require the point maps at level 1 to carry each $q(J)$ to a target of the form $q(J')$.
+
+The subtle distinction between level 3 and level 4 natural search reductions is that the two instances in a level 3 reduction must have precisely the same solutions, while this need not be the case for level 4 natural search reductions. For example, an instance of $\ccRSTELIC_{(I,T)}(\hat g)$ may have only one solution while the corresponding instance of $\ccRSTELIC_{(I,F)}(g)$ has many, but so long as the solution to the instance of $\ccRSTELIC_{(I,T)}(\hat g)$ is also a solution to the corresponding instance of $\ccRSTELIC_{(I,F)}(g)$, the level 4 condition is satisfied for this pair of instances. We summarize the two definitions below.
+
+\begin{center}
+\small
+\begin{tabular}{@{}cll@{}}
+\hline
+Level & Decision & Search\\
+\hline
+1 & Point map, equivalence on $I$ & Point map, same $g$, same witnesses\\
+2 & Point map, same answer & Interval map, equivalence on $I$\\
+3 & Interval map, same answer & Interval map, same witnesses\\
+4 & May also change $n$ & Same answer, subset of witnesses\\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{remark}
+Level 1 natural search reductions restrict to reductions between search telic problems $\ccRSTELIC_{(I,F)}(g)$ and $\ccRSTELIC_{(I,T)}(g)$ with the same homeomorphism $g$. To see in what sense one can dispense with this restriction, suppose we allow different homeomorphisms $g$ and $\hat g$, and let $\eta_n:I\to I$ satisfy the level 1 equivalence. Put
+\[
+ \widetilde F=g^{-1}\circ F\circ g,\qquad
+ \widetilde T=\hat g^{-1}\circ T\circ\hat g,\qquad
+ \widetilde\eta_n=\hat g^{-1}\circ\eta_n\circ g.
+\]
+Since $(g^{-1}\circ F\circ g)^n=g^{-1}\circ F^n\circ g$, applying the equivalence to the interval $g(J)$ gives, for all $x\in I_{n^2}$,
+\[
+ \widetilde F^n(x)\in J\iff \widetilde T^n(x)\in\widetilde\eta_n(J).
+\]
+In particular, taking $J=\{\widetilde F^n(x)\}$ we obtain
+\[
+ \widetilde\eta_n(\widetilde F^n(x))
+ =\hat g^{-1}(\eta_n(F^n(g(x))))
+ =\hat g^{-1}(T^n(\hat g(x)))=\widetilde T^n(x).
+\]
+Thus we obtain $\widetilde\eta_n(\widetilde F^n(x))=\widetilde T^n(x)$ as when the two telic problems use the identical homeomorphism $\Id$. The conjugated maps must also be computable in bounded time to satisfy our hypotheses. It suffices that $g^{-1},\hat g^{-1}\in\cG$, which we do not assume in general. Moreover, changing coordinates in this way is distinct from varying $\hat g$ while keeping $F$ and $T$ fixed.
+\end{remark}
+
+In constructing a level 4 natural search reduction from $\ccRSTELIC_{(I,F)}(g)$ to $\ccRSTELIC_{(I,T)}(\hat g)$ without a time bound, a natural first step is to find a solution $x$ to the original instance, if one exists, and put $\eta_n(J)=\{t_n(x)\}$. This choice need not satisfy the level 4 condition. Indeed, there may be a second point $x'\in I_{n^2}$ for which $t_n(x')=t_n(x)$, with $x'$ failing to be a solution to the original instance.
+
+\begin{proposition}\label{propLevelFour}
+Without a time bound, a level 4 natural search reduction exists if and only if, for each $n$ and each $y\in A_n$, there is a $z\in B_n$ such that every solution of $t_n(x)=z$ on the grid is also a solution of $f_n(x)=y$.
+\end{proposition}
+\begin{proof}
+Suppose first there exists a level 4 natural search reduction. Fix $n$ and $y\in A_n$, and put $J=\{y\}$. Since $W_n(J)\neq\emptyset$, we can choose an $x\in V_n(\eta_n(J))$. Put $z=t_n(x)\in B_n$. Every $x'\in I_{n^2}$ satisfying $t_n(x')=z$ then belongs to $V_n(\eta_n(J))\subseteq W_n(J)$, and hence satisfies $f_n(x')=y$.
+
+Conversely, given any $J\in\cI$ for which $W_n(J)\neq\emptyset$, pick a $y\in J\cap A_n$. By hypothesis there is a $z\in B_n$ such that every $x\in I_{n^2}$ satisfying $t_n(x)=z$ also satisfies $f_n(x)=y$. Put $\eta_n(J)=\{z\}$. If $W_n(J)=\emptyset$, simply take $z\notin B_n$ instead. Clearly both choices can be made by finite search.
+\end{proof}
+
+In particular, any search telic problem is reducible to $\ccRSTELIC_{(I,\Id)}(\Id)$ by a level 4 natural search reduction, since we can make any solution $x$ the unique solution of the new instance by taking $\{x\}$ as the target. To see that the converse need not hold, take $f_n=\Id$ and $T$ constant. For each $y\in A_n$ the equation $f_n(x)=y$ has just one solution, whereas for the only $z\in B_n$ the solution set of $t_n(x)=z$ is the entire grid. We shall see below that even the choice of $\hat g$ alone can determine whether a level 4 natural search reduction exists.
+
+The following theorem asserts that if the topological entropy of $F$ exceeds that of $T$, then level 1, 2, and 3 natural search reductions do not exist, whatever the choice of $g$ and $\hat g$. Notice that at level 3 the $\eta_n:\cI\rightarrow\cI$ are arbitrary functions from points and intervals to points and intervals, and for each $n$ the equivalence in \cref{defSearchLevels} is required to hold only on a finite set of points.
+
+\begin{theorem}\label{thmNoNaturalSearch}
+Let $(I,F)$ and $(I,T)$ be dynamical systems, and let $g,\hat g:I\to I$ be homeomorphisms, all four maps computable in bounded time by BSS-machines. If $\ccRSTELIC_{(I,F)}(g)$ is reducible to $\ccRSTELIC_{(I,T)}(\hat g)$ by a level 1, 2, or 3 natural search reduction, then
+\[
+ h_{\rm top}(F)\leq h_{\rm top}(T).
+\]
+\end{theorem}
+
+\begin{proof}
+Since level 1 and level 2 natural search reductions both give rise to level 3 natural search reductions, it suffices to consider the level 3 case. Suppose then that we have such a reduction given by the function family $\{\eta_j\}$.
+
+To see the idea of the proof, suppose for the moment that $T=\hat g=\Id$. Then the solutions to the second instance are simply the points of $I_{j^2}$ belonging to the interval $\eta_j(J)$. In particular, if $x$ and $z$ are solutions to the original instance, so is every point of the discretization lying between $x$ and $z$. But notice that the same argument goes through for arbitrary $T$ and $\hat g$ provided $T^j\circ\hat g$ is monotone between $x$ and $z$. We shall use this observation to bound the cardinality of a separated set for $F$ in terms of the number of intervals of monotonicity of the iterates of $T$.
+
+We first note that a continuous transformation of $I$ computable in bounded time by a BSS-machine is Lipschitz and piecewise monotone. Indeed, there are only finitely many computation paths, each described by sign conditions on rational functions of one variable. Subdividing $I$ at the zeros and poles of the nonzero rational functions involved, we obtain finitely many intervals on each of which the machine computes a rational function. By continuity any singularity at an endpoint is removable, so the derivative on each piece is bounded and changes sign only finitely often.
+
+Let $\ell_j$ be the least number of intervals in a partition of $I$ on each of which $T^j$ is monotone. By the theorem of Misiurewicz and Szlenk \cite{misiurewicz1980entropy},
+\[
+ h_{\rm top}(T)=\lim_{j\to\infty}\frac{1}{j}\log\ell_j.
+\]
+Moreover, since $\hat g$ is a homeomorphism of $I$, the inverse images of these intervals under $\hat g$ give us $\ell_j$ intervals on each of which $t_j=T^j\circ\hat g$ is monotone.
+
+Now let $x<y<z$ be three points of $I_{j^2}$ in any one of the foregoing intervals. Recalling that $f_j=F^j\circ g$, take $J$ to be the smallest closed interval for which both $x$ and $z$ are solutions, i.e.\ the interval with endpoints $f_j(x)$ and $f_j(z)$. Then $t_j(x),t_j(z)\in\eta_j(J)$, and since $t_j$ is monotone between $x$ and $z$, we have $t_j(y)\in\eta_j(J)$ as well. Hence $f_j(y)\in J$, i.e.\ $f_j(y)$ lies between $f_j(x)$ and $f_j(z)$. Since this holds for any such choice of $x,y,z$, we conclude that $f_j$ is monotone on the points of the discretization in this interval.
+
+Fix $\epsilon>0$ and let $\{g(x_1),\ldots,g(x_m)\}$ be an $(n,\epsilon)$-separated set for $F$, where $x_1<\cdots<x_m$. That is, for any two distinct points of the set there is a $j$, $0\leq j<n$, for which their images under $F^j$ are a distance greater than $\epsilon$ apart. In particular, for each $i=1,\ldots,m-1$ we must have
+\[
+ |f_j(x_{i+1})-f_j(x_i)|>\epsilon
+\]
+for some such $j$. We shall now fix $j$ and determine how many of the $m-1$ consecutive pairs can satisfy this inequality.
+
+Of course, the $x_i$ need not belong to $I_{j^2}$, so we cannot immediately apply the foregoing argument. It is here that the choice of precision $j^2$ comes in. Let $L\geq 1$ be a common Lipschitz constant for $F$ and $g$, and put $r_j(x)=2^{-j^2}\lfloor 2^{j^2}x\rfloor$. Then for all sufficiently large $j$, say $j\geq j_0$,
+\[
+ |f_j(x)-f_j(r_j(x))|\leq L^{j+1}2^{-j^2}<\epsilon/4
+ \qquad(x\in I).
+\]
+Since the $r_j(x_i)$ are in nondecreasing order, the sequence $f_j(r_j(x_i))$, $i=1,\ldots,m$, consists of at most $\ell_j$ monotone blocks. On each block the variation is at most $1$, and allowing also for the jumps between blocks we obtain a total variation of at most $2\ell_j$. But each of the consecutive pairs we wish to count contributes more than $\epsilon/2$ to this variation. Indeed, if $|f_j(x_{i+1})-f_j(x_i)|>\epsilon$, then by the foregoing estimate
+\[
+ |f_j(r_j(x_{i+1}))-f_j(r_j(x_i))|>\epsilon/2.
+\]
+Hence there are at most $4\ell_j/\epsilon$ such consecutive pairs for any $j\geq j_0$. For $0\leq j<j_0$, putting $f_0=g$, we simply use the fact that the variation of $f_j$ is bounded by $L^{j+1}$, giving at most $C_\epsilon=\epsilon^{-1}\sum_{j=0}^{j_0-1}L^{j+1}$ such pairs altogether for these values of $j$.
+
+Now each of the $m-1$ consecutive pairs must have been counted at least once as $j$ ranges from $0$ to $n-1$. Hence
+\[
+ m-1\leq C_\epsilon+\frac{4}{\epsilon}\sum_{j=j_0}^{n-1}\ell_j.
+\]
+By the theorem of Misiurewicz and Szlenk the exponential growth rate of the right hand side is at most $h_{\rm top}(T)$. Since $g$ is a homeomorphism we may take $m$ to be the largest cardinality of an $(n,\epsilon)$-separated set for $F$. Taking the upper limit of $n^{-1}\log m$ as $n\to\infty$ and then letting $\epsilon$ tend to zero gives $h_{\rm top}(F)\leq h_{\rm top}(T)$, as desired.
+\end{proof}
+
+As in the introduction, consider reductions from $\ccRSTELIC_{(I,F)}(g)$ to $\ccRSTELIC_{(I,\Id)}(\Id)$. If $F$ has positive topological entropy, \cref{thmNoNaturalSearch} rules out a level 3 natural search reduction. Suppose now we allow the image $\eta_n(J)$ of a target interval to be a finite union of closed intervals. For any instance having a solution we may, for example, take one degenerate interval for each solution. We shall determine the rate of growth of the minimum number of intervals required in the worst case.
+
+Let $Q_n$ be the least $q$ such that for each $J\in\cI$ there exist $J_1,\ldots,J_q\in\cI$ for which
+\[
+ W_n(J)=I_{n^2}\cap(J_1\cup\cdots\cup J_q).
+\]
+Notice that $Q_n$ is simply the maximum, over $J\in\cI$, of the number of maximal blocks of consecutive points of $I_{n^2}$ belonging to $W_n(J)$. Indeed, we may take the interval from the first to the last point of each such block, while any interval meeting two distinct blocks must contain a point of $I_{n^2}$ which is not a solution. The following theorem relates the growth of this maximum to the topological entropy of the original system.
+
+\begin{theorem}\label{thmWitnessIntervals}
+Let $(I,F)$ and $g$ be as in \cref{thmNoNaturalSearch}. Then
+\[
+ \lim_{n\to\infty}\frac1n\log Q_n=h_{\rm top}(F).
+\]
+Moreover, writing $\ell_j(F)$ for the least number of intervals of monotonicity of $F^j$, a BSS-machine can solve $\ccRSTELIC_{(I,F)}(g)$ in time
+\[
+ O\left(n^3\sum_{j=0}^{n-1}\ell_j(F)\right).
+\]
+In particular, polynomial growth of $\ell_j(F)$ gives a polynomial time algorithm, and zero topological entropy gives a subexponential time algorithm.
+\end{theorem}
+
+\begin{proof}
+We begin by observing that if $f_n$ is monotone on an interval, then the points of the discretization in this interval carried into $J$ by $f_n$ form at most one block. Since $g$ is a homeomorphism, $f_n=F^n\circ g$ has the same number of intervals of monotonicity as $F^n$. Thus $1\leq Q_n\leq\ell_n(F)$, which by the theorem of Misiurewicz and Szlenk proves the first assertion in the case $h_{\rm top}(F)=0$.
+
+Suppose now $h_{\rm top}(F)>0$. To obtain a lower bound on $Q_n$ it will suffice to consider just those instances for which $J=[0,y]$. Indeed, as we go from left to right over the points of the discretization, each time we pass from a solution to a non-solution or vice versa we have come to one end of a block. We shall see that the average number of times this occurs, as $y$ varies from $0$ to $1$, is precisely the variation of $f_n$ on the discretization.
+
+To see this, put $N=2^{n^2}$ and $u_i=f_n(i/N)$, $i=0,\ldots,N$. Fix a $y\in I$ and count the pairs of consecutive points of $I_{n^2}$ for which one point is a solution and the other is not. Clearly there are at most $2Q_n$ such pairs, since we count at most one pair at either end of each block of solutions.
+
+On the other hand, fix a pair $i/N,(i+1)/N$ and allow $y$ to vary. If, for instance, $u_i<u_{i+1}$, then we count this pair precisely when $u_i\leq y<u_{i+1}$, since in this case $[0,y]$ contains $u_i$ but fails to contain $u_{i+1}$. Similarly, if $u_{i+1}<u_i$ we count the pair precisely when $u_{i+1}\leq y<u_i$. Thus the set of values of $y$ for which we count the pair has length $|u_{i+1}-u_i|$, even when $u_i=u_{i+1}$. Hence, integrating the number of such pairs as $y$ ranges from $0$ to $1$, we obtain
+\[
+ \sum_{i=0}^{N-1}|u_{i+1}-u_i|\leq 2Q_n.
+\]
+It remains to see how much of the variation of $f_n$ we may have missed in restricting ourselves to the discretization. Notice that on any interval $[i/N,(i+1)/N]$ on which $f_n$ is monotone, $|u_{i+1}-u_i|$ is precisely the variation of $f_n$ on this interval. Thus we need only concern ourselves with those intervals of the discretization containing a partition point in their interior. There are at most $\ell_n(F)-1$ such intervals, and on each the variation is at most $L^{n+1}/N$, where $L$ is as in the proof of \cref{thmNoNaturalSearch}. Thus
+\[
+ \operatorname{Var}(F^n)=\operatorname{Var}(f_n)
+ \leq 2Q_n+\ell_n(F)L^{n+1}/N=2Q_n+o(1).
+\]
+Here we have used the fact that $\ell_n(F)\leq\ell_1(F)^n$, while $N=2^{n^2}$. By the variation formula of Misiurewicz and Szlenk \cite{misiurewicz1980entropy}, $n^{-1}\log\operatorname{Var}(F^n)$ tends to $h_{\rm top}(F)$ when the latter is positive. Combining this with the upper bound on $Q_n$ proves the first assertion.
+
+We now turn to the time bound. Suppose we were given the first and last points of a block of consecutive points of $I_{n^2}$ on which $f_n$ is monotone. Then, as in the proof of \cref{propRotationInP}, we could determine by binary search whether any point of this block is a solution. But while $F$ is fixed once and for all, the intervals of monotonicity of $F^n$ depend on the input $n$. We shall see that by keeping track of which intervals of monotonicity of $F$ are visited by $g(x)$ under iteration, we can use binary search to find the blocks themselves.
+
+Fix a partition of $I$ into $s$ intervals of monotonicity of $F$, assigning each common endpoint to just one interval. Since $F$ is fixed once and for all, we may take the partition points to be machine constants. Let $b(x)$ denote the index of the interval containing $x$.
+
+Associate to each grid point $x$ the word
+\[
+ b(g(x)),\,b(F(g(x))),\,\ldots,\,b(F^{n-1}(g(x))).
+\]
+We claim that the points of $I_{n^2}$ for which the first $j$ letters of this word agree form a consecutive block on which $F^j\circ g$ is monotone. Indeed, for $j=0$ this is simply the assertion that $g$ is monotone. Now given such a block, specifying the $(j+1)$-st letter amounts to asking that $F^j(g(x))$ belong to a particular interval of monotonicity of $F$. By the induction hypothesis the points satisfying this condition are again consecutive, and composing with $F$ gives the desired monotonicity of $F^{j+1}\circ g$.
+
+We now bound the number of blocks obtained for $j=n$. On each interval of monotonicity of $F^j\circ g$ the letter $b(F^j(g(x)))$ changes at most $s-1$ times as $x$ ranges in increasing order over $I_{n^2}$. Allowing also for changes between intervals, this letter changes at most $s\ell_j(F)$ times. Since at least one letter changes in passing from one block to the next, there are at most $1+s\sum_{j=0}^{n-1}\ell_j(F)$ blocks on which the entire word is constant.
+
+To find the last point of the first block, notice that once we come to a point whose word differs from that of $0$, no point to its right can have the same word as $0$. Hence we simply perform a binary search over $I_{n^2}$, at each step checking whether the word agrees with that of $0$. Comparing the values of $f_n$ at the two endpoints determines the order in which to search the block for a solution. If no solution is found we repeat the procedure starting with the first point of the next block, returning ``No'' if we exhaust the discretization.
+
+Since $I_{n^2}$ contains $2^{n^2}+1$ points, each of the two binary searches involves $O(n^2)$ comparisons. Computing either the word associated to $x$ or the value of $f_n(x)$ takes $O(n)$ operations, so we spend $O(n^3)$ time on each block. This gives the desired time bound, which by the formula for $h_{\rm top}(F)$ in terms of $\ell_j(F)$ is at most $e^{nh_{\rm top}(F)+o(n)}$.
+\end{proof}
+
+More generally, replace the trivial system $(I,\Id)$ by an arbitrary system $(I,T)$ of the unit interval. Suppose $q_n$ target intervals suffice to recover precisely the solutions to the original instance for every $J$. Since $T^n\circ\hat g$ is monotone on each of $\ell_n(T)$ intervals, each new target interval accounts for at most $\ell_n(T)$ blocks of consecutive solutions. Hence $Q_n\leq q_n\ell_n(T)$, implying
+\[
+ \liminf_{n\to\infty}\frac1n\log q_n\geq h_{\rm top}(F)-h_{\rm top}(T).
+\]
+In particular, putting $q_n=1$ gives another proof of \cref{thmNoNaturalSearch}.
+
+Both branches of the logistic map $F(x)=4x(1-x)$ considered in the introduction carry their respective intervals onto $I$. Hence $F^n$ has $2^n$ intervals of monotonicity. Thus $h_{\rm top}(F)=\log 2$, and reducing to the identity in the foregoing manner requires $2^{n+o(n)}$ intervals in the worst case.
+
+For the same example, we shall now estimate the proportion of solutions retained by a level 4 natural search reduction. Recall that in such a reduction we specify a single target interval, but the two instances need no longer have precisely the same solutions.
+
+\begin{theorem}\label{thmWitnessLoss}
+Let $F(x)=4x(1-x)$, $g(x)=x^2$ and $J=[0,1/2]$. Let $T$ and $\hat g$ be as in \cref{thmNoNaturalSearch}, with $h_{\rm top}(T)<\log 2$. For any sequence of target intervals $J'_n$,
+\[
+ \frac{|W_n(J)\mathbin{\triangle}V_n(J'_n)|}{|I_{n^2}|}\longrightarrow\frac12.
+\]
+In particular, every level 4 natural search reduction between these problems satisfies
+\[
+ \frac{|V_n(\eta_n(J))|}{|W_n(J)|}\longrightarrow 0.
+\]
+\end{theorem}
+
+\begin{proof}
+We first estimate the number of solutions in a given interval. Put $M=2^n$, $N=2^{n^2}$ and $W=W_n(J)$. Since $g(x)=x^2$, the substitution $x=\sin\theta$, $0\leq\theta\leq\pi/2$, gives the identity
+\[
+ f_n(x)=F^n(\sin^2\theta)=\sin^2(M\theta).
+\]
+Now divide $[0,\pi/2]$ into $M$ intervals of equal length. On each such interval $\sin^2(M\theta)$ varies monotonically from $0$ to $1$ or from $1$ to $0$, taking the value $1/2$ at the midpoint. Thus precisely one half of each interval is carried into $J$. Upon changing coordinates back to $x$ the two halves need no longer have the same length. However, since $dx=\cos\theta\,d\theta$ and $\cos\theta$ is Lipschitz, their lengths differ by at most $O(M^{-2})$.
+
+It follows that for any interval $K\subseteq I$, the length of $K\cap f_n^{-1}(J)$ differs from half the length of $K$ by $O(1/M)$. Indeed, we need only sum the foregoing errors over at most $M$ intervals and allow for at most two incomplete intervals at the ends of $K$, each of length $O(1/M)$. Since the number of points of $I_{n^2}$ in an interval of length $l$ is $Nl+O(1)$, we obtain, uniformly in $K$,
+\[
+ |W\cap K|=\tfrac12|I_{n^2}\cap K|+O(N/M+M).
+\]
+Taking $K=I$ gives $|W|=N/2+o(N)$. Now let $J'_n$ be any target interval for the second problem and put $V=V_n(J'_n)$. As above, $V$ consists of at most $\ell_n(T)$ blocks of consecutive points of $I_{n^2}$. But $h_{\rm top}(T)<\log 2$, so $\ell_n(T)=o(2^n)=o(M)$. Applying the foregoing estimate to the interval from the first to the last point of each block gives
+\[
+ |W\cap V|=\tfrac12|V|+O\bigl(\ell_n(T)(N/M+M)\bigr)=\tfrac12|V|+o(N).
+\]
+Hence $|W\mathbin{\triangle}V|=|W|+|V|-2|W\cap V|=N/2+o(N)$, proving the first assertion. Finally, if $J'_n=\eta_n(J)$ for a level 4 natural search reduction, every solution to the second instance must be a solution to the first. Thus $W\cap V=V$, implying $|V|=o(N)$, and the proportion of solutions retained tends to zero.
+\end{proof}
+
+\begin{remark}
+More may be said about the functions composing level 4 natural search reductions. Under the hypotheses of \cref{thmWitnessLoss}, one can also show that at level 4 the map $y\mapsto\eta_n([y,y])$ has at least $(1-o(1))2^{n^2-1}/\ell_n(T)$ discontinuities. For $T=\hat g=\Id$ the least possible number, with no time bound imposed, is asymptotic to $2^{n^2-1}$. We omit the formal statement and proof.
+\end{remark}
+
+\subsection{Point targets for the doubling map}
+As in the case of the decision problems, the level 1 and 2 natural search reductions specifically fail to work in certain cases for rather elementary reasons. We give the arguments separately since we shall now work on the circle, while \cref{thmNoNaturalSearch} concerns dynamical systems of the unit interval.
+
+Recall the doubling map $E_2:S^1\to S^1$ is defined as $E_2(x)=2x\bmod 1$. In what follows distances between representatives, including the distances between witnesses, are ordinary absolute differences in $[0,1)$ unless we specify the circle metric $d$.
+
+\begin{lemma}\label{lem:2nToOne}
+Let $E_2:S^1\to S^1$ be the doubling map. Then for every $x\in S^1$, the cardinality of $(E_2^n)^{-1}(x)$ is $2^n$ for all $n\geq 1$.
+\end{lemma}
+\begin{proof}
+Proof follows immediately from observing that $E_2^n(x)=2^nx\bmod 1$.
+\end{proof}
+
+We begin with the level 1 case. Let $F(x)=2x\bmod 1$ be the doubling map and let $T$ be the homeomorphism of the circle induced by the homeomorphism $x\mapsto x^2$ of the unit interval. Both are computable by BSS-machines.
+
+\emph{Level 1 natural search reductions.} Suppose for the sake of contradiction that $\ccRSTELIC_{(S^1,F)}(\Id)$ is reducible to $\ccRSTELIC_{(S^1,T)}(\Id)$ by level 1 natural search reductions. Then there is a family of functions $\{\eta_n\}$ with $\eta_n:S^1\to S^1$ such that for all closed intervals $J\in\cI$ and all $x\in\Gamma_{n^2}$, $F^n(x)\in q(J)$ if and only if $T^n(x)\in\eta_n(q(J))$. Letting $J$ be a point, we have $\eta_n(F^n(x))=T^n(x)$ for all $x\in\Gamma_{n^2}$. But notice $T$ is a bijection while $F$ is two-to-one, and in particular $F$ maps the distinct points $0,1/2\in\Gamma_1$ to the same point. Thus $T(0)=\eta_1(F(0))=\eta_1(F(1/2))=T(1/2)$, a contradiction.
+
+\emph{Level 2 natural search reductions.} Leaving $F$ and $T$ as above, we show that $\ccRSTELIC_{(S^1,F)}(\Id)$ is not reducible to $\ccRSTELIC_{(S^1,T)}(\Id)$ by level 2 natural search reductions. Again, proceed by contradiction, and suppose there exists a family of maps $\{\eta_n\}$ with $\eta_n:\cI\to\cI$ such that for all $x\in S^1$ and $J\in\cI$, $F^n(x)\in q(J)$ if and only if $T^n(x)\in q(\eta_n(J))$. Since we quantify over all $x\in S^1$, the assumption implies the pullback identity
+\[
+ (F^n)^{-1}(q(J))=(T^n)^{-1}(q(\eta_n(J))).
+\]
+But this equality cannot hold when $J$ is a point, since by \cref{lem:2nToOne} $(F^n)^{-1}(q(J))$ consists of $2^n$ distinct points, while $(T^n)^{-1}(q(\eta_n(J)))$ is connected since $T$ is a homeomorphism of the circle and $q(\eta_n(J))$ is connected.
+
+\emph{Level 3 natural search reductions.} It is left to show existence of dynamical systems on the circle admitting algebraic search telic problems for which one is not reducible to the other by level 3 natural search reductions. This claim follows for reasons less elementary than the previous cases, and relies on \cref{lem:telicPerturb}. Continue to identify $F$ with the doubling map, and now let $(S^1,T)$ be the trivial dynamical system with $T=\Id$. We aim to show there does not exist a level 3 natural search reduction from $\ccRSTELIC_{(S^1,F)}(\alpha)$ to $\ccRSTELIC_{(S^1,T)}(\hat g)$, where $\alpha$ is the function defined below and $\hat g\in\cG$ is arbitrary.
+
+Fix the following piecewise linear function of the interval $\alpha:I\rightarrow I$, defined by
+\[
+\alpha(x) = \begin{cases}
+\frac{1}{\sqrt{2}}x &\text{whenever } 0\leq x \leq 2-\sqrt{2}\\
+\sqrt{2}x + (1-\sqrt{2}) &\text{whenever } 2-\sqrt{2}< x \leq 1.
+\end{cases}
+\]
+The function $\alpha$ is a BSS-computable homeomorphism with the following property, used in proving \cref{lem:telicPerturb} below.
+
+\begin{lemma}\label{lem:smallPreimage}
+For every $k,n\geq 1$ and $s\in\Gamma_n$, there is no $s'\in\Gamma_n$ with $s\neq s'$ such that $E_2^k(\alpha(s))=E_2^k(\alpha(s'))$.
+\end{lemma}
+\begin{proof}
+Recall $E_2^k(x)=2^kx\bmod 1$.
+Let $\{z\}$ denote the fractional part of $z \in \RR$ (i.e.\ $z \mod 1$). Then for every $k, n \geq 1$, we aim to show there are no distinct $s, s' \in \Gamma_n$ such that $\{2^k\alpha(s)\} = \{2^k\alpha(s')\}$.
+
+Set $s=\frac{a}{2^{n}},\ s'=\frac{b}{2^{n}}$ with $0\le a,b\le 2^{n}-1$.
+If $\{2^{k}\alpha(s)\}=\{2^{k}\alpha(s')\}$, then $2^{k}\big(\alpha(s)-\alpha(s')\big)\in\ZZ$, which implies $\alpha(s)-\alpha(s')\in 2^{-k}\ZZ \subset\QQ$.
+Note
+\[
+\alpha(s) = \alpha\left(\tfrac{a}{2^{n}}\right)=
+\begin{cases}
+\frac{a}{2^{n}\sqrt2}=\frac{a}{2^{n+1}}\sqrt2, & \text{when }\frac{a}{2^{n}}\le 2-\sqrt2,\\
+\sqrt2\,\frac{a}{2^{n}}+1-\sqrt2
+=1+\Big(\frac{a}{2^{n}}-1\Big)\sqrt2, & \text{when }\tfrac{a}{2^{n}}> 2-\sqrt2.
+\end{cases}
+\]
+Assume without loss of generality that $a<b$. Hence the difference $\alpha(s)-\alpha(s')$ takes one of the following forms.
+\begin{enumerate}
+\item $\frac{a-b}{2^{n+1}}\sqrt2$ when $\frac{a}{2^n},\frac{b}{2^n}\leq 2-\sqrt2$,
+\item $\frac{a-b}{2^n}\sqrt2$ when $\frac{a}{2^n},\frac{b}{2^n}>2-\sqrt2$,
+\item $-1+\bigl(1+\frac{a}{2^{n+1}}-\frac{b}{2^n}\bigr)\sqrt2$ when there is a mix of the prior cases.
+\end{enumerate}
+In cases (1) and (2) the difference is irrational (nonzero $\sqrt2$-coefficient), contradicting our prior conclusion that $\alpha(s)-\alpha(s')\in\QQ$ when $\{2^k\alpha(s)\}=\{2^k\alpha(s')\}$. In case (3), writing $\alpha(s)-\alpha(s')=A+B\sqrt2$ with $A=-1$, rationality forces $B=0$, i.e.
+\[
+1+\frac{a}{2^{n+1}}-\frac{b}{2^{n}}=0 \iff a-2b=-2^{n+1}.
+\]
+With $0\le a,b\le 2^{n}-1$ there is no solution, so case (3) cannot occur.
+As such, we conclude that $\alpha(s)-\alpha(s')\in\QQ$ implies $s=s'$. By the contrapositive, if $s\neq s'$ then $\{2^k\alpha(s)\}\neq\{2^k\alpha(s')\}$. The exceptional case of $s=0,s'=1$ can be ruled out because $E_2(x)$ is defined modulo $1$, with $0$ and $1$ identified, so $\Gamma_n=[0,1)\cap\DD_n$.
+\end{proof}
+
+This lemma provides an example in which the choice of $\hat g$ determines whether a level 4 natural search reduction exists. Indeed, by \cref{lem:smallPreimage,propLevelFour}, $\ccRSTELIC_{(S^1,\Id)}(\Id)$ is reducible to $\ccRSTELIC_{(S^1,E_2)}(\alpha)$ by a level 4 natural search reduction. But replacing $\alpha$ by $\Id$ makes such a reduction impossible, since $E_2$ carries both points of $\Gamma_1$ to $0$.
+
+\begin{lemma}\label{lem:telicPerturb}
+Let $E_2:S^1\to S^1$ be the doubling map and let $n,m$ be positive integers with $m\geq 2$.
+Put $c_1 = E_2^n(\alpha(s))$ for $s \in \Gamma_{n^m}$. There is a constant $K>0$, independent of $n$ and $s$, and there exist points $c_2,c_3 \in [0,1)$, with $c_1,c_2,c_3$ distinct, for which $|c_1-c_2|\leq K2^{-n^m/2}$ and $|c_1-c_3|\leq K2^{-n^m/2}$, such that
+\begin{enumerate}
+\item $c_2 \not\in E_2^n(\alpha(\Gamma_{n^m}))$, and
+\item $c_3\in E_2^n(\alpha(\Gamma_{n^m}))$. If $s' \in \Gamma_{n^m}$ satisfies $E_2^n(\alpha(s'))=c_3$, then $|s-s'| \geq 1/3$.
+\end{enumerate}
+In addition, for every interval $J = [a, b] \subseteq I$ with $b-a = 1/2^n$, there are $O(2^{n^m-n})$ points $s \in \Gamma_{n^m}$ such that $E_2^n(\alpha(s)) \in q(J)$.
+\end{lemma}
+\begin{proof}
+Point (1) is an immediate consequence of the fact that $\Gamma_{n^m}$ is finite and totally disconnected.
+
+We now show (2). Put $N=n^m$, $M=2^n$, and $h=E_2^n\circ\alpha$. We shall first find a second preimage of $c_1=h(s)$ sufficiently far from $s$, and then approximate this preimage by a point of $\Gamma_N$. Recalling \cref{lem:2nToOne}, the preimages of $c_1$ under $h$ are
+\[
+x_j=\alpha^{-1}\left(\frac{c_1+j}{M}\right),
+\qquad j=0,\ldots,M-1.
+\]
+For $n\geq2$, the two extreme preimages satisfy
+\[
+x_0=\frac{\sqrt2\,c_1}{M},
+\qquad
+x_{M-1}=1-\frac{1-c_1}{\sqrt2\,M}.
+\]
+Hence
+\[
+x_{M-1}-x_0
+=1-\frac{1+c_1}{\sqrt2\,M}
+\geq 1-\frac{\sqrt2}{M}.
+\]
+Thus one of $x_0$ and $x_{M-1}$, denoted by $x$, satisfies
+\[
+|s-x|\geq \frac12-\frac{1}{\sqrt2\,M}.
+\]
+When $n\geq 3$, this lower bound exceeds $1/3+2^{-N}$. When $n=2$, write $s=x_j$ and choose $x=x_3$ if $j=0,1$, and $x=x_0$ if $j=2,3$. Then
+\[
+ \frac12\leq|\alpha(s)-\alpha(x)|\leq\sqrt2\,|s-x|.
+\]
+If also $m\geq 3$, then $2^{-N}\leq 2^{-8}$, so $1/(2\sqrt2)>1/3+2^{-N}$.
+
+Write $x=x_i$. The interval $\alpha^{-1}([i/M,(i+1)/M))$ contains $x$ and has length at least $1/(\sqrt2 M)$. Therefore, except in the two cases $(n,N)=(1,1)$ and $(n,N)=(2,4)$, there is a point $s'\in\Gamma_N$ in this interval such that
+\[
+|s'-x|\leq2^{-N}
+\qquad\text{and}\qquad
+|s-s'|\geq\frac13.
+\]
+Since $\alpha(s')$ and $\alpha(x)$ lie in the same affine branch of $E_2^n$, and $\alpha$ is $\sqrt2$-Lipschitz,
+\[
+|h(s')-c_1|
+=|h(s')-h(x)|
+\leq \sqrt2\,M2^{-N}
+=\sqrt2\,2^{n-N}
+\leq \sqrt2\,2^{-N/2}.
+\]
+For $(n,N)=(1,1)$ or $(n,N)=(2,4)$, choose any $s'\in \Gamma_N$ with $|s-s'|\geq1/3$. Such a point exists, and $|h(s')-c_1|\leq1\leq4\,2^{-N/2}$.
+
+Finally, put $c_3=h(s')$. By \cref{lem:smallPreimage}, $c_3\neq c_1$ and $s'$ is the unique point of $\Gamma_N$ mapping to this value, so the preceding estimate on its distance from $s$ proves (2). Thus we may take $K=4$ in both (1) and (2).
+
+It is left to show that for every interval $J=[a,b]\subseteq I$ with $b-a=1/2^n$, there are $O(2^{n^m-n})$ points $s\in\Gamma_{n^m}$ such that $E_2^n(\alpha(s))\in q(J)$. Notice for $y\in[0,1)$ we have $E_2^n(y)\in q(J)$ if and only if $y\in U$, where
+\[
+ U=\left(\bigcup_{k=0}^{M-1}\frac{k+J}{M}\right)\cap[0,1),
+\]
+with $0$ adjoined if $b=1$. Thus $U$ is simply a union of $2^n$ disjoint intervals of length $|J|/2^n=2^{-2n}$ and possibly a point, so $|U|=2^n\cdot 2^{-2n}=2^{-n}$. Put $A=\alpha^{-1}(U)$, a union of at most $M+1$ intervals with total length $|A|\leq\sqrt2\,|U|=\sqrt2\,2^{-n}$ which follows from the fact that
+\[
+\frac{1}{\sqrt2}|x-y|
+\leq |\alpha(x)-\alpha(y)|\leq \sqrt2|x-y|.
+\]
+Each interval of length $L$ contains at most $2^N L+1$ points of $\Gamma_N$. So, the number of points of $\Gamma_N$ in $A$ satisfies
+\[
+|A\cap \Gamma_N|
+\leq 2^N|A|+M+1
+\leq \sqrt2\,2^{N-n}+2^n+1
+=O\left(2^{N-n}\right),
+\]
+since $N=n^m$ and $m\geq 2$.
+\end{proof}
+
+In particular, \cref{lem:telicPerturb} shows that a small perturbation of a point target can result in a large change in the solution of the corresponding search telic problem. Indeed, by (2) the target points $c_1$ and $c_3$ are at most $K2^{-n^m/2}$ apart, while the corresponding solutions are at least $1/3$ apart.
+
+\begin{corollary}
+Let $\hat g\in\cG$. Then $\ccRSTELIC_{(S^1,E_2)}(\alpha)$ is not reducible to $\ccRSTELIC_{(S^1,\Id)}(\hat g)$ by a level 3 natural search reduction.
+\end{corollary}
+\begin{proof}
+Assume for the sake of contradiction that there exists a function family $\{\eta_n\}$ with $\eta_n:\cI\rightarrow\cI$ such that for every $x\in\Gamma_{n^2}$ and for all $J\in\cI$,
+\[
+ E_2^n(\alpha(x))\in q(J)\iff \hat g(x)\in q(\eta_n(J)).
+\]
+Consider the class of instances of $\ccRSTELIC_{(S^1,E_2)}(\alpha)$ for which $J$ is an interval of length $1/2^n$. By the last assertion of \cref{lem:telicPerturb} there are $O(2^{n^2-n})$ possible solutions to each such instance.
+
+But recall level 3 natural search reductions require that $E_2^n(\alpha(x))\in q(J)$ implies $\hat g(x)\in q(\eta_n(J))$ for \emph{every} $x\in\Gamma_{n^2}$. Applying point (2) of \cref{lem:telicPerturb} with $m=2$ and $s=1/2$, we may choose such a $J$ containing both $c_1$ and $c_3$, since $K2^{-n^2/2}<2^{-n}$ for all sufficiently large $n$. Hence the arc $\hat g^{-1}(q(\eta_n(J)))$ must contain both $1/2$ and $s'$. Our choice of $s=1/2$ gives $d(1/2,s')=|1/2-s'|\geq 1/3$, so this arc contains at least $\lfloor 2^{n^2}/3\rfloor$ points of $\Gamma_{n^2}$.
+
+Thus for all sufficiently large $n$ there are points contained in $\hat g^{-1}(q(\eta_n(J)))\cap\Gamma_{n^2}$ that are not contained in $(E_2^n\circ\alpha)^{-1}(q(J))\cap\Gamma_{n^2}$. This provides a contradiction because this is not a level 3 natural search reduction. A solution to an instance of $\ccRSTELIC_{(S^1,\Id)}(\hat g)$ does not imply a solution to the corresponding instance of $\ccRSTELIC_{(S^1,E_2)}(\alpha)$.
+\end{proof}
+
+We conclude by noticing that the doubling map has positive topological entropy, while the homeomorphism induced by $x\mapsto x^2$ and the identity both have zero topological entropy. For both of the latter systems one can find a witness in polynomial time. For $x\mapsto x^2$ we use the monotone interval representative and account for the two representatives of $q(0)$ as in \cref{propRotationInP}.
+
+In particular, point (2) of \cref{lem:telicPerturb} forces polynomials interpolating the solutions for different target points to have high degree, provided the polynomials map $I$ into itself. An immediate consequence is that arithmetic circuits (with only $+$ and $\times$ gates) computing such polynomials must have depth $\Omega(n^2)$ (setting $m=2$ when applying \cref{lem:telicPerturb}).
+
+\begin{theorem}[Quadratic circuit-depth lower bound]\label{thmCircuitDepth}
+For each $n\geq 1$, let $C_n$ be a branch-free arithmetic circuit over $\RR$ with one input, arbitrary real constants, and binary $+$ and $\times$ gates.
+Suppose $C_n$ computes a map $p_n:I\to I$ such that for every
+\[
+c\in E_2^n\bigl(\alpha(\Gamma_{n^2})\bigr),
+\]
+the value $p_n(c)$ is a solution to the instance of $\ccRSTELIC_{(S^1,E_2)}(\alpha)$ with target $\{c\}$, i.e.
+\[
+p_n(c)\in \Gamma_{n^2}
+\qquad\text{and}\qquad
+E_2^n\bigl(\alpha(p_n(c))\bigr)=c.
+\]
+Let $d_n$ be the multiplication depth of $C_n$, the largest number of multiplication gates on an input-output path. Then
+\[
+d_n\geq \frac{n^2}{4}-O(1).
+\]
+In particular, the total depth of $C_n$ is $\Omega(n^2)$.
+\end{theorem}
+\begin{proof}
+Fix an $n\geq 1$ and put $p=p_n$, $D=\deg p$. Applying point (2) of \cref{lem:telicPerturb} with $m=2$, we obtain distinct points $c_1,c_3\in E_2^n(\alpha(\Gamma_{n^2}))$ for which
+\[
+0<|c_1-c_3|\leq K2^{-n^2/2}.
+\]
+Let $s,s'\in\Gamma_{n^2}$ be such that $E_2^n(\alpha(s))=c_1$ and $E_2^n(\alpha(s'))=c_3$. Then $|s-s'|\geq 1/3$. But by \cref{lem:smallPreimage} these are the only possible solutions to the respective instances, so we must have $p(c_1)=s$ and $p(c_3)=s'$, implying
+\[
+|p(c_1)-p(c_3)|\geq \frac13.
+\]
+The mean value theorem now gives
+\[
+\|p'\|_{\infty}
+\geq \frac{1}{3K}2^{n^2/2}.
+\]
+On the other hand, since $p$ carries the unit interval into itself, applying Markov's inequality on $[0,1]$ gives
+\[
+\|p'\|_{\infty}\leq 2D^2\|p\|_{\infty}\leq 2D^2.
+\]
+Combining the two inequalities we obtain
+\[
+D\geq \frac{1}{\sqrt{6K}}2^{n^2/4}.
+\]
+Now the degree of the polynomial computed at an addition gate is at most the larger of the degrees of its two inputs, while at a multiplication gate it is at most twice this quantity. Hence $D\leq 2^{d_n}$, so
+\[
+d_n\geq \log_2 D\geq \frac{n^2}{4}-\frac12\log_2(6K),
+\]
+which proves the claim.
+\end{proof}
+
+\begin{remark}
+The examples considered above and in the application of \cref{thmRulingOutNaturalTelic} illustrate how elementary properties of particular dynamical systems suffice to rule out entire classes of natural reductions between telic problems. In \cref{thmNoNaturalSearch} the relation between topological entropy and the number of intervals of monotonicity allowed us to obtain a general result for dynamical systems of the unit interval. This suggests applying further results from the theory of dynamical systems to rule out more general classes of reductions, in particular certain level 4 natural search reductions.
+\end{remark}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Placing structure on level 4 natural search reductions}\label{secLevel4}
+
+For $0\leq a\leq 1/2$, identify $\cI_a$ with the line segment
+\[
+\{(c, a) \in \RR^2 : a \leq c \leq 1-a\} \subset \RR^2,
+\]
+so that each element $(c, a) \in \cI_a$ describes a closed interval for which $c$ is the midpoint and $a$ the radius: i.e.\ $[c-a, c+a]$.
+We abuse notation in the same way as before, treating $\eta_n:\cI_a\rightarrow \cI_a$ as a function of the set $\cI_a \subset \RR^2$. For $J=(c,a) \in \cI_a$ we write $x \in J$ to mean $x \in [c-a,c+a]$.
+
+For the purpose of this section we shall consider a variant of algebraic search telic problems, called \emph{bounded algebraic search telic problems}. We prescribe both the radius of the target interval and the number of iterates as functions of $n$. In particular, a positive prescribed radius precludes the use of point targets as in the proof of \cref{propLevelFour}.
+
+\begin{definition}[Bounded algebraic search telic problems]
+As before, let $g:I\to I$ be a homeomorphism of $I$ computable in bounded time by a BSS-machine, and let $\One_n=1^n$ denote the vector of $n$ ones. Let $\cU\coloneqq\bigcup_{n\geq 1}\{\One_n\}$, and let $\ccK:\cU\rightarrow\cU$ be a BSS-machine halting in polynomial time. If $\ccK(\One_n)=\One_l$, define $k:\NN\rightarrow\NN$ so that $k(n)=l$. Let $\ccA:\cU\to[0,1/2]$ denote a polynomial-time BSS-machine returning a real value $r$ on input $\One_n$. Put $a(n)\coloneqq\ccA(\One_n)\in[0,1/2]$.
+Let $\cB_a=\bigcup_{n\geq1}\cB_a^{(n)}$ where
+\[
+ \cB_a^{(n)}=\{(c,\One_n):(c,a(n))\in\cI_{a(n)}\}.
+\]
+Define
+\[
+ \cA_a^{(n)}=\{(c,\One_n)\in\cB_a^{(n)}:\exists s\in I_{n^2}
+ \text{ such that }F^{k(n)}(g(s))\in[c-a(n),c+a(n)]\},
+\]
+and put $\cA_a=\bigcup_{n\geq1}\cA_a^{(n)}$. This gives us a structured decision problem
+\[
+ \ccRBTELIC_{(I,F)}(a,k,g)\coloneqq(\cB_a,\cA_a)
+\]
+we call a \emph{bounded algebraic telic problem}. Write $\ccRSBTELIC_{(I,F)}(a,k,g)\subseteq\RR^\infty\times\RR^\infty$ to denote the search version of the bounded algebraic telic problem $\ccRBTELIC_{(I,F)}(a,k,g)$. On the circle we use $\Gamma_{n^2}$ and the image of the interval under $q$.
+\end{definition}
+
+It is easy to check that bounded algebraic telic problems are contained in $\ccNP_\RR$ as in \cref{lemRealTelicNP}. Indeed, since $\ccK$ returns $\One_{k(n)}$ in polynomial time on input $\One_n$, $k(n)$ is polynomially bounded in $n$.
+
+Natural search reductions of any level carry over to the setting of bounded algebraic telic problems with a common radius function $a$ in the natural way. We use the prescribed numbers of iterates in the two problems, and require the image of each target interval to have radius $a(n)$. In particular, at level 4 the maps $\eta_n$ are defined over the domain $\cI_{a(n)}$ instead of $\cI$, i.e.\ $\eta_n:\cI_{a(n)}\rightarrow\cI_{a(n)}$. Notice that even when the state space is the circle, $\cI_{a(n)}$ is a line segment.
+
+We use a fixed point argument to obtain the following theorem forcing rather strong irregularity on reductions between certain bounded algebraic search telic problems. Here $\rho$ denotes the Euclidean metric on $\RR^2$. Recall a function $\varphi:\RR^2\to[0,\infty)$ is \emph{lower semicontinuous} if $\varphi(z)\leq\liminf_{j\to\infty}\varphi(z_j)$ whenever $z_j\to z$.
+
+\begin{theorem}\label{thm:fixedPoint}
+Let $F$ be an irrational circle rotation. There exist functions $a$ and $k$ for which a level 4 natural search reduction
+\[
+ \ccRSBTELIC_{(S^1,F)}(a,k,\Id)
+ \longrightarrow \ccRSBTELIC_{(S^1,\Id)}(a,\Id,\Id)
+\]
+exists, but for all sufficiently large $n$ the map $\eta_n:\cI_{a(n)}\to\cI_{a(n)}$ of any such reduction has no fixed point. In particular, none of the following conditions holds for such $n$.
+\begin{enumerate}
+\item $\eta_n$ is continuous.
+\item $\eta_n$ is non-expansive, i.e.\ $\rho(\eta_n(z),\eta_n(w))\leq\rho(z,w)$ for all $z,w\in\cI_{a(n)}$.
+\item There is a lower semicontinuous function $\varphi:\RR^2\rightarrow [0,\infty)$ such that
+\[
+\rho(z, \eta_n(z))\leq \varphi(z)-\varphi(\eta_n(z))
+\]
+for all $z \in \cI_{a(n)}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Let $F(x)=x+\kappa\bmod 1$ be a circle rotation by any irrational value $\kappa\in(0,1)$. We shall choose $a(n)$ and $k(n)$ so that, for all sufficiently large $n$, $F^{k(n)}$ carries every interval of length $2a(n)$ off itself. Notice that if neither problem admits a solution for a given target interval, the level 4 condition permits the reduction to fix this interval. We therefore choose $a(n)$ so that for every interval of the prescribed length at least one of the two problems admits a solution.
+
+Put $h=2^{-n^2}$ and $D=\Gamma_{n^2}$. Recalling that $d$ denotes the circle metric, define
+\[
+ k(n)=\begin{cases}
+ n &\text{if }d(F^n(0),0)>h,\\
+ n+1 &\text{otherwise}.
+ \end{cases}
+\]
+Because $F$ is a rotation by a fixed $\kappa\in(0,1)$, there exists an $N\in\NN$ such that for all $n\geq N$ we have $d(\kappa,0)>2h$. Hence if $d(F^n(0),0)\leq h$, then by the triangle inequality $d(F^{n+1}(0),0)>h$. As such, for all sufficiently large $n$,
+\[
+ d(F^{k(n)}(x),x)>h\qquad\text{for all }x\in S^1.
+\]
+
+It remains to specify the length of the intervals in $\cI_{a(n)}$. Put $u=F^{k(n)}(0)$ and let $\delta$ denote the distance from $u$ to the nearest point of $D$. Since $u$ is irrational we have $0<\delta\leq h/2$. Define $a(n)$ so that
+\[
+ 2a(n)=h-\delta.
+\]
+Notice that the points of $D$ and $F^{k(n)}(D)=D+u\bmod 1$ alternate around the circle, leaving gaps of lengths $\delta$ and $h-\delta$. Thus every closed interval of length $2a(n)$ contains a point of at least one of the two sets, and since $2a(n)<h$ it contains at most one point of either set. In addition, the machines $\ccA$ and $\ccK$ computing $a(n)$ and $\One_{k(n)}$ both run in polynomial time. Indeed, having computed $u$ we can find the two adjacent points of $D$ by $n^2$ bisections, identifying $1$ with $0$.
+
+We first show that a level 4 natural search reduction exists. Given $J\in\cI_{a(n)}$, suppose there is an $x\in D$ for which $F^{k(n)}(x)\in q(J)$. Such an $x$ can be found as in \cref{propRotationInP}. Take $\eta_n(J)$ to be the interval of radius $a(n)$ centered at $x$ if $x\neq 0$, and put $\eta_n(J)=[0,2a(n)]$ if $x=0$. Then $x$ is the only point of $D$ contained in $q(\eta_n(J))$, as desired. If there is no solution, simply take $\eta_n(J)$ to be the interval of radius $a(n)$ centered at $h/2$, which contains no point of $D$.
+
+However, the definitions of the functions $a(n),k(n)$ prevent the $\eta_n$ composing \emph{any} such reduction from having a fixed point for all sufficiently large $n$. To see this, suppose $\eta_n(J)=J$ for some $J\in\cI_{a(n)}$ and $n\geq N$. We have seen that at least one of the two problems has a solution, so by the definition of a level 4 natural search reduction both do. In particular, there is an $x\in D$ such that $x\in q(\eta_n(J))=q(J)$, implying $F^{k(n)}(x)\in q(J)$. But then $x$ and $F^{k(n)}(x)$ are contained in the same arc of length $2a(n)<h$, contradicting the definition of $k(n)$. We conclude that function families $\{\eta_n\}$ for which the $\eta_n$ have fixed points for arbitrarily large $n$ fail to serve as level 4 natural search reductions.
+
+For any value $0\leq a\leq 1/2$, $\cI_a$ is compact, nonempty, and convex. Hence, if $\eta_n:\cI_{a(n)}\rightarrow\cI_{a(n)}$ satisfies any of conditions (1)--(3), then it follows by (1) Brouwer's Fixed Point Theorem, (2) the Browder--G\"ohde--Kirk Fixed Point Theorem, and (3) Caristi's Fixed Point Theorem, respectively, that there is a $\bar x\in\cI_{a(n)}$ such that $\eta_n(\bar x)=\bar x$ (see \cite{pata2019fixed} for these results).
+
+In the present setting each of these assertions also admits a direct proof. Every continuous self-map of a closed line segment has a fixed point by the intermediate value theorem, and every non-expansive map is continuous. Finally, a lower semicontinuous $\varphi$ attains its minimum on the compact segment $\cI_{a(n)}$. At a minimizer $z$ the inequality in (3) gives $\rho(z,\eta_n(z))=0$.
+\end{proof}
+
+By condition (1) of \cref{thm:fixedPoint}, $\eta_n$ cannot be continuous for sufficiently large $n$. This implies the $\eta_n$ cannot be computed by arithmetic circuits, for instance, which use only $+$ and $\times$ gates. Both search problems in \cref{thm:fixedPoint} are nevertheless solvable in polynomial time.
+
+The failure of continuity also follows from the Lefschetz Fixed Point Theorem. If a continuous self-map of a compact polyhedron has no fixed point, the alternating sum of the traces of the induced maps on rational homology must vanish. For the line segment $\cI_{a(n)}$ this sum is always one, since the only nonzero homology group is in dimension zero. For more general spaces of targets it would be of interest to determine which homotopy classes of continuous maps can occur in a reduction, and whether homological or homotopy theoretic arguments yield lower bounds on the complexity of computing the $\eta_n$.
+
+\begin{remark}
+To extend the argument for circle rotations in \cref{thm:fixedPoint} to other dynamical systems, one could allow $\ccK$ to depend on both $\One_n$ and the target interval $J$. For instance, if $F$ carries a point of the grid contained in $J$ back into $J$ after $n$ iterations, one could seek a $k(n,J)\neq n$ so that
+\[
+ F^{k(n,J)}(x)\notin J \quad\text{for every }x\in I_{n^2}\cap J.
+\]
+If every $J$ of the prescribed radius contains a point of the grid, this would again preclude a fixed point in a level 4 reduction to the identity with $g=\hat g=\Id$. It remains to determine for which systems such a choice can be made efficiently and a level 4 reduction still exists.
+\end{remark}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{A concluding comment on Level 4a reductions}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+In studying the structure of the function families $\{\eta_n\}_{n=1}^\infty$ composing level 4 natural search reductions from $\ccRSTELIC_{(I,F)}(g)$ to $\ccRSTELIC_{(I,T)}(\hat g)$, it is natural to strengthen the implication concerning solutions by replacing the quantifier $\forall x\in I_{n^2}$ by $\forall x\in I$.
+
+\begin{definition}[Level 4a natural search reductions]
+We say $\ccRSTELIC_{(I,F)}(g)$ is reducible to $\ccRSTELIC_{(I,T)}(\hat g)$ by \emph{level 4a natural search reductions} if there is a family of functions $\{\eta_n\}_{n=1}^\infty$ with $\eta_n:\cI\to\cI$ such that for all $J\in\cI$ and for all $x\in I$,
+\[
+ T^n(\hat g(x))\in\eta_n(J)\implies F^n(g(x))\in J,
+\]
+and $T^n(\hat g(I_{n^2}))\cap\eta_n(J)=\emptyset$ implies $F^n(g(I_{n^2}))\cap J=\emptyset$ (the latter condition set for the case when there is no solution).
+\end{definition}
+
+Studying level 4a natural search reductions is a natural first step in attempting to understand the structure of level 4 natural search reductions.
+As a consequence, we collect some basic properties forced upon function sequences composing level 4a natural search reductions, which may serve as useful observations in further development.
+
+Let $(I, \cS, \lambda, F)$ and $(I, \cS, \lambda, T)$ be measure preserving systems of the unit interval, both preserving the Lebesgue measure $\lambda$, and both computable by BSS-machines.
+Suppose there exists a level 4a natural search reduction from $\ccRSTELIC_{(I, F)}(\Id)$ to $\ccRSTELIC_{(I, T)}(\Id)$.
+Then the hypothesis $T^n(x) \in \eta_n(J) \implies F^n(x) \in J$ for every $x \in I$ and $J \in \cI$ gives us the inclusion $(T^n)^{-1}(\eta_n(J)) \subseteq (F^n)^{-1}(J)$. We immediately obtain some measure-theoretic consequences, valid for every $n$. First,
+\[
+\lambda(\eta_n(J)) = \lambda((T^n)^{-1}(\eta_n(J))) \leq \lambda ((F^n)^{-1}(J)) = \lambda(J).
+\]
+Thus, if $J \in \cI$ is a point, $\lambda(\eta_n(J)) = 0$, and hence $\eta_n(J)$ is also a point because $\eta_n$ maps intervals to intervals, and the only measure zero intervals are points (degenerate intervals). Furthermore, because $\lambda$ measures lengths of intervals on $I$, we have $|\eta_n(J)|\leq |J|$ for all $J \in \cI$.
+We also see that disjointness is preserved, modulo null sets: if $J_1, J_2 \in \cI$ are disjoint, $J_1 \cap J_2 = \emptyset$, then $(F^n)^{-1}(J_1) \cap (F^n)^{-1}(J_2) = \emptyset$. This gives us
+\[
+(T^n)^{-1}(\eta_n(J_1)) \cap (T^n)^{-1}(\eta_n(J_2)) = \emptyset.
+\]
+Since $T$ preserves $\lambda$, we conclude $\lambda(\eta_n(J_1)\cap\eta_n(J_2))=0$. Thus images of disjoint intervals are (Lebesgue) disjoint. In particular, if $\{J_k\}$ is a finite family of disjoint elements of $\cI$, then $\sum_k\lambda(\eta_n(J_k))\leq\sum_k\lambda(J_k)$. Indeed,
+\begin{align*}
+\sum_k\lambda(\eta_n(J_k)) = \sum_k \lambda((T^n)^{-1}(\eta_n(J_k))) &= \lambda \left( \bigsqcup_k(T^n)^{-1}(\eta_n(J_k))\right)\\
+&\leq \lambda\left(\bigsqcup_k(F^n)^{-1}(J_k)\right) = \sum_k \lambda(J_k).
+\end{align*}
+
+The following proposition gives another set of conditions under which points are carried to points. Here we dispense with the measure preserving hypothesis.
+
+\begin{proposition}\label{propLevel4aRegularity}
+Let $(I,F)$ be a dynamical system for which $F$ is nonconstant on every nondegenerate interval, and let $(I,T)$ be a dynamical system with $T$ a homeomorphism of $I$. Suppose $\ccRSTELIC_{(I,F)}(g)$ is an algebraic search telic problem reducible to $\ccRSTELIC_{(I,T)}(\hat g)$ by level 4a natural search reductions. Then if $\{\eta_n\}_{n=1}^\infty$ is the corresponding function sequence, every $\eta_n$ carries points (degenerate closed intervals) in $\cI$ to points in $\cI$.
+\end{proposition}
+\begin{proof}
+Recall the hypothesis $T^n(\hat g(x))\in\eta_n(J)\implies F^n(g(x))\in J$ for every $x\in I$ and $J\in\cI$. Taking $J=\{y\}$ to be a point gives us the inclusion
+\[
+ (T^n\circ\hat g)^{-1}(\eta_n(\{y\}))\subseteq (F^n\circ g)^{-1}(\{y\}).
+\]
+The functions $T,\hat g$ are taken to be homeomorphisms, which implies $(T^n\circ\hat g)^{-1}(\eta_n(\{y\}))$ is a nonempty interval. But by continuity and the hypothesis on $F$, the image of a nondegenerate interval under $F$ is again a nondegenerate interval. The same holds for $F^n\circ g$, so $(F^n\circ g)^{-1}(\{y\})$ cannot contain a nondegenerate interval. In particular, we conclude that $\eta_n$ carries points in $\cI$ to points in $\cI$ for all $n\in\NN$.
+\end{proof}
+
+\Cref{propLevel4aRegularity} forces useful regularity on the functions $\eta_n:\cI\rightarrow\cI$. Identify $\cI$ with the closed triangle $\Delta=\{(a,b)\in I^2:0\leq a\leq b\leq1\}$ in endpoint coordinates, and write $\eta_n([a,b])=[\gamma_1(a,b),\gamma_2(a,b)]$. Then \cref{propLevel4aRegularity} forces $\gamma_1$ and $\gamma_2$ to coincide on the diagonal of $\Delta$, that is, $\gamma_1(x,x)=\gamma_2(x,x)$ for all $x\in I$.
+
+
+\section{Conclusion}
+
+We have studied the restrictions imposed by the dynamics of two systems $(I,F)$ and $(I,T)$ on the form of reductions between their associated algebraic telic problems. For the decision versions of these problems a level 2 natural telic reduction always exists in the absence of a time bound. However, as the example of the tent map and the homeomorphism $x\mapsto x^2$ demonstrates, the functions composing such a reduction cannot in general be taken to be onto.
+
+In a natural search reduction, every solution to the second instance must also be a solution to the first. As the example of a constant map illustrates, this requirement can rule out a level 4 natural search reduction. In \cref{propLevelFour} we gave a necessary and sufficient condition for the existence of such a reduction without a time bound. For dynamical systems of the unit interval, a natural search reduction in which the two instances have precisely the same solutions implies that $h_{\rm top}(F)\leq h_{\rm top}(T)$. Moreover, in reducing to the trivial system $(I,\Id)$, the exponential growth rate of the minimum number of target intervals required in the worst case to preserve all the solutions is precisely the topological entropy of $F$.
+
+For the logistic map with $g(x)=x^2$ we obtained a bound on the proportion of solutions retained when the reduction is restricted to a single target interval. In this case every level 4 natural search reduction to an interval map of smaller topological entropy discards a proportion of the solutions tending to one, even for the fixed target $[0,1/2]$.
+
+In \cref{thm:fixedPoint} we constructed a level 4 natural search reduction from a bounded algebraic search telic problem coming from a circle rotation to one coming from the identity. Although both problems are solvable in polynomial time, the functions composing any such reduction are discontinuous for all sufficiently large $n$. For the doubling map we used the effect of small perturbations of the target point on the solution to obtain a quadratic lower bound on the multiplication depth of the arithmetic circuits considered in \cref{thmCircuitDepth}.
+
+In \cref{secGeneralReductions} we consider reductions which transform both the initial condition and the target. For the class of systems considered there, the existence of even one periodic orbit can suffice to rule out such a reduction to an infinite minimal system.
+
+In \cref{propRotationInP} we obtained polynomial time algorithms for monotone transformations of the unit interval and isometries of the circle, and in \cref{thmWitnessIntervals} a subexponential time algorithm for interval maps of zero topological entropy. These results suggest two questions concerning the complexity of algebraic telic problems in the usual BSS model. The first is whether $h_{\rm top}(F)=0$ implies $\Telic_{(I,F)}\subseteq\ccP_\RR$. The second is whether there exists a dynamical system $(I,F)$ admitting an algebraic telic problem which is $\ccNP_\RR$-complete under polynomial time BSS reductions.
+
+\clearpage
+\renewcommand{\bibliofont}{\small}
+\bibliographystyle{abbrv}
+\bibliography{references}
+
+\clearpage
+\appendix
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Ruling out reductions in a general setting}\label[appendix]{secGeneralReductions}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+In applying \cref{thmRulingOutNaturalTelic} we fixed two simple dynamical systems of the unit interval, namely the tent map and the homeomorphism $x\mapsto x^2$. However, one may ask the extent to which reductions can be ruled out between dynamical systems of a more general class. In this section we show that this can be done, considering now reductions in which for each $n$ the same function of state space acts on both the initial condition and the target.
+
+We begin by briefly providing a generalization of algebraic telic problems to arbitrary BSS-computable systems on compact subsets of Euclidean spaces.
+
+\begin{definition}[Generalized algebraic telic problems]\label{defGenRtelic}
+Let $X\subseteq\RR^d$ be compact, and let $(X,T)$ be a dynamical system computable by a BSS-machine $\ccM$. Put $X_r=X\cap(\DD_r)^d$ and let $B_\delta(w)$ denote the closed ball in $X$ of radius $\delta$ centered at $w$. Let $\cB\subseteq\RR^\infty$ be the set $\cB=\bigcup_{n\geq 1}\cB^{(n)}$, where
+\[
+\cB^{(n)} = X \times \RR_{\geq 0} \times \prod_{j=1}^n \{1\}.
+\]
+Let $g:X \rightarrow X$ be a homeomorphism of $X$ computable by a BSS-machine.
+Let
+\[
+\cA^{(n)} = \left\{(w, \delta, 1,\dots,1) \in \cB^{(n)} : \exists s \in X_{n^2} \text{ s.t. } T^n(g(s)) \in B_\delta(w)\right\},
+\]
+and put $\cA = \cup_{n=1}^\infty \cA^{(n)}$.
+A \emph{generalized algebraic telic problem} coming from a BSS-computable dynamical system $(X, T)$ is the structured decision problem $\ccGRTELIC_{(X, T)}(g) \coloneqq (\cB, \cA)$.
+\end{definition}
+
+\begin{definition}
+Let $(X,T)$ and $(Y,S)$ be dynamical systems. For the purposes of this appendix we shall say $(X,T)$ is reducible to $(Y,S)$ by \emph{natural telic reductions} if there exists a sequence of functions $\{\varphi_n\}_{n=1}^\infty$, $\varphi_n:X\rightarrow Y$, each with the property that for any $x\in X$ and closed ball $B\subseteq X$,
+\[
+ T^n(x)\in B\implies S^n(\varphi_n(x))\in\varphi_n(B).
+\]
+\end{definition}
+
+Let $X\subseteq\RR^d$ and $Y\subseteq\RR^m$, and let $(X,T)$ and $(Y,S)$ be BSS-computable topological dynamical systems admitting generalized algebraic telic problems $\ccGRTELIC_{(X,T)}(g)$ and $\ccGRTELIC_{(Y,S)}(\hat g)$, respectively. When can we use a natural telic reduction between the two systems in reducing instances of the first problem to instances of the second? Notice that even if the sequence of functions $\{\varphi_n\}$ is uniformly and polynomial time computable by BSS-machines, we must still be able to specify the new target and account for the two discretizations. For instance, it suffices that each $\varphi_n$ be one-to-one, carry $g(X_{n^2})$ onto $\hat g(Y_{n^2})$, and carry closed balls to closed balls whose centers and radii we can compute uniformly in polynomial time.
+
+Recall a dynamical system $(X,T)$ is \emph{minimal} if it has no nonempty proper closed $T$-invariant subsets. We say $x\in X$ is a \emph{periodic point} if $T^p(x)=x$ for some $p\geq 1$. We have the following theorem.
+
+\begin{theorem}\label{thmImpossibleRed}
+Let $X\subseteq\RR^d$ and $Y\subseteq\RR^m$ be infinite compact metric spaces. Let $(X,T)$ and $(Y,S)$ be BSS-computable dynamical systems. Whenever $(X,T)$ has a periodic point and $(Y,S)$ is minimal, $(X,T)$ is not reducible to $(Y,S)$ by natural telic reductions in the sense of this appendix.
+\end{theorem}
+
+Before giving the proof of \cref{thmImpossibleRed} we provide some lemmas. For these, let $\Per_n(X,T)$ denote the subset of $X$ consisting of all points $x$ for which $T^n(x)=x$, and put $\Per(X,T)=\bigcup_{n\geq 1}\Per_n(X,T)$. Notice the least period of a point of $\Per_n(X,T)$ may be a proper divisor of $n$.
+
+We also use the fact that if $\varphi:X\rightarrow Y$ is a function satisfying $\varphi\circ T=S\circ\varphi$, this implies $\varphi\circ T^n=S^n\circ\varphi$ for all $n\in\NN$. This follows from an easy inductive argument, where at the inductive step we use $\varphi\circ T^{n+1}=\varphi\circ T\circ T^n$ to get $\varphi\circ T^{n+1}=(S\circ\varphi)\circ T^n=S\circ(\varphi\circ T^n)$, so applying the induction hypothesis that $\varphi\circ T^n=S^n\circ\varphi$, we obtain $S\circ(\varphi\circ T^n)=S\circ(S^n\circ\varphi)=S^{n+1}\circ\varphi$ which proves the assertion.
+
+\begin{lemma}\label{lemSemiConjPer}
+Let $(X, T)$ and $(Y,S)$ be dynamical systems, and let $\varphi:X\rightarrow Y$ be a function such that $\varphi\circ T = S \circ \varphi$. Then $\varphi(\Per_n(X, T)) \subseteq \Per_n(Y,S)$ for every $n \geq 1$, and $\varphi(\Per(X, T)) \subseteq \Per(Y, S)$.
+\end{lemma}
+\begin{proof}
+If $x \in \Per_n(X, T)$ then by the assumption that $\varphi\circ T = S \circ \varphi$, we have $S^n(\varphi(x)) = \varphi(T^n(x)) = \varphi(x)$, so $\varphi(x) \in \Per_n(Y,S)$. Using this, we see that
+\begin{align*}
+\varphi(\Per(X, T)) &= \varphi(\cup_{n\geq 1} \Per_n(X, T))\\
+&= \cup_{n \geq 1}\varphi(\Per_n(X, T)) \\
+&\subseteq \cup_{n\geq 1}\Per_n(Y,S)\\
+&= \Per(Y,S).
+\end{align*}
+\end{proof}
+
+\begin{lemma}\label{lemConjEquiv}
+Let $(X,T)$ and $(Y,S)$ be dynamical systems and fix $n\geq 1$. A function $\varphi:X\rightarrow Y$ satisfies
+\[
+ T^n(x)\in B\implies S^n(\varphi(x))\in\varphi(B)
+\]
+for all $x\in X$ and closed balls $B$ in $X$ if and only if $\varphi\circ T^n=S^n\circ\varphi$.
+\end{lemma}
+\begin{proof}
+Take $B=\{z\}$, the closed ball of radius zero centered at $z\in X$. Then $T^n(x)=z$ implies $S^n(\varphi(x))=\varphi(z)$ so $\varphi(T^n(x))=S^n(\varphi(x))$, i.e.\ $\varphi\circ T^n=S^n\circ\varphi$. Conversely, if the equality holds and $T^n(x)\in B$, then $S^n(\varphi(x))=\varphi(T^n(x))\in\varphi(B)$.
+\end{proof}
+
+\begin{lemma}\label{lemInfiniteMinimal}
+Let $(Y,S)$ be a topological dynamical system with $Y$ an infinite compact metric space. Then if $(Y,S)$ is minimal the system does not have any periodic orbits.
+\end{lemma}
+\begin{proof}
+Suppose for the sake of contradiction that $y\in Y$ is periodic. Then $S^k(y)=y$ for some $k\ge1$, so the orbit
+\[
+\mathcal{O}(y)=\{y,S(y),\dots,S^{k-1}(y)\}
+\]
+is finite. Since $Y$ is a metric space, $\overline{\mathcal{O}(y)}=\mathcal{O}(y)$. Moreover $\mathcal{O}(y)$ is $S$-invariant and nonempty. Because $Y$ is infinite, $\mathcal{O}(y)\neq Y$. Thus $\mathcal{O}(y)$ is a nonempty proper closed $S$-invariant subset of $Y$, contradicting minimality. Therefore no periodic point exists.
+\end{proof}
+
+We now prove \cref{thmImpossibleRed}.
+
+\begin{proof}[Proof of \cref{thmImpossibleRed}]
+Take $(X,T)$ to be any BSS-computable dynamical system with at least one periodic orbit, and take $(Y,S)$ to be any BSS-computable minimal system with $Y$ infinite, such as a circle rotation by an irrational value on the unit circle in $\RR^2$. Proceed by contradiction and suppose there exists a natural telic reduction between the two systems.
+
+Then there exists a function family $\{\varphi_n\}_{n=1}^\infty$ with $\varphi_n:X\to Y$ satisfying the property that for any $x\in X$ and closed ball $B\subseteq X$, $T^n(x)\in B$ implies $S^n(\varphi_n(x))\in\varphi_n(B)$. But by \cref{lemConjEquiv} this implies each $\varphi_n$ satisfies $\varphi_n\circ T^n=S^n\circ\varphi_n$. In particular, taking $n=1$ we have $\varphi_1\circ T=S\circ\varphi_1$. Then \cref{lemSemiConjPer} tells us
+\[
+ \emptyset\neq\varphi_1(\Per(X,T))\subseteq\Per(Y,S).
+\]
+But $\Per(Y,S)$ is empty by \cref{lemInfiniteMinimal}, and we obtain our contradiction.
+\end{proof}
+
+\end{document}

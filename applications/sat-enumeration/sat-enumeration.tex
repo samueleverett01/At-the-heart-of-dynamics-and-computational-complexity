@@ -1,0 +1,1623 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,needspace}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,margin=1.05in,headheight=15pt]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{12,94,99}
+\usepackage[colorlinks,allcolors=ink,pdfusetitle,linktocpage=true,bookmarksnumbered]{hyperref}
+\usepackage[noabbrev,capitalise]{cleveref}
+\usepackage{xurl}
+\hypersetup{pdfauthor={Samuel Everett},
+  pdfsubject={Polynomial enumeration, SAT search and telic problems},
+  pdftitle={Enumerating parallel SAT answers and finding satisfying assignments}}
+
+% Class and field notation local to this paper.
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\ccP}{\mathsf{P}}
+\newcommand{\ccNP}{\mathsf{NP}}
+\newcommand{\ccCoNP}{\mathsf{coNP}}
+\newcommand{\ccFP}{\mathsf{FP}}
+\newcommand{\ccRP}{\mathsf{RP}}
+\newcommand{\ccBPP}{\mathsf{BPP}}
+\newcommand{\ccSAT}{\mathsf{SAT}}
+\newcommand{\ccPH}{\mathsf{PH}}
+\newcommand{\ccQH}{\mathsf{QH}}
+\newcommand{\ccQP}{\mathsf{QP}}
+\newcommand{\ccNQP}{\mathsf{NQP}}
+\newcommand{\ccBPQP}{\mathsf{BPQP}}
+\newcommand{\ccEXPH}{\mathsf{EXPH}}
+\newcommand{\ccEXP}{\mathsf{EXP}}
+\newcommand{\ccNEXP}{\mathsf{NEXP}}
+\newcommand{\ccBPEXP}{\mathsf{BPEXP}}
+\newcommand{\ccDTIME}{\mathsf{DTIME}}
+\newcommand{\ccNTIME}{\mathsf{NTIME}}
+\newcommand{\ccBPTIME}{\mathsf{BPTIME}}
+\newcommand{\ccZPTIME}{\mathsf{ZPTIME}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\fsat}{\mathsf{FSAT}}
+\newcommand{\parallelNP}{\ccFP^{\ccNP}_{\parallel}}
+\newcommand{\logNP}{\ccFP^{\ccNP[O(\log n)]}}
+\newcommand{\Pmc}{\mathsf{P\text{-}mc}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Dclass}{\mathcal{D}}
+\newcommand{\Bclass}{\mathcal{B}}
+\newcommand{\Zclass}{\mathcal{Z}}
+\newcommand{\LT}{\mathsf{LT}_1}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+
+\begin{document}
+\title[Enumerating parallel SAT answers]{Enumerating parallel SAT answers\\ and finding satisfying assignments}
+\author[S. Everett]{Samuel Everett}
+\date{}
+\begin{abstract}
+We prove that if there exists a polynomial-time Turing machine
+that on input Boolean formulas $F_1,\ldots,F_k$ returns a list
+containing the set $\{i:F_i\text{ is satisfiable}\}$ as one of
+its elements, then the search version of $\ccSAT$ is solvable
+in deterministic polynomial time. As a consequence,
+$\parallelNP=\logNP$ if and only if $\ccP=\ccNP$. More
+generally, polynomial-time membership comparability of $\ccSAT$
+on $c\lceil\log_2(n+2)\rceil^d$ formulas of length at most $n$
+implies a deterministic $2^{O(\log^d n)}$ time bound for the
+search problem, where $c,d$ are fixed positive integers. As an
+application we show that if $\ccSAT$ is polynomial-time many-one
+reducible to a family of linear threshold gates, one for each
+input length, then $\ccP=\ccNP$.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+In studying reductions between telic problems coming from
+dynamical systems we were led to consider the following
+enumeration problem. Given $k$ Boolean formulas, we wish to
+give a list of possibilities for the set of indices of the
+satisfiable formulas. For fixed $k$ the problem is
+trivial as we may simply write down all $2^k$ subsets of
+$\{1,\ldots,k\}$. The main result of this paper is that if
+there exists a polynomial-time Turing machine solving the
+enumeration problem for arbitrary $k$, then in polynomial
+time we can in fact find a satisfying assignment of each of
+the satisfiable formulas.
+
+\subsection{Overview of the main definitions and results}
+Let $\ccSAT$ denote the characteristic function of the set of
+satisfiable Boolean formulas. To a $k$-tuple $z=(F_1,\ldots,F_k)$
+of Boolean formulas associate the length $k$ binary string
+\[
+             \fsat(z)=(\ccSAT(F_1),\ldots,\ccSAT(F_k)).
+\]
+We shall say $\fsat$ is \emph{polynomially enumerable} if there
+exists a deterministic polynomial-time Turing machine that on
+input $z$ returns a list of elements of $\bits^k$ containing
+$\fsat(z)$. The runtime of the machine is measured in the
+length of the encoding of $z$.
+
+Recall that $\parallelNP$ is the class of string-valued functions
+computable by a polynomial-time Turing machine making polynomially
+many parallel queries to an $\ccNP$ oracle, i.e. the machine
+specifies all of its queries prior to receiving any of the
+answers. We denote by $\logNP$ the corresponding class obtained
+by allowing the machine $O(\log n)$ adaptive queries, where $n$
+is the length of the input.
+
+\Needspace{6\baselineskip}
+\begin{theorem}\label{th:main}
+Suppose $\fsat$ is polynomially enumerable. Then there exists a
+deterministic polynomial-time algorithm which, given a Boolean
+circuit $C$, returns an $x$ for which $C(x)=1$, or determines
+that no such $x$ exists. In particular,
+\[
+  \ccP=\ccNP
+  \quad\Longleftrightarrow\quad
+  \fsat\text{ is polynomially enumerable}
+  \quad\Longleftrightarrow\quad
+  \parallelNP=\logNP .
+\]
+\end{theorem}
+
+The equivalence of the latter two statements of \cref{th:main}
+is due to Beigel~\cite{beithesis,six}. In work on the complexity
+of $\ccNP$ problems under the assumption $\parallelNP=\logNP$,
+Jenner and Tor\'an~\cite{jt} showed that the number of
+nondeterministic bits necessary to decide $\ccSAT$ can be
+decreased by any fixed polylogarithmic factor. In particular,
+they obtained a deterministic $2^{n^{O(1/\log\log n)}}$ time
+bound for problems in $\ccNP$. In Section~2 we give a
+polynomial-time algorithm solving the search problem under
+the same assumption.
+
+Notice that polynomial enumerability of $\fsat$ places very
+little restriction on the answers appearing in any one
+coordinate of the strings on the list. In fact, we may assume
+that for every $z$ and every $i=1,\ldots,k$, precisely half of
+the strings on the list have a one in the $i$th coordinate.
+To see this simply adjoin to the list the bitwise complement
+of each string and remove repetitions. Thus it is the
+dependence of the answers on one another that we make use of
+in finding a satisfying assignment.
+
+For functions taking values in $\bits$ the two forms of
+oracle access are known to be equivalent~\cite{bh,jt}. By
+\cref{th:main}, if the same holds for functions taking values
+in $\bits^*$ then we may dispense with the oracle altogether.
+As a consequence we obtain the equivalence of the first five
+hypotheses of Buhrman, Fortnow, and Torenvliet~\cite{six}
+(see \cref{th:five}).
+
+\subsection{Reductions between telic problems}
+In~\cite{partone} we associated to each efficiently discretizable
+dynamical system $(X,T)$ a class of decision problems called
+\emph{telic problems}. Informally, given a collection of initial
+conditions and a ball $B\subseteq X$, we wish to determine
+whether some initial condition is carried into $B$ by a
+prescribed number of iterates of $T$. One of the aims of
+that work was to distinguish dynamical systems by studying
+reductions between their associated telic problems
+(see~\cite[Problem~1.4]{partone}).
+
+Suppose $A$ and $B$ are telic problems coming from $(X,T)$
+and $(Y,S)$ respectively, and $A$ is polynomial-time
+truth-table reducible to $B$. Given an instance of $A$ we
+can construct in polynomial time a collection of instances
+of $B$ and from their answers compute the answer to the
+instance of $A$. In particular, a list of possibilities for
+the answers to the instances of $B$ gives a list of at most
+the same cardinality for the instance of $A$.
+
+For a single instance of $A$ this observation is of little
+use as a list of cardinality two always suffices. Its use
+comes in applying the reduction to $k$ instances of $A$
+simultaneously. Each string of answers to the entire collection
+of queries to $B$ gives a \emph{single} string of $k$ answers
+to the original instances of $A$.
+
+In~\cite[\S3]{telic} we studied a class of decision problems
+concerning visits of orbits to specified sets. For fixed $k$
+we showed that the least integer $l$ for which one can list
+in polynomial time at most $l$ possibilities for the outcomes
+of $k$ visit tests is precisely the maximum number of distinct
+orbit names of length $k$ lying over a point of a certain
+compact space (see Section~6.1).
+
+There is a difficulty in applying this result to reductions.
+The enumerating machine may depend on $k$, whereas even for
+fixed $k$ the number of queries to $B$ may grow with the
+length of the input. We were thus led to consider a
+\emph{single} polynomial-time Turing machine working for
+every $k$, with a bound of the form $(n+2)^c k^a$ on the
+cardinality of the list, where $n$ is the maximum length
+of the $k$ instances.
+
+Notice that a bound of this form for $B$ gives one for $A$
+with the \emph{same} $a$. Indeed, we have at most $kp(n)$
+queries of length at most $p(n)$ for some polynomial $p$.
+Applying the enumerating machine once to all the queries
+gives at most $(p(n)+2)^c p(n)^a k^a$ possibilities for the
+answers to the original $k$ instances. Hence we need only
+increase $c$ (see Section~6.2). In particular, a bound for
+$\fsat$ gives a bound with the same $a$ for every visit
+problem in $\ccNP$, by completeness of $\ccSAT$.
+
+In the case of $\ccSAT$ there is a simple argument showing
+that any bound of the above form with $a<1$ implies
+$\ccP=\ccNP$ (cf.~\cite{ogi}). Let $F$ be a Boolean formula
+and consider $M$ distinct assignments to the first $j$ variables
+of $F$. We apply the enumerating machine to the $M$ formulas
+obtained by restricting $F$ to each of these assignments.
+Since the length of each restriction is bounded by a polynomial
+in the length of $F$ independently of $M$, taking $M$ to be
+a sufficiently large polynomial in the length of $F$ gives
+a list of cardinality strictly less than $M$. Hence some
+unit vector $e_i$ is absent from the list. In other words,
+if the $i$th partial assignment extends to a satisfying
+assignment of $F$, then so does some other partial assignment
+in the collection. Thus we may discard the $i$th partial
+assignment without affecting satisfiability. Beginning with
+the empty assignment we successively extend the remaining
+assignments by both values of the next variable, discarding
+an assignment each time we accumulate $M$ of them. Upon
+reaching the last variable we simply evaluate $F$ on the
+remaining assignments.
+
+Already for $a=1$ the list may contain every unit vector for
+every choice of $M$. By \cref{th:main} the conclusion of the
+foregoing argument holds for \emph{every} finite $a$. Indeed,
+a polynomial bound in the length of $z$ is equivalent to a
+bound of the form $(n+2)^c k^a$ for some $a,c$ and $k\ge1$.
+
+\subsection{Idea of the proof of Theorem~\ref{th:main}}
+Let $C$ be a Boolean circuit on $m$ inputs and let
+$S=\{x\in\bits^m:C(x)=1\}$. For each $i=1,\ldots,m$ consider
+the problem of deciding whether there exists an $x\in S$
+with $x_i=1$. If $C$ admits a unique satisfying assignment,
+the string of answers to these $m$ decision problems is the
+satisfying assignment itself. Hence, given a machine enumerating
+$\fsat$, we need only apply the machine to the corresponding
+$m$ formulas and evaluate $C$ on each string returned.
+
+In general the affirmative answers may come from distinct
+satisfying assignments. For instance, $S=\{01,10\}$ and
+$S=\{00,11\}$ both give the string $11$, which in the former
+case fails to satisfy $C$. Notice however that both $01$ and
+$10$ satisfy the equation $x_1+x_2=1$ over $\FF_2$. Given
+this equation either point is determined by its second
+coordinate. If we must also specify which of the equations
+$x_1+x_2=0$ and $x_1+x_2=1$ we are using, we again require
+two bits.
+
+More generally, suppose we are given a collection of equations
+each of which determines $b$ bits of $x$ given the remaining
+$m-b$ bits. If some solution of $C$ satisfies one of the
+equations and there are at most $2^{b-1}$ equations, then
+we can specify a solution with $m-1$ bits.
+
+To obtain such equations we make use of an observation
+of~\cite[\S7]{telic}. There we separated a polynomial number
+of strings by taking their residues modulo a suitably chosen
+small prime. Within each residue class containing a unique
+string we could then recover the string one bit at a time
+by the above procedure.
+
+In the present setting $S$ may have exponentially many
+elements. Associate to $x\in\bits^m$ a polynomial $P_x$ over
+a finite field by taking successive blocks of bits of $x$ as
+its coefficients, and put $f_a(x)=P_x(a)$. For each $a,v$
+in the field we consider the system of equations
+\[
+                       C(x)=1,\qquad f_a(x)=v.
+\]
+For each pair $(a,v)$ we form one formula testing the existence
+of a solution and $m$ additional formulas testing the existence
+of a solution with $x_i=1$, $i=1,\ldots,m$, respectively.
+We apply the enumerating machine once to all these formulas.
+If for some $a,v$ the system admits a unique solution, we
+recover it as above.
+
+Suppose we fail to find a solution in this manner and $S$
+is nonempty. Since two distinct polynomials
+of degree at most $r$ agree on at most $r$ points, we can
+arrange that in this case a large number of the systems
+admit solutions.
+
+The same list used in looking for an isolated solution now
+serves a second purpose. Each string on the list gives a set of
+pairs $(a,v)$ for which the corresponding systems are declared
+to admit solutions. We may discard all strings for which this
+set is too small. We then choose a small collection of pairs
+intersecting \emph{every} remaining set. In particular, some
+satisfying assignment of $C$ lies on one of the affine
+hyperplanes $P_x(a)=v$ so chosen, although we may be unable
+to specify which one.
+
+The critical observation is that given the nonconstant
+coefficients of $P_x$, a \emph{single} value of $P_x$ determines
+its constant coefficient. More explicitly, let $n$ denote the
+length of $C$ and put $\ell=\lceil\log_2(n+2)\rceil$. For $n$
+sufficiently large and $m>3\ell$ we can choose the field to
+have $2^{3\ell}$ elements and take at most $2^{2\ell}$
+hyperplanes. Thus we use $2\ell$ bits to specify a hyperplane
+and recover $3\ell$ bits of $x$. In particular we decrease
+the number of variables by $\ell$ even if we have failed to
+eliminate a single satisfying assignment.
+
+\subsection{Further results}
+We also consider the problem of ruling out a single one of
+the $2^k$ possibilities for $\fsat(z)$. A \emph{membership comparator} for $\ccSAT$ is an algorithm
+that on input $z=(F_1,\ldots,F_k)$ returns a $y\in\bits^k$
+for which $y\ne\fsat(z)$. We write $\ccSAT\in\Pmc(g)$ if
+there exists a polynomial-time membership comparator for
+$\ccSAT$ working for all $k\ge g(m)$, where $m=\max_i|F_i|$.
+As before, the runtime is measured in the length of $z$.
+Put $L(n)=\lceil\log_2(n+2)\rceil$. For each positive integer
+$d$, let $H_d$ denote the hypothesis that $\ccSAT\in\Pmc(cL(n)^d)$
+for some positive integer $c$.
+
+\Needspace{8\baselineskip}
+\begin{theorem}\label{th:quant}
+Suppose $H_d$ holds. Then the decision and search versions of
+circuit satisfiability are solvable deterministically in time
+$2^{O(L(n)^d)}$, where $n$ is the length of the circuit.
+In particular, $H_1$ implies $\ccP=\ccNP$. Furthermore, for
+every fixed $d\ge1$,
+\[
+       H_d\quad\Longrightarrow\quad
+       \ccQP=\ccNQP\quad\text{and}\quad\ccEXP=\ccNEXP .
+\]
+\end{theorem}
+
+Assuming $H_d$, Ben Daniel~\cite[Theorem~1.4]{bd} obtained
+a randomized algorithm with one-sided error deciding $\ccSAT$
+in time $2^{O(L(n)^d)}$, as well as a deterministic algorithm
+with the same time bound under the promise of at most one
+satisfying assignment. In Section~3 we show that under $H_d$
+we can enumerate $\fsat$ in time $2^{O(L(n)^d)}$. The proof
+of \cref{th:main} then gives the desired bound for search.
+
+As an application of \cref{th:quant} we obtain the following
+result concerning reductions to linear threshold gates and
+sparse sets. Recall that a \emph{linear threshold gate} on
+$\bits^r$ is given by a vector $w\in\mathbb R^r$ and a
+$\theta\in\mathbb R$, and on input $x$ returns one if
+$\langle w,x\rangle>\theta$ and zero otherwise. A set of
+binary strings is \emph{sparse} if the number of its elements
+of length at most $n$ is bounded by a polynomial in $n$.
+
+\Needspace{7\baselineskip}
+\begin{theorem}\label{th:threshold}
+Suppose there exists a polynomial-time computable map carrying
+Boolean formulas into binary strings so that, for each $n$, a
+single linear threshold gate decides satisfiability on the images
+of all formulas of length $n$. Then $\ccP=\ccNP$.
+The same conclusion holds if there exists a sparse set hard for
+$\ccNP$ or $\ccCoNP$ under majority or disjunctive truth-table
+reductions.
+\end{theorem}
+
+The first assertion of \cref{th:threshold} resolves a problem
+of Buhrman, Fortnow, Hitchcock, and Loff~\cite{bfhl}. A
+majority reduction accepts if a strict majority of the parallel
+queries to the sparse set have positive answers, and a
+disjunctive reduction accepts if any one of them does.
+
+\Needspace{12\baselineskip}
+\section{Polynomial enumerability and the search problem for SAT}\label{sec:algorithm}
+
+Let $C$ be a Boolean circuit of length $n$, with bounded fan-in,
+arbitrary fan-out, and the inputs and gates listed explicitly.
+Thus there are at most $n$ of each. Logarithms are taken to be
+base two. In an instance of $\fsat$ we delimit formulas and allow
+repetitions. We assign the value zero to a malformed formula
+and the empty string to the empty sequence.
+
+Beginning with $C$ we construct a sequence of circuits, each
+having fewer inputs than its predecessor. Let $D$ label the
+circuit at any stage of the construction, $m$ its number of
+inputs, and $S=\{x\in\bits^m:D(x)=1\}$ its set of solutions.
+
+\subsection{A family of partitions of the set of assignments}
+To motivate our choice of partitions, suppose for the time
+being that $m=2b$, and identify an assignment with a pair
+$(u,w)$ of elements of $\FF_{2^b}$. If we knew, for instance,
+that some solution satisfied $u=v$, we would be left with
+the problem of determining the last $b$ bits of a solution.
+On the other hand, even if there are $2^b$ solutions, they
+may all have the same first $b$ bits. In this case there is
+only one choice of $v$ for which the restriction is satisfiable.
+
+Consider instead the partitions given by the values of $u+aw$,
+one for each $a\in\FF_{2^b}$. Notice that two distinct
+assignments belong to the same element of the partition for
+at most one value of $a$. Moreover, given $a,v$ we can still
+recover $u$ from $w$, since $u=v-aw$. We shall make use of
+both of these properties. For an arbitrary number of blocks
+we simply replace the linear polynomial $u+wX$ by a polynomial
+of higher degree.
+
+Fix
+\[
+       \ell=L(n),\qquad B=2^\ell,\qquad q=B^3,\qquad t=B^2 .
+\]
+Notice these quantities depend only on the length of the
+\emph{original} circuit $C$. If $m\le 3\ell$, we may simply
+evaluate $D$ on each of the $2^m\le q$ inputs. Hence suppose
+$m>3\ell$.
+
+\Needspace{6\baselineskip}
+Identify an element $x\in\bits^m$ with a point
+$(p_0,\ldots,p_{r-1})\in\FF_q^r$ by breaking $x$ into
+$r=\lceil m/(3\ell)\rceil$ consecutive blocks of $3\ell$ bits,
+appending zeros to the last block if necessary. Associate to $x$
+the polynomial
+\[
+                       P_x(X)=\sum_{j=0}^{r-1}p_jX^j .
+\]
+For each $a\in\FF_q$ we obtain a partition of $\bits^m$ according
+to the value of $P_x(a)$. We shall call the set of $x$ for which
+$P_x(a)=v$ the \emph{cell} $(a,v)$, and write
+\[
+                   S_{a,v}=\{x\in S:P_x(a)=v\}.
+\]
+We call a cell \emph{occupied} if $S_{a,v}\ne\varnothing$.
+Notice that for fixed $a$ the equations
+$p_0+ap_1+\cdots+a^{r-1}p_{r-1}=v$, $v\in\FF_q$, give a
+family of parallel affine hyperplanes in $\FF_q^r$.
+
+The following lemma is a consequence of the fact that distinct
+polynomials of small degree agree at very few points.
+
+\begin{lemma}\label[lemma]{lem:cells}
+Let $R\subseteq\bits^m$ have cardinality at most $t$. For each
+$x\in R$ there are more than $q/2$ values of $a$ for which $x$
+is the only element of $R$ in the cell $(a,P_x(a))$. In particular,
+\begin{enumerate}
+\item if $1\le |S|\le t$, then for every $x\in S$ there exists
+an $(a,v)$ such that $S_{a,v}=\{x\}$, and
+\item if $|S|\ge t$, then at least $qt/2$ cells are occupied.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Fix $x\in R$. For any $y\in R\setminus\{x\}$, $P_x-P_y$ is a
+nonzero polynomial of degree at most $r-1$. Hence the number of
+$a$ for which $P_x(a)=P_y(a)$ for \emph{some} $y\in R\setminus\{x\}$
+is at most
+\[
+       (t-1)(r-1)<B^2\frac{m}{3\ell}\le B^2\frac{n}{3\ell}<q/2,
+\]
+recalling $B\ge n+2$. Taking $R=S$ gives (1). For (2), take
+$R$ to be any subset of $S$ of cardinality $t$. Each $x\in R$
+lies in more than $q/2$ cells containing no other element of $R$.
+As such, the cells counted for distinct $x\in R$ are distinct,
+and all are occupied.
+\end{proof}
+
+\subsection{Isolating solutions}
+Taking $f_a(x)=P_x(a)$ in Section~1.3, we wish to determine
+which of the cells are occupied and, in the event a cell
+contains a single solution, the bits of this solution. To
+this end we construct an instance of $\fsat$ consisting of
+$q^2(m+1)$ formulas with satisfiability bits
+\begin{align*}
+      E_{a,v}&=\one\{S_{a,v}\ne\varnothing\},\\
+      E_{a,v,i}&=\one\{\text{there exists an }x\in S_{a,v}
+                        \text{ with }x_i=1\},\qquad 1\le i\le m.
+\end{align*}
+For instance, to obtain the formula corresponding to $E_{a,v,i}$,
+construct a circuit testing $D(x)=1$, $P_x(a)=v$, and $x_i=1$.
+Introduce a variable for each gate, impose the gate equations
+by clauses, and require that the output be one. Notice the
+additional variables are used only in constructing the instance
+of $\fsat$.
+
+Apply the enumerating machine to this instance. For each string
+in the list and each cell marked as occupied by the string, let
+$y$ be the string of length $m$ given by the corresponding
+entries for $E_{a,v,1},\ldots,E_{a,v,m}$. If $D(y)=1$, return $y$.
+
+Suppose this procedure fails to find a solution. We claim that
+either $S=\varnothing$ or $|S|>t$. For otherwise, by
+\cref{lem:cells} there is a cell for which $S_{a,v}=\{x\}$.
+But then in the correct string in the list we have
+$E_{a,v}=1$ and $E_{a,v,i}=x_i$ for all $i=1,\ldots,m$, a
+contradiction.
+
+\subsection{Restricting the set of assignments}
+Retain only the $q$ by $q$ arrays corresponding to
+$(E_{a,v})_{a,v\in\FF_q}$, discarding any array having fewer than
+$qt/2$ ones. By \cref{lem:cells}, if $S\ne\varnothing$ the correct
+array is retained. Hence if no arrays remain we may conclude
+$D$ is unsatisfiable.
+
+If there were an $(a,v)$ for which every remaining array
+had a one in position $(a,v)$, we could simply restrict our
+search to this cell. Of course, even two of the arrays may
+have disjoint supports. It suffices, however, to find a
+collection $T$ of cells such that
+\[
+        \text{for every retained array } A
+        \quad\text{there exists }(a,v)\in T
+        \quad\text{with } A_{a,v}=1 .
+\]
+We shall say that such a $T$ \emph{covers} the arrays.
+The lower bound of $qt/2$ on the number of occupied cells
+alone tells us very little about any particular collection
+of $t$ cells. Given the list of arrays, however, we can
+choose the cells so as to cover \emph{every} array on the list.
+
+A similar argument was used by Jenner and Tor\'an~\cite[\S3]{jt}
+to select a collection of leaves intersecting all sufficiently
+large sets of descendants in a graph of possible replies.
+For our purposes the important point is that we can specify
+an element of $T$ using fewer bits than are required to
+specify an element of $\FF_q$.
+
+\begin{lemma}\label[lemma]{lem:cover}
+Let $H$ denote the number of arrays retained. If $He^{-B/2}<1$,
+then there exists a set of at most $t$ cells covering the arrays.
+Moreover, such a set can be found in time polynomial in the size
+of the collection of arrays.
+\end{lemma}
+\begin{proof}
+Each array has a one in at least a proportion
+$qt/(2q^2)=1/(2B)$ of its entries. Hence, interchanging the
+order of summation over the cells and the arrays, there is a
+cell having a one in at least a proportion $1/(2B)$ of the
+arrays. Choose a cell maximizing this proportion and discard
+the arrays so covered. Repeating the argument $t=B^2$ times
+leaves at most
+\[
+             H\left(1-\frac{1}{2B}\right)^{B^2}
+                  \le He^{-B/2}<1
+\]
+arrays uncovered. Clearly each choice can be made in polynomial time.
+\end{proof}
+
+Apply the procedure in the proof of \cref{lem:cover}, stopping
+as soon as the arrays are covered. If after $t$ choices there is
+still an uncovered array, solve the original search problem by
+evaluating $C$ on every input. We account for the runtime of this
+exceptional case in \cref{prop:resource}.
+
+Otherwise let $T$ be the collection of cells so obtained. Consider
+the restriction
+\begin{equation}\label{eq:restrict}
+       D_T(x)=D(x)\ \land\ \bigvee_{(a,v)\in T}[P_x(a)=v].
+\end{equation}
+
+\begin{lemma}\label[lemma]{lem:preserve}
+The circuit $D_T$ is satisfiable if and only if $D$ is satisfiable.
+\end{lemma}
+\begin{proof}
+Suppose $D$ is satisfiable. Then the array $(E_{a,v})_{a,v\in\FF_q}$
+was retained, and hence $E_{a,v}=1$ for some $(a,v)\in T$.
+Any element of $S_{a,v}$ satisfies $D_T$. The converse follows
+immediately from \eqref{eq:restrict}.
+\end{proof}
+
+\subsection{Reducing the number of variables}
+It is quite possible that $D_T$ and $D$ have precisely the
+same set of satisfying assignments. This was the case, for
+instance, in the example of Section~1.3, where both $01$ and
+$10$ satisfied the equation $x_1+x_2=1$. We show that even
+in this case we can decrease the number of bits required
+to specify a satisfying assignment.
+
+To see the significance of the bound $|T|\le B^2$, consider first
+the case when $T$ consists of a single cell $(a,v)$. In this case, to give
+an element $x$ of the cell it suffices to give $p_1,\ldots,p_{r-1}$
+with the usual convention on padding. Indeed, $P_x(a)=v$ implies
+\begin{equation}\label{eq:decode}
+                  p_0=v-\sum_{j=1}^{r-1}p_ja^j .
+\end{equation}
+Conversely, any choice of the last $m-3\ell$ bits of $x$ gives
+by \eqref{eq:decode} an element of the cell, since the first
+block of $x$ has no padding.
+
+Now enumerate the elements of $T$ in any fixed order. In the
+general case we need only specify, in addition to the last
+$m-3\ell$ bits, the index of an element of $T$. Since
+$|T|\le B^2$, we may do this with $2\ell$ bits. We therefore
+obtain a map from the strings of length
+\[
+                       2\ell+(m-3\ell)=m-\ell
+\]
+having a valid index \emph{onto} the union of the cells in $T$.
+
+Our original intention was to determine sufficiently many
+values of $P_x$ to recover $x$ by interpolation. Notice,
+however, that for the purpose of reducing the number of
+variables a \emph{single} value of $P_x$ suffices.
+
+Let $D'$ be the circuit which rejects invalid indices and
+otherwise applies this map and evaluates $D$ on the resulting
+$x$. By surjectivity and \cref{lem:preserve}, $D'$ is satisfiable
+if and only if $D$ is satisfiable. Furthermore, the map carries
+any solution of $D'$ to a solution of $D$.
+
+We now repeat the foregoing procedure with $D'$ in place
+of $D$. It is important that each of the new questions
+concern a solution satisfying the restrictions already
+imposed. Indeed, if we restrict our attention to the two
+constant polynomials zero and one, there exists a polynomial
+satisfying $P(0)=0$ and there exists a polynomial satisfying
+$P(1)=1$, although no such polynomial satisfies both equations.
+In our construction this difficulty is taken care of by the
+fact that every solution of $D'$ is carried to a solution of
+$D_T$.
+
+Since at each step the number of variables decreases by
+$\ell$, we eventually find a solution or determine that none
+exists. In the former case we recover a solution of $C$ by
+applying the maps constructed above in reverse order.
+
+\subsection{Runtime of the algorithm}
+There is a slight subtlety in estimating the runtime of the
+algorithm. Although the number of variables decreases at each
+step, the length of the circuit increases. In the argument
+of Jenner and Tor\'an~\cite[\S3]{jt}, each reduction in the
+amount of nondeterminism gives a new time bound polynomial
+in the \emph{current} instance length. In our case $D'$ contains
+a single copy of $D$ and the number of gates we adjoin is
+bounded by a polynomial in the length of the \emph{original}
+circuit $C$.
+
+\begin{proposition}\label[proposition]{prop:resource}
+The algorithm makes at most $n$ calls to the enumerating machine
+on inputs of length bounded by a polynomial $p(n)$ independent
+of the machine. If enumeration on inputs of length at most $N$
+takes time $T(N)$, search takes time $\poly(n,T(p(n)))$.
+In particular, enumeration in time $2^{O(L(N)^d)}$ gives
+deterministic search in time $2^{O(L(n)^d)}$ for fixed $d\ge1$.
+\end{proposition}
+\begin{proof}
+We first note that $q=B^3<8(n+2)^3$. Hence we may construct
+$\FF_q$ in polynomial time by simply searching for a monic
+irreducible polynomial of degree $3\ell$ over $\FF_2$. Such a
+polynomial exists, and for each of the $q$ candidates we need
+only check for monic factors of positive degree at most $3\ell/2$.
+In this representation addition is coordinatewise addition
+modulo two, and multiplication followed by reduction requires
+$O(\ell^2)$ gates.
+
+Recall that to construct $D'$ we need only retain the elements
+of $T$ from the preceding computation. Using a binary tree of
+multiplexers we may check the index and recover $(a,v)$ with
+$O(t\ell)$ gates. Evaluating \eqref{eq:decode} by Horner's rule
+requires $O(r\ell^2)$ additional gates. We then feed the resulting
+bits into a \emph{single} copy of $D$. Thus at each stage the
+number of gates increases by $O(t\ell+r\ell^2)$, and there are
+at most $n$ stages.
+
+Each of the $q^2(m+1)$ formulas in an instance of $\fsat$ is
+obtained from the current circuit with $O(r\ell^2+\ell)$
+additional gates. Since we use a bounded number of clauses per
+gate and logarithmically many bits per variable name, we obtain
+the desired polynomial bound $p(n)$.
+
+Checking solutions, covering the arrays, and recovering the
+original assignment all take polynomial time in the amount
+of data written. At the last stage we check at most $q$ inputs.
+It remains to account for the possibility that the covering
+procedure fails. But in this case \cref{lem:cover} implies
+$H\ge e^{B/2}$, so $2^n\le H^2$. Hence even checking \emph{all}
+inputs to $C$ takes polynomial time in $n$ and the time already
+spent writing down the list.
+
+The last assertion follows from $L(p(n))=O(L(n))$. In fact,
+under the stated time bound the covering procedure always
+succeeds for sufficiently large $n$, since $L(n)^d=o(n)$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{th:main}}
+\begin{proof}
+Taking $d=1$ in \cref{prop:resource} gives the first assertion
+of the theorem. In particular we can decide $\ccSAT$ in polynomial
+time, implying $\ccP=\ccNP$. Conversely, if $\ccP=\ccNP$ we may
+return the list consisting of $\fsat(z)$ alone.
+
+For completeness we give the argument of Beigel
+\cite[Lemma~2.9]{six}. Consider the computation of a function
+in $\logNP$ on an input of length $n$. Branching on both answers
+to each successive query gives a tree of depth $O(\log n)$,
+and hence polynomially many vertices. We impose the time and query bounds on all branches, returning a
+fixed string if either bound would be exceeded. Asking all the
+queries in this tree in parallel allows us to determine the
+correct branch. Thus $\logNP\subseteq\parallelNP$.
+
+Notice that we may also list the outputs at \emph{all} the leaves
+of the tree without making a single query. Since $\fsat$ belongs
+to $\parallelNP$, equality of the two classes therefore implies
+polynomial enumerability of $\fsat$, upon discarding outputs
+of the wrong form.
+
+Conversely, suppose $\fsat$ is polynomially enumerable. Given
+$z=(F_1,\ldots,F_k)$, order the distinct strings returned by
+the enumerating machine by decreasing number of ones. Call a
+string $w$ \emph{feasible} if for each $i$ for which $w_i=1$
+there exists a satisfying assignment of $F_i$. Clearly $\fsat(z)$
+is feasible. Moreover, any other feasible string has strictly
+fewer ones, since $w_i\le\ccSAT(F_i)$ for all $i$.
+
+The problem of deciding whether one of the first $j$ strings
+is feasible is in $\ccNP$. A certificate consists of the index
+of the string and the corresponding satisfying assignments.
+Hence by binary search we can determine the first feasible
+string, i.e. $\fsat(z)$, using logarithmically many queries.
+Any collection of parallel $\ccNP$ queries may first be reduced
+to an instance of $\fsat$, giving $\parallelNP\subseteq\logNP$.
+\end{proof}
+
+For decision problems the equivalence of the two forms of
+oracle access~\cite{bh,jt} follows by a similar binary search.
+The predicate that at least $j$ formulas are satisfiable is
+in $\ccNP$, so we can determine the number $h$ of satisfiable
+formulas with logarithmically many queries. A single additional
+$\ccNP$ query suffices to determine if there are $h$ distinct
+indices of satisfiable formulas for which the machine accepts
+upon receiving a positive answer at precisely these indices.
+A certificate consists of the indices and a satisfying
+assignment of each of the $h$ formulas. For a
+string-valued function the same argument gives us one query
+for \emph{each bit} of the output.
+
+\section{Membership comparability of SAT}\label{sec:arity}
+
+In Section~1.2 we successively discarded partial assignments
+while preserving the existence of a satisfying assignment.
+We now apply a similar argument to the prefixes of $\fsat(z)$.
+The observation at the end of Section~2 allows us, given the
+number of satisfiable formulas in $z$, to express any circuit
+condition on $\fsat(z)$ as a single instance of $\ccSAT$.
+
+Ogihara \cite{ogi} proved that $\ccP=\ccNP$ if $\ccSAT$ is
+polynomial-time membership comparable on $c\log n$ formulas,
+where $0<c<1$. Sivakumar \cite{siv} treated the case of arbitrary
+constant coefficients under the promise of at most one satisfying
+assignment. Arvind and Tor\'an \cite{at} showed that $H_1$ is
+equivalent to $\parallelNP=\logNP$. For $H_d$ we must keep the formulas
+sent to the comparator polynomial in the original input length
+even when the intermediate list is quasipolynomial. Encoding
+the entire list in a formula could increase the required arity.
+
+Fix an instance $z=(F_1,\ldots,F_k)$ of $\fsat$ of length $N$,
+and put $u=\fsat(z)$. Suppose we have a membership comparator
+for sequences of $s$ formulas. We will construct a list containing $u$
+by successively extending its possible prefixes.
+
+The difficulty in applying the comparator directly is that it
+may tell us something we already know. For instance, if $s=2$
+and we have already ruled out all strings beginning with $11$,
+the comparator applied to $F_1,F_2$ may simply return $11$.
+Our approach is to construct $s$ new formulas for which the
+remaining possibilities give rise to \emph{all} $2^s$ answers.
+Hence, whatever the comparator returns, we may eliminate at
+least one possibility.
+
+\subsection{The number of satisfiable formulas}
+Let $G$ be a Boolean circuit on $k$ inputs. If we know the
+number of satisfiable formulas in $z$, we can express the
+condition $G(u)=1$ as an instance of $\ccSAT$. Indeed, for
+$h=0,\ldots,k$, let $Q(h,G)$ express the existence of a
+$w\in\bits^k$ satisfying
+\begin{equation}\label{eq:cert}
+  |w|_1=h,\qquad G(w)=1,\qquad
+  F_i\text{ is satisfiable whenever }w_i=1,
+\end{equation}
+where $|w|_1$ denotes the number of ones in $w$. The last
+condition is expressed by giving a separate assignment for
+each $F_i$, even if some of the formulas coincide. By the
+construction in Section~2.2, the length of $Q(h,G)$ is polynomial
+in $N+|G|$.
+
+Notice that any $w$ satisfying \eqref{eq:cert} has $w_i\le u_i$
+for every $i$. If $h=|u|_1$, this implies $w=u$. Conversely,
+we may supply satisfying assignments for each $F_i$ for which
+$u_i=1$. Hence
+\[
+                  \ccSAT(Q(|u|_1,G))=G(u).
+\]
+Since there are only $k+1$ possibilities for $|u|_1$, we will
+simply carry out the construction below for each $h$, taking
+the union of the resulting lists.
+
+\subsection{Enumerating the possible prefixes}
+We will take the circuits $G$ to compute linear functions over
+$\FF_2$, i.e. parities of subsets of the coordinates of $w$.
+The following elementary lemma explains this choice.
+
+\begin{lemma}\label[lemma]{lem:onto}
+Let $R\subseteq\FF_2^j$ have cardinality $4^s$. Then there exists
+a linear map $A:\FF_2^j\to\FF_2^s$ for which $A(R)=\FF_2^s$.
+Furthermore, given $R$ we can construct such an $A$ deterministically
+in time $\poly(j,2^s)$.
+\end{lemma}
+\begin{proof}
+Put $M=4^s$. For an $s$ by $j$ matrix $A$ over $\FF_2$, let
+$b_y=|\{x\in R:Ax=y\}|$. The average value of $b_y$ is $2^s$.
+Thus if even a single $y$ is omitted from $A(R)$, the quantity
+\[
+             V(A)=\sum_y(b_y-2^s)^2=\sum_y b_y^2-M^2/2^s
+\]
+is at least $4^s=M$.
+
+Choose the entries of $A$ independently and uniformly at random.
+Notice that $\sum_y b_y^2$ counts the ordered pairs $x,x'\in R$
+for which $A(x-x')=0$. For $x\ne x'$ this occurs with probability
+$2^{-s}$, since each row is orthogonal to the nonzero vector
+$x-x'$ with probability $1/2$. Hence
+\[
+          \EE V(A)=M+M(M-1)2^{-s}-M^2 2^{-s}=M(1-2^{-s})<M.
+\]
+This proves existence.
+
+To actually construct $A$, fix its entries one at a time, always
+choosing the value for which the conditional expectation of
+$V(A)$ is smaller, breaking ties arbitrarily. Since the preceding
+expectation is the average of the two, at the end of this procedure
+we have $V(A)<M$.
+
+It remains to observe that these expectations are easily computed.
+Fix $x,x'$ and a row of $A$. If some unspecified entry of the row
+occurs in a coordinate where $x$ and $x'$ differ, the probability
+of orthogonality is still $1/2$. Otherwise it is either zero or
+one. Multiplying over the rows and summing over the $M^2$ pairs
+gives the conditional expectation of $\sum_y b_y^2$. All
+denominators divide $2^s$, giving the desired runtime.
+\end{proof}
+
+\begin{lemma}\label[lemma]{lem:prune}
+There exists a polynomial $p_0$ such that, given a polynomial-time
+membership comparator for $s$ formulas each of length at most
+$p_0(N)$, we may construct a list of fewer than $(k+1)4^s$ strings
+containing $u$ in time $\poly(N,2^s)$.
+\end{lemma}
+\begin{proof}
+Fix $h$ and begin with the empty string. Having constructed a
+list of strings of length $j-1$, append both a zero and a one to
+each string, obtaining twice as many strings of length $j$.
+Whenever there are at least $4^s$ such strings, perform the
+following operations.
+\begin{enumerate}
+\item Let $R$ be any $4^s$ of the strings and construct $A$ as
+in \cref{lem:onto}.
+\item Let $G_i(w)$ be the inner product of the $i$th row of $A$
+with the first $j$ coordinates of $w$. Apply the comparator to
+$Q(h,G_1),\ldots,Q(h,G_s)$.
+\item If $y$ is returned, delete from the list every $v\in R$
+for which $Av=y$.
+\end{enumerate}
+Since $A(R)=\FF_2^s$, at least one string is removed.
+On the other hand, suppose $h=|u|_1$ and
+let $v_*$ be the initial segment of $u$ of length $j$. By
+\eqref{eq:cert} the string of correct answers to the $s$ queries
+is precisely $Av_*$. Hence $y\ne Av_*$, and $v_*$ cannot be
+removed. By induction the list at length $k$ contains $u$ for
+this value of $h$.
+
+At each length we begin with fewer than $2\cdot4^s$ strings and
+end with fewer than $4^s$. This bounds both the number of
+applications of the comparator and, upon taking the union over
+$h$, the cardinality of the final list.
+
+We emphasize that although $R$ may be quite large, to describe
+$G_i$ we need only give a single row of $A$, of length at most
+$k$. Thus $Q(h,G_i)$ has length bounded by a polynomial $p_0(N)$
+independent of $s$ and of the comparator. The runtime now follows
+from \cref{lem:onto}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{th:quant}}
+\begin{proof}
+Suppose $H_d$ holds, and take $p_0$ in \cref{lem:prune} to be
+nondecreasing. Putting $s=cL(p_0(N))^d$ we obtain an algorithm
+enumerating $\fsat$ in time $\poly(N,2^s)=2^{O(L(N)^d)}$.
+The desired bound for search follows from \cref{prop:resource},
+and is polynomial for $d=1$.
+
+In fact we may fix $s$ at the outset of the search. If $n$ is
+the length of the original circuit, then $N\le p(n)$ by
+\cref{prop:resource}. Thus for a sufficiently large constant
+integer $C$ we may take $s=C L(n)^d\ge cL(p_0(p(n)))^d$ throughout,
+with the same bound on the runtime.
+
+Finally, let $T(n)\ge n$ be time constructible. Given an input
+to a nondeterministic Turing machine running in time $T(n)$,
+construct a circuit whose inputs specify the successive
+nondeterministic choices of the machine. The circuit is satisfiable
+if and only if the machine admits an accepting computation, and
+the construction takes time polynomial in $T(n)+2$. Hence
+\[
+        \ccNTIME(T(n))\subseteq
+        \ccDTIME\big(2^{O((\log(T(n)+2))^d)}\big).
+\]
+Taking $T(n)=2^{O(L(n)^a)}$ for quasipolynomial time, or
+$T(n)=2^{O(n^a)}$ for exponential time, simply replaces the
+constant $a$ by $ad$. Taking the union over positive integers
+$a$ gives both equalities.
+\end{proof}
+
+\section{The hypotheses of Buhrman, Fortnow, and Torenvliet}\label{sec:red}
+
+Suppose we are given a truth-table reduction of $\ccSAT$ to
+a set $A$ and a polynomial-time algorithm enumerating the
+possible answers to parallel queries to $A$. Applying the
+algorithm separately to the queries coming from each of $k$
+formulas, we may obtain as many as $2^k$ possibilities for
+$\fsat(z)$ even if each list has cardinality two. As in
+Section~1.2, we shall apply the algorithm once to the
+collection of \emph{all} the queries.
+
+Recall that a \emph{truth-table reduction} to a set $A$ is a
+polynomial-time algorithm that makes parallel membership queries
+to $A$ and computes its output from the input and the replies.
+A \emph{P-selector} for $A$ is a polynomial-time algorithm which,
+given two strings, returns one of the two, with the property that
+if either belongs to $A$ then the string returned belongs to $A$.
+A set admitting a P-selector is said to be \emph{P-selective}.
+We define membership comparability for $A$ as in the introduction,
+replacing $\ccSAT$ by the characteristic function of $A$.
+
+\Needspace{10\baselineskip}
+\begin{theorem}\label{th:five}
+The first five hypotheses of Buhrman, Fortnow, and Torenvliet
+\cite{six} are equivalent.
+\begin{enumerate}
+\item $\ccP=\ccNP$.
+\item $\ccSAT$ is truth-table reducible to a P-selective set.
+\item $\ccSAT$ is truth-table reducible to a set in $\Pmc(h)$
+for some fixed positive integer $h$.
+\item $\parallelNP=\logNP$.
+\item $\ccSAT\in\Pmc(cL(n))$ for some positive integer $c$.
+\end{enumerate}
+\end{theorem}
+
+The implications $(1)\Rightarrow(2)\Rightarrow(3)\Rightarrow
+(4)\Rightarrow(5)$ were known previously
+\cite{bei,bks,ns,six,at}. In fact Arvind and Tor\'an \cite{at}
+proved $(4)$ and $(5)$ equivalent. We include the arguments
+since they illustrate the importance of enumerating the answers
+to an entire collection of queries simultaneously.
+
+\begin{proof}
+If $\ccP=\ccNP$ we may reduce $\ccSAT$ to the P-selective set
+$\{1\}$ by simply computing $\ccSAT(F)$. Now suppose $A$ is
+P-selective. Given two strings, if the selector returns the first,
+the membership pattern $01$ is impossible. Similarly, if it
+returns the second, $10$ is impossible. Extending either string
+arbitrarily for longer sequences of queries gives $A\in\Pmc(2)$.
+This proves the first two implications.
+
+Suppose (3) holds and let $A\in\Pmc(h)$ be the set to which
+$\ccSAT$ reduces. Given $k$ queries to $A$, apply the comparator
+to every choice of $h$ of the queries, taken in order. Let
+$\mathcal F\subseteq\bits^k$ consist of the strings avoiding all
+the patterns so obtained. The correct string belongs to
+$\mathcal F$, and the projection of $\mathcal F$ onto any $h$
+coordinates omits at least one element of $\bits^h$. Hence by
+Sauer's lemma \cite{sauer},
+\[
+                    |\mathcal F|\le\sum_{i=0}^{h-1}\binom ki .
+\]
+To see this, put $B_i=\{v:vi\in\mathcal F\}$ for $i=0,1$. Then
+$|\mathcal F|=|B_0\cup B_1|+|B_0\cap B_1|$. The union still
+omits a pattern on any $h$ coordinates, while the intersection
+omits a pattern on any $h-1$ coordinates. Indeed, otherwise
+adjoining the last coordinate would give all $2^h$ patterns.
+The bound follows by induction on $k$ and Pascal's identity.
+For $k=0$ there is at most one string, and for $h=0$ the family
+is necessarily empty.
+
+Applying the same argument to the first $j$ queries for each
+$j=1,\ldots,k$ shows that we may generate $\mathcal F$ in
+polynomial time. Simply extend each string by both bits and
+discard extensions violating any of the exclusions. Now given
+$F_1,\ldots,F_m$, concatenate the queries to $A$ coming from
+the $m$ reductions and carry out the above procedure \emph{once}.
+Applying the reductions to each resulting string gives a list
+containing $\fsat(F_1,\ldots,F_m)$. This proves (4) by
+\cref{th:main}.
+
+Suppose (4) holds, so $\fsat$ is polynomially enumerable. On
+at most $m+2$ formulas of length at most $m$ the list has
+cardinality at most $(m+2)^a$ for some constant $a$. Fix an
+integer $c>a$ and put $s=cL(m)$. For all sufficiently large
+$m$ we have $s\le m+2$ and $2^s>(m+2)^a$. Thus, given at least
+$s$ formulas, we may enumerate on the first $s$ and find a
+string absent from the list by checking all $2^s$ possibilities
+in polynomial time. Extend this string arbitrarily. For bounded
+$m$ we may decide the first formula directly and reverse the
+answer. This proves (5).
+
+Finally, $(5)\Rightarrow(1)$ is \cref{th:quant} with $d=1$.
+\end{proof}
+
+\subsection{A unique word and a unique witness}
+The sixth hypothesis asks for a polynomial-time decision
+procedure for $\ccSAT$ on formulas with at most one satisfying
+assignment. In \eqref{eq:cert} the true count $h=|u|_1$
+determines the word $w$ uniquely. Each of the formulas marked
+one may still admit many assignments, each giving a choice
+of part of the certificate.
+
+Valiant and Vazirani~\cite{vv} showed how to isolate solutions
+using randomness. A result of Beigel, Buhrman, and
+Fortnow~\cite{bbf} separates the sixth hypothesis from the
+first five relative to an oracle. They constructed an oracle
+$A$ for which $\ccP^A=\oplus\ccP^A$ and
+$\ccNP^A=\ccEXP^A\ne\ccP^A$. In this setting computing the
+parity of the number of solutions suffices to distinguish
+zero solutions from one. The search argument of Section~2
+relativizes, since even with oracle gates each input determines
+all gate values and our queries belong to $\ccNP^A$.
+Whether the sixth hypothesis implies $\ccP=\ccNP$ remains open.
+
+\section{Linear threshold gates and sparse hard sets}\label{sec:threshold}
+
+We now give an application of \cref{th:quant} to a question
+of Buhrman, Fortnow, Hitchcock, and Loff~\cite{bfhl} concerning
+reductions to linear threshold gates.
+
+Write $\ccSAT\le_m^p\LT$ if there exists a polynomial-time
+computable function $f$ carrying formulas of length $n$ into
+$\bits^{p(n)}$, and for each $n$ a vector $w_n\in\mathbb R^{p(n)}$
+and a $\theta_n\in\mathbb R$ such that
+\[
+          \ccSAT(F)=1\quad\Longleftrightarrow\quad
+                  \langle w_n,f(F)\rangle>\theta_n
+\]
+for every formula $F$ of length $n$. If the length of $f(F)$
+varies, we may use a separate block of coordinates for each
+possible length, as in Section~5.2 below.
+
+In studying reductions to sparse sets, the authors of~\cite{bfhl}
+identified a gap in the splitting argument of
+Agrawal and Arvind \cite{aa}. They proved that $\ccSAT\le_m^p\LT$
+implies $\ccPH=\ccP^{\ccNP}$ and asked whether in fact it implies
+$\ccP=\ccNP$.
+
+Given $f$ and a prescribed string of answers, the existence
+of weights and a threshold realizing these answers amounts
+to the feasibility of a system of linear inequalities. To
+obtain a membership comparator it suffices to find a string
+for which this system has no solution.
+
+\subsection{A geometric lemma}
+Consider several ways of separating $H$ points in $\mathbb R^D$
+by hyperplanes through the origin. Represent each separation
+by a column of signs. If any two separations agree on precisely
+half the points, the columns are orthogonal. The following
+special case of Forster's sign-rank bound \cite{forster} limits
+the number of such separations independently of $H$.
+
+\begin{lemma}\label[lemma]{lem:orth}
+Let $H\ge 1$ and let $A\in\{-1,1\}^{H\times M}$ have orthogonal columns.
+Suppose vectors $x_i,w_j\in\mathbb R^D$ satisfy
+$A_{ij}\langle x_i,w_j\rangle>0$ for all $i,j$. Then $M\le D^2$.
+\end{lemma}
+
+We postpone the proof of \cref{lem:orth} until Section~5.3.
+
+\subsection{Excluding a word by linear programming}
+Two possibilities for $\fsat(F_1,\ldots,F_s)$ may differ in
+only one coordinate. If, however, we write down \emph{all the
+parities} of each string, the resulting strings differ in
+precisely half their coordinates. This simple observation allows
+us to apply \cref{lem:orth}.
+
+\begin{proof}[Proof of the first assertion of \cref{th:threshold}]
+Suppose $\ccSAT\le_m^p\LT$. Let $F_1,\ldots,F_s$ be formulas of
+length at most $m$, and put $u=\fsat(F_1,\ldots,F_s)$. We will
+take $s=cL(m)$ for a constant $c$ to be determined. For now we
+require only that $s\le m+2$.
+
+For $a\in\FF_2^s$, let $G_a(w)=1$ if and only if $a\cdot w=0$
+in $\FF_2$, and put $Q_{h,a}=Q(h,G_a)$ for $h=0,\ldots,s$.
+By \eqref{eq:cert}, for $h=|u|_1$ we have
+\[
+                 2\ccSAT(Q_{h,a})-1=(-1)^{a\cdot u}.
+\]
+For each $v\in\FF_2^s$ let $\chi_v$ denote the column whose
+$a$th entry is $(-1)^{a\cdot v}$. Notice that for $v\ne v'$,
+\[
+               \langle\chi_v,\chi_{v'}\rangle
+                   =\sum_{a\in\FF_2^s}(-1)^{a\cdot(v+v')}=0.
+\]
+Indeed, changing the $i$th coordinate of $a$ for any $i$ with
+$v_i\ne v'_i$ pairs each summand with its negative.
+
+There is a slight technicality in that the $Q_{h,a}$ need not be
+of the same length. Their lengths are, however, bounded by a
+fixed polynomial $P(m)$ since $s\le m+2$. For each length
+$l\le P(m)$ introduce a block of $p(l)+1$ coordinates. Let
+$x_{h,a}$ be the vector with $(f(Q_{h,a}),1)$ in the block
+corresponding to $l=|Q_{h,a}|$ and zeros elsewhere. Thus, taking
+the vector with blocks $(w_l,-\theta_l)$, its inner product with
+$x_{h,a}$ is precisely the score of the appropriate gate less
+its threshold. The dimension of this space is
+\[
+                   D=\sum_{l\le P(m)}(p(l)+1)\le(m+2)^b
+\]
+for some constant $b$ independent of $c$.
+
+Now for each $h$ and $v$ determine whether there exists a
+$y\in\mathbb R^D$ for which
+\[
+                \chi_v(a)\langle x_{h,a},y\rangle\ge1
+                                    \qquad(a\in\FF_2^s).
+\]
+Since the coefficients belong to $\{-1,0,1\}$, linear programming
+decides feasibility in polynomial time in the size of the
+system~\cite{kh}.
+
+We claim the system corresponding to $h=|u|_1$ and $v=u$ has
+a solution. Indeed, increase each $\theta_l$ by a sufficiently
+small positive quantity so that the finitely many positive
+instances remain positive. The inner products corresponding to
+negative instances are now strictly negative. Multiplying the
+resulting weight vector by a sufficiently large positive constant
+gives the desired $y$.
+
+On the other hand, fixing $h$ and choosing a solution for each
+$v$ for which one exists gives a realization of the corresponding
+columns $\chi_v$ on the \emph{same} points $x_{h,a}$. There are
+$H=2^s\ge1$ rows, one for each $a$. By \cref{lem:orth} at most
+$D^2$ of the systems for this $h$ are feasible. Hence at most
+$(s+1)D^2$ strings $v$ give a feasible system for any $h$.
+
+Fix an integer $c>2b+2$. For $s=cL(m)$ and all sufficiently
+large $m$ we have $s\le m+2$ and $(s+1)D^2<2^s$. Return any
+$v$ for which none of the systems are feasible. By the above
+argument $v\ne u$, and since $2^s$ is polynomial in $m$, the
+entire procedure takes polynomial time. Treating longer sequences
+and bounded $m$ as in the proof of \cref{th:five} gives $H_1$.
+Thus $\ccP=\ccNP$ by \cref{th:quant}.
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{lem:orth}}
+\begin{proof}
+We may assume $M>D$, in which case $D\ge1$ since $H\ge1$
+and the inequalities are strict.
+
+Suppose the $x_i$ and $w_j$ are unit vectors, and for every
+unit vector $y\in\mathbb R^D$ we have
+\[
+                    \sum_{j=1}^M\langle y,w_j\rangle^2=M/D.
+\]
+Consider for each $i$ the vector $\sum_j A_{ij}w_j$. The point
+of introducing the signs is that each summand now has positive
+inner product with $x_i$. Hence
+\[
+ \left\|\sum_j A_{ij}w_j\right\|_2
+       \ge \sum_j|\langle x_i,w_j\rangle|
+       \ge \sum_j\langle x_i,w_j\rangle^2=M/D .
+\]
+But by orthogonality of the columns of $A$,
+\[
+ \frac1H\sum_i\left\|\sum_j A_{ij}w_j\right\|_2^2
+ =\frac1H\sum_{j,k}\langle w_j,w_k\rangle\sum_i A_{ij}A_{ik}
+ =\sum_j\|w_j\|_2^2=M.
+\]
+Thus $(M/D)^2\le M$, as desired.
+
+We now justify the additional assumptions. Applying an invertible
+linear transformation $T$ to the $w_j$ and $T^{-\mathsf T}$ to
+the $x_i$ preserves all the inner products. Normalizing the
+resulting vectors preserves the signs of these inner products.
+We seek a $T$ for which the sum of the squared projections after
+normalization is independent of the direction.
+
+First perturb the $w_j$ slightly so that any $D$ of them are
+linearly independent. This is possible since the inequalities
+are strict, and the product of the determinants formed by any
+$D$ of the vectors is a nonzero polynomial in their entries.
+Among transformations $T$ of determinant one, choose one
+minimizing $\prod_j\|Tw_j\|_2$.
+
+To see that a minimum is attained, order the norms from smallest
+to largest. By Hadamard's inequality the product of the first
+$D$ is bounded below by the smallest absolute determinant formed
+by $D$ of the perturbed $w_j$, a positive constant independent
+of $T$. Hence the $D$th and all subsequent norms are bounded
+away from zero. Since the $w_j$ span $\mathbb R^D$, the largest
+norm tends to infinity with $\|T\|$. Recalling $M>D$, the product
+therefore tends to infinity as well, so we may minimize over a
+compact set.
+
+Let $v_j=Tw_j/\|Tw_j\|_2$ for a minimizing $T$. Fix a unit
+vector $y$ and consider stretching by $e^t$ in the direction
+$y$, scaling all directions by $e^{-t/D}$ to preserve volume.
+This transformation is $e^{tS}$, where $S=yy^{\mathsf T}-I/D$.
+By minimality of $T$,
+\[
+  0=\left.\frac{d}{dt}\sum_j\ln\|e^{tS}Tw_j\|_2\right|_{t=0}
+    =\sum_j v_j^{\mathsf T} S v_j
+    =\sum_j\langle y,v_j\rangle^2-M/D .
+\]
+Thus the $v_j$, together with the normalizations of
+$T^{-\mathsf T}x_i$, satisfy precisely the assumptions made at
+the beginning of the proof.
+\end{proof}
+
+\subsection{Reductions to sparse sets}
+Arvind and Tor\'an \cite{at} proved that the existence of a
+disjunctively hard sparse set for $\ccNP$ or $\ccCoNP$ implies
+$\parallelNP=\logNP$. Hence \cref{th:main} already answers the
+question concerning disjunctive reductions in
+\cite[\S8, question~6]{six}. We give the construction of
+\cite{bfhl} which treats majority and disjunctive reductions
+simultaneously.
+
+\begin{proof}[Proof of the second assertion of \cref{th:threshold}]
+Let $A$ be the sparse set. For a fixed input length, let $p,r,s$
+be positive polynomial bounds on the number of queries, their
+lengths, and the cardinality of $A_r=\{z\in A:|z|\le r\}$,
+respectively. We will construct a linear threshold gate by
+approximating the number of queries belonging to $A_r$.
+
+As in Section~2.1 we identify strings with polynomials over a
+finite field. Let $q$ be the smallest power of two greater than
+$4ps(r+1)$. To each string $z$ of length at most $r$ associate
+the polynomial $P_z$ over $\FF_q$ whose coefficients, in order
+of decreasing degree, are given by the string $1z$. The initial
+one serves to distinguish strings of different lengths.
+
+Suppose the queries are $z_1,\ldots,z_k$. For each
+$(a,v)\in\FF_q^2$ write down in unary, using $p$ bits, the
+number of $i$ for which $P_{z_i}(a)=v$. Give each of these bits
+weight $|\{z\in A_r:P_z(a)=v\}|$. Notice that all the information
+concerning membership in $A$ is contained in the weights. The
+resulting weighted sum is
+\[
+              W=\sum_{i=1}^k\sum_{z\in A_r}
+                 |\{a\in\FF_q:P_{z_i}(a)=P_z(a)\}|.
+\]
+If $z_i=z$ the summand is $q$, while for $z_i\ne z$ it is at
+most $r$. Thus, letting $c$ be the number of positive answers
+to the queries, counted with multiplicity, we obtain
+\[
+                 qc\le W\le qc+psr,\qquad c\le W/q<c+1/4 .
+\]
+Consequently at least one query belongs to $A$ if and only if
+$W/q>1/4$. Similarly, a strict majority belong to $A$ if and
+only if $W/q-k/2>1/4$, since $c>k/2$ implies $c\ge k/2+1/2$.
+For the latter test divide the original weights by $q$ and
+append $k$ in unary, using $p$ bits of weight $-1/2$ each.
+In either case the inputs to the gate are computable in
+polynomial time.
+
+For $\ccNP$ hardness apply the construction to $\ccSAT$, and
+for $\ccCoNP$ hardness apply it to the complement of $\ccSAT$.
+Since equality at the threshold never occurs, in the latter case
+we need only negate the weights and the threshold. In either
+case $\ccSAT\le_m^p\LT$, and the result follows from the first
+assertion of the theorem.
+\end{proof}
+
+
+\section{Lists of visits and the choice of a history}
+
+Let us return to the visit problems of Section~1.2. For a
+Boolean formula $F$ in $m$ variables, identify $\bits^m$
+with the integers modulo $2^m$ and mark the points satisfying
+$F$. Under addition by one the orbit of $0$ consists of the
+entire state space. Thus $\ccSAT(F)$ records whether this
+orbit visits a marked point, and solving the search problem
+amounts to exhibiting a point at which such a visit occurs.
+
+In determining which of $k$ formulas are satisfiable we may
+use a different point to witness each visit. In solving the
+search problem for a single formula the $m$ coordinates we
+return must be those of \emph{one and the same} point. We
+shall see that the requirement that all the coordinates
+come from a single point has a simple dynamical formulation
+in terms of a section commuting with the dynamics.
+
+\subsection{Enumerating names of a fixed length}
+We first recall an observation of~\cite[\S3]{telic}. Fix
+$k\ge1$ and let $u(k)$ denote the least integer $l$ for which
+there exists a polynomial-time Turing machine that on input
+a $k$-tuple $z$ of Boolean formulas returns a list of at most
+$l$ strings containing $\fsat(z)$.
+
+To each $z$ associate the point $r(z)=(f(z))_f$, where $f$
+ranges over all polynomial-time computable functions from
+$k$-tuples of formulas into $\bits$. Taking closures in the
+product topology, put
+\[
+ X_k=\overline{\{r(z)\}},\qquad
+ Y_k=\overline{\{(r(z),\fsat(z))\}},
+\]
+and let $\pi_k:Y_k\to X_k$ denote projection onto the first
+coordinate.
+
+Let $R$ denote cyclic permutation of the entries of a tuple,
+moving the first entry to the last. Since $f\circ R$ is
+polynomial-time computable whenever $f$ is, the map
+$r(z)\mapsto r(Rz)$ extends to a homeomorphism of $X_k$.
+Furthermore, $\fsat(Rz)=R\fsat(z)$, so that simultaneously
+permuting the formulas and their answers gives a homeomorphism
+of $Y_k$ commuting with the projection. Observing the first
+bit of $w$ at $(\xi,w)\in Y_k$ for $k$ successive iterates
+gives precisely $w$. Thus the number of distinct names of
+length $k$ over $\xi$ is the cardinality of $\pi_k^{-1}(\xi)$.
+
+Notice that each $r(z)$ is an isolated point of
+$X_k$, since one of the functions $f$ simply tests for equality
+with $z$. In particular, $\pi_k^{-1}(r(z))$ consists of a
+single point. The cardinalities of the fibers over the
+remaining points are of some interest, as
+\[
+                u(k)=\max_{\xi\in X_k}|\pi_k^{-1}(\xi)|.
+\]
+
+Indeed, suppose we are given an enumerating machine as above.
+For each $w\in\bits^k$ the function which on input $z$ tests
+if $w$ occurs in the list is one of the coordinates of $r(z)$.
+Hence in a neighborhood of any $\xi\in X_k$ the machine
+returns the same set of strings, which necessarily contains
+every $w$ for which $(\xi,w)\in Y_k$.
+
+Conversely, for any $w\in\bits^k$ the set of $\xi$ for which
+$(\xi,w)\in Y_k$ is compact. Since there are only finitely
+many $w$, each $\xi$ admits a basic neighborhood $V_\xi$ such
+that if $\eta\in V_\xi$ and $(\eta,w)\in Y_k$, then
+$(\xi,w)\in Y_k$. Choose a finite subcover of $X_k$ by such
+neighborhoods. Given $z$, we can determine in polynomial time
+a $V_\xi$ containing $r(z)$, as membership in each neighborhood
+is determined by finitely many of the functions $f$. We need
+only return the list of $w$ for which $(\xi,w)\in Y_k$.
+
+In the case of $\ccSAT$, suppose $u(k)<2^k$ for some $k$.
+Label $2^k$ partial assignments as in Section~1.2 by the
+elements of $\bits^k$. For each $i=1,\ldots,k$ form the
+disjunction of the restrictions whose labels have a one in
+the $i$th coordinate. If precisely one partial assignment
+extends to a satisfying assignment, the string of correct
+answers is its label. Hence we may discard any partial
+assignment whose label is absent from the list and proceed
+as in Section~1.2 (cf.~\cite{ogi,telic}). As a consequence,
+if $\ccP\ne\ccNP$ we have $u(k)=2^k$ for every $k$, whereas
+if $\ccP=\ccNP$ we have $u(k)=1$ for every $k$.
+
+\subsection{Enumerating names of arbitrary length}
+Suppose now that we wish to make use of the same machine for
+every $k$. A bound of $(n+2)^c$ on the cardinality of the
+list, where $c>0$ and $n$ is the maximum length of a formula,
+allows us to write down all $2^k$ names for any fixed $k$ and
+$n$ sufficiently large. It is thus natural to allow $k$ to
+vary with $n$.
+
+More generally, given a visit problem with characteristic
+function $A$, let $v(A)$ denote the infimum of the $a\ge0$
+for which there exist a constant $c$ and a deterministic
+polynomial-time Turing machine that on input $(x_1,\ldots,x_k)$
+returns a list of at most $(n+2)^c k^a$ strings containing
+$(A(x_1),\ldots,A(x_k))$, where $n=\max_i|x_i|$ and $k\ge1$.
+We take the infimum of the empty set to be $\infty$.
+
+As observed in Section~1.2, if $A$ is polynomial-time
+truth-table reducible to $B$, then $v(A)\le v(B)$. Indeed,
+applying the reduction to each $x_i$, we obtain at most
+$kp(n)$ queries of length at most $p(n)$ for some polynomial
+$p$. Each string of answers to these queries gives rise to
+a single string of answers to the original $k$ questions.
+Hence a bound of $(n+2)^c k^a$ for $B$ gives a bound of
+$(p(n)+2)^c p(n)^a k^a$ for $A$. If there are no queries,
+we may simply compute $A(x_i)$ for each $i$.
+
+In particular, for any visit problem $A$ complete for $\ccNP$
+under polynomial-time many-one reductions, \cref{th:main} gives
+\[
+        v(A)=
+        \begin{cases}
+          0,&\ccP=\ccNP,\\
+          \infty,&\ccP\ne\ccNP.
+        \end{cases}
+\]
+Indeed, in the former case we need only return a single name,
+while in the latter case the existence of any finite $a$ as
+above would imply the polynomial enumerability of $\fsat$.
+
+\subsection{Choosing a history}
+Recall from~\cite[\S2]{telic} that a \emph{history} of a
+Boolean circuit $C$ is a simultaneous solution of the gate
+equations. Since the inputs determine the values at all the
+gates, the histories for which the output is one are in
+one-to-one correspondence with the satisfying assignments of $C$.
+
+To each satisfiable circuit $C$ on $m\ge1$ inputs associate
+a periodic orbit of length $m$, one point for each input
+variable. For each satisfying assignment $x$ take a copy
+of this orbit on which we read the coordinates
+of $x$ in succession (cf.~\cite[\S6]{telic}). More explicitly, put
+\[
+  T(C,i)=(C,i+1),\qquad S(C,x,i)=(C,x,i+1),
+\]
+where $1\le i\le m$, addition is taken cyclically and $C(x)=1$.
+Let $X$ and $Y$ denote the respective closures obtained by
+associating to each point the values of all polynomial-time
+Boolean functions on its encoding, as in Section~6.1.
+
+Notice that $T$ and $S$ extend to continuous maps of $X$ and
+$Y$, respectively, since the composition of a polynomial-time
+test with either transformation is again a polynomial-time
+test. Similarly, the map $(C,x,i)\mapsto(C,i)$ extends to a
+continuous surjection $\pi:Y\to X$ satisfying $\pi S=T\pi$.
+This is the telic projection of~\cite[\S\S1--2]{telic}.
+Choosing a point over each $(C,i)$ allows us to choose a
+different satisfying assignment at each variable. To choose
+a single history along the orbit we require the section to
+commute with the dynamics. We claim that $\fsat$ is polynomially
+enumerable if and only if there exists a continuous map
+$\sigma:X\to Y$ satisfying
+\[
+                    \pi\sigma=\mathrm{id}_X,\qquad
+                    \sigma T=S\sigma .
+\]
+
+Suppose $\fsat$ is polynomially enumerable and let $g(C)$
+be the satisfying assignment obtained in Section~2. As above,
+the polynomial-time computable map
+\[
+                      (C,i)\longmapsto(C,g(C),i)
+\]
+extends to a continuous map $\sigma:X\to Y$. Both equations
+are satisfied on a dense subset of $X$ and hence on all of $X$.
+
+Conversely, suppose such a $\sigma$ exists. The function
+$(C,x,i)\mapsto x_i$ extends to a continuous function on $Y$.
+Composing with $\sigma$ we obtain a continuous function from
+$X$ into $\bits$, which by compactness is determined by
+finitely many of the coordinates of $X$. We can therefore
+evaluate it on $(C,i)$ in polynomial time. The fiber over
+$(C,1)$ consists precisely of the points $(C,x,1)$ with
+$C(x)=1$, since we can test for equality with $(C,1)$ and
+there are only finitely many such $x$. Hence if
+$\sigma(C,1)=(C,x,1)$, the second equation implies that
+$\sigma(C,i)=(C,x,i)$ for every $i$. Evaluating our function
+at the $m$ points of the orbit thus gives $x$. On an arbitrary
+circuit we may perform the same computations and check the
+result, treating the case $m=0$ by direct evaluation.
+
+We have thus obtained a polynomial-time search algorithm and
+hence a procedure enumerating a single name, proving the claim.
+
+To return to the example of Section~1.3, suppose the satisfying
+assignments of $C$ are $01$ and $10$. Choosing $(C,10,1)$
+over $(C,1)$ and $(C,01,2)$ over $(C,2)$ gives the string
+$11$. Once we have chosen $(C,10,1)$, however, the equation
+$\sigma T=S\sigma$ requires that we choose $(C,10,2)$ over
+$(C,2)$. Thus the name read over one period is itself a
+satisfying assignment.
+
+\Needspace{9\baselineskip}
+\section*{A note on the proof}
+The argument of Section~2 grew out of discussions with OpenAI
+Codex, which also assisted with the exposition. In the essay
+\emph{From orbit names to satisfying assignments} we give an
+account of these discussions, in particular how we came to
+use a single evaluation of $P_x$ in place of interpolation.
+The accompanying Lean formalization verifies the search
+strategy and query bounds in an oracle model. We give the
+circuit constructions, runtime estimates and complexity
+class arguments in the present paper.
+
+\raggedright
+
+\begin{thebibliography}{10}
+
+\bibitem{aa}
+Manindra Agrawal and V.~Arvind.
+\newblock Geometric sets of low information content.
+\newblock {\em Theoretical Computer Science}, 158:193--219, 1996.
+\newblock \href {https://doi.org/10.1016/0304-3975(95)00073-9}
+  {\path{doi:10.1016/0304-3975(95)00073-9}}.
+
+\bibitem{at}
+V.~Arvind and Jacobo Tor{\'a}n.
+\newblock Sparse sets, approximable sets, and parallel queries to {NP}.
+\newblock {\em Information Processing Letters}, 69(4):181--188, 1999.
+\newblock \href{https://eccc.weizmann.ac.il/report/1998/027/}{ECCC TR98-027}.
+\newblock \href {https://doi.org/10.1016/S0020-0190(99)00008-3}
+  {\path{doi:10.1016/S0020-0190(99)00008-3}}.
+
+\bibitem{beithesis}
+Richard Beigel.
+\newblock {\em Query-Limited Reducibilities}.
+\newblock PhD thesis, Stanford University, 1987.
+\newblock URL:
+  \url{https://www.cis.temple.edu/~beigel/papers/dissertation.html}.
+
+\bibitem{bei}
+Richard Beigel.
+\newblock {NP}-hard sets are {P}-superterse unless {R = NP}.
+\newblock Technical Report 88-4, Department of Computer Science, Johns Hopkins
+  University, 1988.
+\newblock URL:
+  \url{https://www.cis.temple.edu/~beigel/papers/SAT-pterse-tr.html}.
+
+\bibitem{bbf}
+Richard Beigel, Harry Buhrman, and Lance Fortnow.
+\newblock {NP} might not be as easy as detecting unique solutions.
+\newblock In {\em Proceedings of the 30th ACM Symposium on Theory of
+  Computing}, pages 203--208, 1998.
+\newblock \href {https://doi.org/10.1145/276698.276737}
+  {\path{doi:10.1145/276698.276737}}.
+
+\bibitem{bks}
+Richard Beigel, Martin Kummer, and Frank Stephan.
+\newblock Approximable sets.
+\newblock {\em Information and Computation}, 120(2):304--314, 1995.
+\newblock URL:
+  \url{https://www.cis.temple.edu/~beigel/papers/bks-queries2-ic.html}.
+
+\bibitem{bd}
+Sebastian {Ben Daniel}.
+\newblock Consequences of polylogarithmic membership comparability for {SAT}.
+\newblock arXiv:2609.34952v1, expanded version, 2026.
+\newblock URL: \url{https://arxiv.org/abs/2609.34952v1}.
+
+\bibitem{bfhl}
+Harry Buhrman, Lance Fortnow, John~M. Hitchcock, and Bruno Loff.
+\newblock Learning reductions to sparse sets.
+\newblock In {\em Mathematical Foundations of Computer Science (MFCS)}, pages
+  243--253, 2013.
+\newblock URL: \url{https://lance.fortnow.com/papers/files/NPLT1.pdf}, \href
+  {https://doi.org/10.1007/978-3-642-40313-2_23}
+  {\path{doi:10.1007/978-3-642-40313-2_23}}.
+
+\bibitem{six}
+Harry Buhrman, Lance Fortnow, and Leen Torenvliet.
+\newblock Six hypotheses in search of a theorem.
+\newblock In {\em Proceedings of the 12th IEEE Conference on Computational
+  Complexity}, pages 2--12, 1997.
+\newblock \href {https://doi.org/10.1109/CCC.1997.612295}
+  {\path{doi:10.1109/CCC.1997.612295}}.
+
+\bibitem{bh}
+Samuel~R. Buss and Louise Hay.
+\newblock On truth-table reducibility to {SAT}.
+\newblock {\em Information and Computation}, 91(1):86--102, 1991.
+\newblock \href {https://doi.org/10.1016/0890-5401(91)90075-D}
+  {\path{doi:10.1016/0890-5401(91)90075-D}}.
+
+\bibitem{forster}
+J{\"u}rgen Forster.
+\newblock A linear lower bound on the unbounded error probabilistic
+  communication complexity.
+\newblock {\em Journal of Computer and System Sciences}, 65(4):612--625, 2002.
+\newblock \href {https://doi.org/10.1016/S0022-0000(02)00019-3}
+  {\path{doi:10.1016/S0022-0000(02)00019-3}}.
+
+\bibitem{jt}
+Birgit Jenner and Jacobo Tor{\'a}n.
+\newblock Computing functions with parallel queries to {NP}.
+\newblock {\em Theoretical Computer Science}, 141(1--2):175--193, 1995.
+\newblock \href {https://doi.org/10.1016/0304-3975(94)00080-3}
+  {\path{doi:10.1016/0304-3975(94)00080-3}}.
+
+\bibitem{kh}
+L.~G. Khachiyan.
+\newblock A polynomial algorithm in linear programming.
+\newblock {\em Doklady Akademii Nauk SSSR}, 244(5):1093--1096, 1979.
+\newblock URL: \url{https://www.mathnet.ru/eng/dan42319}.
+
+\bibitem{ns}
+Ashish~V. Naik and Alan~L. Selman.
+\newblock Adaptive versus nonadaptive queries to {NP} and {P}-selective sets.
+\newblock {\em Computational Complexity}, 8(2):169--187, 1999.
+\newblock \href {https://doi.org/10.1007/s000370050026}
+  {\path{doi:10.1007/s000370050026}}.
+
+\bibitem{ogi}
+Mitsunori Ogihara.
+\newblock Polynomial-time membership comparable sets.
+\newblock {\em SIAM Journal on Computing}, 24(5):1068--1081, 1995.
+\newblock \href {https://doi.org/10.1137/S0097539793258131}
+  {\path{doi:10.1137/S0097539793258131}}.
+
+\bibitem{sauer}
+Norbert Sauer.
+\newblock On the density of families of sets.
+\newblock {\em Journal of Combinatorial Theory, Series A}, 13(1):145--147,
+  1972.
+\newblock \href {https://doi.org/10.1016/0097-3165(72)90019-2}
+  {\path{doi:10.1016/0097-3165(72)90019-2}}.
+
+\bibitem{siv}
+D.~Sivakumar.
+\newblock On membership comparable sets.
+\newblock {\em Journal of Computer and System Sciences}, 59(2):270--280, 1999.
+\newblock \href {https://doi.org/10.1006/jcss.1999.1653}
+  {\path{doi:10.1006/jcss.1999.1653}}.
+
+\bibitem{vv}
+Leslie~G. Valiant and Vijay~V. Vazirani.
+\newblock {NP} is as easy as detecting unique solutions.
+\newblock {\em Theoretical Computer Science}, 47:85--93, 1986.
+\newblock \href {https://doi.org/10.1016/0304-3975(86)90135-0}
+  {\path{doi:10.1016/0304-3975(86)90135-0}}.
+
+\bibitem{partone}
+Samuel Everett.
+\newblock \emph{Correspondences in computational and dynamical complexity I}.
+\newblock \href{https://arxiv.org/abs/2601.09109v1}{arXiv:2601.09109v1}, 2026.
+
+\bibitem{telic}
+Samuel Everett.
+\newblock \emph{Generalized telic problems in computation and dynamics}.
+\newblock Companion manuscript.
+
+\end{thebibliography}
+\end{document}

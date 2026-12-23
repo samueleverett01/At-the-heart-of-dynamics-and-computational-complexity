@@ -1,0 +1,2253 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,mathrsfs,needspace}
+\usepackage[letterpaper,margin=1.05in,headheight=15pt]{geometry}
+\usepackage[expansion=false]{microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{20,65,96}
+\usepackage[colorlinks,allcolors=ink,bookmarksnumbered,
+  pdftitle={Average-case quantum circuit lower bounds for APP},
+  pdfauthor={Samuel Everett}]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{xurl}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\FF}{\mathbb F}
+\DeclareMathOperator{\poly}{poly}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\APP}{\mathsf{APP}}
+
+\newcommand{\Gap}{\mathsf{GapP}}
+\newcommand{\maj}{\mathsf{PP}}
+\newcommand{\yqp}{\mathsf{YQP}^{*}}
+\newcommand{\qadv}{\mathsf{BQP}/\mathsf{qpoly}}
+\newcommand{\spacep}{\mathsf{PSPACE}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\tPP}{\mathsf{TallyPP}}
+\newcommand{\Hrd}{\mathcal H}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\setlength{\emergencystretch}{1.4em}
+
+\begin{document}
+\title[Average-case quantum circuit lower bounds for APP]
+  {Average-case quantum circuit lower bounds for \(\mathsf{APP}\)}
+\author[S. Everett]{Samuel Everett}
+\date{}
+\begin{abstract}
+We prove that for any positive integers \(k,d\) there exists a
+language \(L\) in the counting class \(\APP\) for which the
+following holds on a robust set of input lengths \(n\). For
+every quantum circuit of size at most \(n^k\) with at most
+\(n^k\) qubits of advice, the probability of correctly deciding
+membership in \(L\) on a uniformly chosen input of length \(n\)
+differs from \(1/2\) by less than \(n^{-d}\). In fact, for some
+integer \(a\geq 2\) and every sufficiently large \(m\), the set
+contains either \(m\) or every integer in \([m^a,m^{2a}]\).
+For any fixed rational \(0<\eta<1\) we also obtain intervals
+of hard lengths \([N,N+\lfloor N^{1-\eta}\rfloor]\) for
+arbitrarily large \(N\) for a language in \(\APP\) admitting
+input-independent quantum verification with a single trusted
+classical bit per length.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+The aim of this paper is to prove average-case lower bounds
+on the size of quantum circuits deciding languages in the
+counting class \(\APP\). We allow the circuits to take as
+advice an arbitrary quantum state depending only on the length
+of the input. In particular, we place no restriction on the
+complexity of preparing this state.
+
+Suppose, for instance, we prove that for every choice of the
+advice there is an input of length \(n\) on which a given
+circuit errs with probability greater than \(1/3\). It may
+very well be the case that for some choice of the advice the
+circuit answers correctly on all but one of the \(2^n\) inputs.
+We prove that given any positive integers \(k,d\)
+there exists a language in \(\APP\) for which, on whole
+intervals of lengths \(n\), no circuit with \(n^k\) gates
+and \(n^k\) qubits of advice has advantage \(n^{-d}\) or
+greater on a uniformly chosen input.
+
+\subsection{Overview of the main definitions and results}
+Let \(L_n\) denote the restriction of the characteristic function
+of \(L\) to \(\bits^n\). Given a circuit \(C\) and an advice
+state \(\rho\), put
+\begin{equation}\label{eq:adv}
+ \adv(C,\rho,L_n)=
+ \left|\Pr_{x\ \mathrm{uniform\ on}\ \bits^n}
+       [C(x,\rho)=L_n(x)]-\tfrac12\right|.
+\end{equation}
+Here the probability is also taken over the measurements made by
+the circuit. Fix positive integers \(k,d\). We shall say \(n\)
+is \emph{hard} for \(L\) if \(\adv(C,\rho,L_n)<n^{-d}\) for every
+quantum circuit \(C\) with at most \(n^k\) gates and every state
+\(\rho\) on at most \(n^k\) qubits. Denote the set of such lengths
+by \(\Hrd_{k,d}(L)\). Following Fortnow and Santhanam~\cite[Definition~1]{robust},
+we say a set of lengths is \emph{robust} if for every integer
+\(b\geq 2\) it contains all the integers in \([u,u^b]\) for some
+integer \(u\geq 2\).
+
+Recall that a \emph{signed count} is the difference of two
+\(\#\mathsf P\) functions. A language \(L\) belongs to \(\APP\)
+if its characteristic function can be approximated to within
+\(1/3\) by a ratio \(f(x)/g(1^n)\in[0,1]\) of signed counts,
+where \(n=|x|\) and \(g(1^n)>0\). Notice that all inputs of a
+given length have the same denominator.
+
+In \(\yqp\) a polynomial-time quantum verifier tests a proposed
+advice state prior to receiving the input. We write \(\yqp/1\),
+for instance, if the verifier is given in addition one trusted
+classical bit per length. We give the precise definitions in
+\cref{sec:obs}.
+
+\Needspace{12\baselineskip}
+\begin{theorem}\label{th:main}
+For every \(k,d\ge1\) there is an integer \(a\ge2\) such that
+for every fixed integer \(c\ge2a\) there is a language
+\(L\in\APP\cap(\yqp/O(\log n))\) with a robust set of hard
+lengths satisfying, for every sufficiently large \(m\),
+\begin{equation}\label{eq:main}
+ m\in\Hrd_{k,d}(L)\qquad\text{or}\qquad
+ [m^a,m^c]\subseteq\Hrd_{k,d}(L).
+\end{equation}
+The \(\APP\) computation uses no advice.
+\end{theorem}
+
+The language may depend on \(k,d\) and \(c\). For instance,
+fix integers \(r,b\ge2\), put \(A=ab\) and choose
+\(c\ge\max\{2a,bA^{r-1}\}\).
+Then at least \(r-1\) of the intervals
+\[
+                [m^{A^i},m^{bA^i}],\qquad 0\le i<r ,
+\]
+consist entirely of hard lengths for every large \(m\).
+Indeed, if \(s\) in interval \(i\) is easy, every later interval
+lies in \([s^a,s^c]\), since \(s^a\le m^{A^{i+1}}\) and
+\(s^c\ge m^{bA^{r-1}}\).
+
+\Needspace{10\baselineskip}
+\begin{theorem}\label{th:one}
+For positive integers \(k,d\) and rational \(0<\eta<1\) there are a language
+\(L'\in\APP\cap(\yqp/1)\) and an integer \(c\) such that for every
+large \(u\) there is an integer \(N\) with
+\[
+ [N,N+\lfloor N^{1-\eta}\rfloor]\subseteq
+       [u,u^c]\cap\Hrd_{k,d}(L').
+\]
+The trusted bit belongs to a unary language in \(\maj\).
+In particular \(L'\) has infinitely many hard lengths and no robust
+set consists entirely of lengths outside its hard set.
+\end{theorem}
+
+In \cref{th:main} the trusted bits specify one of polynomially
+many stages of computations considered by the verifier. In
+\cref{th:one} we use the length of the input itself to specify
+the computation and the stage, leaving only the outcome of a
+single comparison to be supplied to the verifier. In both
+theorems the \(\APP\) computation is uniform.
+
+\subsection{Reductions between telic problems and prediction}
+
+Our interest in prediction arose in studying reductions between
+telic problems coming from dynamical systems.
+Given a dynamical system \((X,S)\), a set \(U\subseteq X\) and a
+collection of initial conditions, a telic problem is, roughly
+speaking, the problem of deciding whether some initial condition
+is carried into \(U\) by a prescribed number of iterates of
+\(S\)~\cite{partone}. In the corresponding search problem we
+wish to find such an initial condition.
+
+In a reduction between two search problems as
+in~\cite[Definition~2.4]{search} we must be able to answer
+each query made in one search by making a bounded number of
+queries in the other. The choice of the next query may depend
+on the answers to all the preceding queries. In particular, a
+procedure which answers most queries correctly may be of little
+use to us if it fails on just those queries made by the search
+algorithm.
+
+Consider, for instance, the visits of a point \(x\) to \(U\)
+up to time \(t\). We can specify the times of the visits by
+the word
+\[
+ w(x)=(\ind_U(x),\ind_U(Sx),\ldots,\ind_U(S^t x)).
+\]
+Equivalently we can give the parity of the number of visits
+at times belonging to an arbitrary subset \(I\) of
+\(\{0,\ldots,t\}\), i.e. the value of
+\[
+                 \sum_{i\in I}\ind_U(S^i x)\pmod 2.
+\]
+Indeed, given the letters of \(w(x)\) we need at most \(t+1\)
+of them to compute any such parity. Conversely, taking
+\(I=\{i\}\) gives the \(i\)th letter of \(w(x)\).
+
+Suppose now that \(i\) is chosen uniformly from \(0,\ldots,t\)
+and that we can determine whether \(x\in U\). Simply answering
+correctly when \(i=0\) and guessing otherwise gives probability
+of success
+\[
+             \frac{1}{t+1}+\frac{t}{2(t+1)}
+                 =\frac12+\frac{1}{2(t+1)}
+\]
+independently of the map \(S\). Thus we obtain an inverse
+polynomial advantage in \(t\) without computing a single iterate
+of \(S\). If we choose \(I\) uniformly, the probability of
+choosing \(\{0\}\) is only \(2^{-(t+1)}\). Moreover, any two
+distinct words give different parities for precisely half the
+subsets \(I\), even if the words differ in only one position.
+
+Notice also that we can recover any letter from two parities,
+each taken over a uniformly chosen subset. Indeed, choose \(I\)
+uniformly and add modulo two the answers for \(I\) and
+\(I\mathbin{\triangle}\{i\}\), where \(\triangle\) denotes
+symmetric difference. The sum is the \(i\)th letter. Thus if
+the probability of error on a random subset is at most
+\(\epsilon\), the probability of error at \emph{any} prescribed
+time is at most \(2\epsilon\).
+
+Now consider a computation consisting of \(t+1\) stages, the
+first of which we can carry out in polynomial time. As in the
+example of visits, we already have advantage \(1/(2(t+1))\)
+in predicting a bit at a randomly chosen stage. We wish to
+use an even smaller advantage to evaluate a stage of our own
+choosing. The estimate \(2\epsilon\) is of little use here
+since \(\epsilon\) may be arbitrarily close to \(1/2\).
+
+We shall encode the successive tables of values of the
+computation in such a way that from a procedure predicting a
+random bit of the encoding with a prescribed inverse polynomial
+advantage we can, with additional advice, evaluate any entry of
+any one of the tables and carry the computation one stage further.
+
+\subsection{Outline of the proof}
+We first prove the desired lower bound for a language \(D_0\)
+in \(\spacep\), at every sufficiently large input length
+(\cref{sec:space}). For a fixed circuit the probability of
+correctly deciding membership, less \(1/2\), is a linear
+functional of the advice state. By bounding the trace of an
+even power of the corresponding matrix we obtain a bound
+simultaneously for all advice states.
+
+The construction of the truth table of \(D_0\) involves a
+succession of counting comparisons, each of which may depend
+on all the preceding outcomes. We shall use a stage of this
+computation at which we can still obtain a counting approximation
+to the encoded bit, but predicting it is already hard.
+
+Fix an input length \(m\). In \cref{sec:history} we associate
+to the computation a sequence \(f_0,\ldots,f_T\) of polynomials
+over a finite field \(F\), where \(T\) is polynomially bounded
+in \(m\). The first polynomial can be evaluated in polynomial
+time, each value of \(f_{j+1}\) can be computed from two values
+of \(f_j\), and the values of \(f_T\) at specified points give
+the answers to the original problem. For each \(t\leq T\) we
+interpolate in one additional variable to obtain a polynomial
+\(P_t\) satisfying
+\[
+ P_t(\gamma_j,z)=
+ \begin{cases}
+ f_j(z)& 0\leq j\leq t,\\
+ 0 & t<j\leq T,
+ \end{cases}
+\]
+where \(\gamma_0,\ldots,\gamma_T\) are distinct elements of
+\(F\). Notice that we interpolate at all \(T+1\) points even
+when \(t=0\). Denoting by \(\lambda_{t+1}\) the polynomial of
+degree at most \(T\) taking the value one at \(\gamma_{t+1}\)
+and zero at the remaining nodes, we have
+\[
+       P_{t+1}(s,z)=P_t(s,z)+\lambda_{t+1}(s)f_{t+1}(z).
+\]
+Since we can obtain the two requisite values of \(f_t\) by
+setting \(s=\gamma_t\) in \(P_t\), three evaluations of \(P_t\)
+suffice to evaluate \(P_{t+1}\) at any point, independently
+of \(t\) (\cref{prop:joint}).
+
+Fix a polynomial bound on the size and advice length of a
+quantum circuit evaluating \(P_t\). We require the same circuit
+and advice state to give the correct value with probability
+at least \(2/3\) at each point. In \cref{sec:choice} we test
+a proposed evaluator before specifying the point at which
+we wish to evaluate \(P_t\). We obtain a counting comparison
+whose outcome \(e_t\in\bits\) has the following two properties.
+\begin{enumerate}
+\item If \(P_t\) admits an evaluator within the given bounds,
+then \(e_t=1\).
+\item If \(e_t=1\), we can approximate any specified bit of
+\(P_t\), or any specified parity of its bits at a point, by a
+ratio of signed counts with a common denominator for all the
+arguments of \(P_t\).
+\end{enumerate}
+The independence of the test from the point of evaluation
+allows us to use a common denominator in the second assertion.
+The cost of computing this approximation may be considerably
+greater than the bound in the first assertion.
+
+We have \(e_0=1\) for a sufficiently large choice of the
+polynomial bound. If \(e_T=1\) we can use \(D_0\) itself at
+length \(m\). Otherwise let \(t+1\) be the least index for
+which \(e_{t+1}=0\), so that \(e_t=1\). Consider the bit
+obtained by taking the inner product modulo two of the binary
+representation of \(P_t(s,z)\) with a binary string \(y\).
+By the second property we have a counting approximation to
+this bit. Suppose a circuit with at most \(n^k\) gates and \(n^k\)
+qubits of advice can predict it with advantage at least
+\(n^{-d}\) for uniformly and independently chosen \(s,z,y\),
+where \(n\) is the length of the encoded input.
+In \cref{sec:decode} we show how to use such a predictor,
+together with additional advice, to evaluate \(P_t\) at
+every point. Hence we can evaluate \(P_{t+1}\) as well.
+Choosing the original bound large enough to allow for the
+cost of reconstruction and the three evaluations, we obtain
+\(e_{t+1}=1\) by the first property, a contradiction.
+
+Thus the two consecutive comparisons give the counting
+approximation and the lower bound for the very same bit.
+The string specifying \(s,z,y\) may be longer than \(m\).
+Once it fits we can ignore any remaining input bits. Allowing
+for the largest circuit and smallest advantage in \([m^a,m^c]\)
+gives~\eqref{eq:main}. In \cref{sec:apply} we show how to make
+the selection in \(\APP\) and how to obtain robustness by
+including a paddable \(\spacep\)-complete language in the
+same computation.
+
+\subsection{Relation to earlier results}
+Aaronson~\cite{aar} formulated the worst-case quantum circuit
+lower bound for \(\maj\) for each fixed polynomial bound on
+the circuit size. Yirka~\cite{yirka} gave a corrected proof
+of the collapse used in obtaining this bound and proved
+\(\yqp\subseteq\APP\). Aaronson and Drucker
+\cite[Definition~19 and Theorem~20]{ad} characterized polynomial
+quantum advice in terms of untrusted quantum advice and
+polynomial classical advice. In our case we use only
+\(O(\log n)\) trusted classical bits, or a single bit in
+\cref{th:one}. We count each additional copy of the quantum
+advice used in amplification (cf.~Hung and Lin~\cite{hl}).
+
+Trevisan and Vadhan \cite[Theorem~4.3]{tv} constructed a
+self-correctible, downward self-reducible complete problem for
+\(\spacep\). Santhanam \cite{san} proved classical average-case
+fixed-polynomial lower bounds with one advice bit. Murray and Williams
+\cite[Theorem~3.1]{mw} obtained a two-length alternative for classical
+worst-case size. Chen \cite[Theorems~3.7, 7.2 and~7.3]{chen}
+used a checkable problem and the last easy length for average-case
+alternatives for depth and size with quasipolynomial time and one bit.
+Cook and Moshkovitz \cite{cm} studied the time cost of classical
+verification.
+
+Under the hypothesis \(\maj\subseteq\qadv\) we obtain hardness
+at all sufficiently large lengths in \(\APP\cap\yqp\)
+(\cref{sec:limits}). In \cref{sec:gates} we allow arbitrary
+gates of bounded arity. In Section~10 we apply \cref{th:main}
+to the problem of predicting visits to a set.
+
+\section{Circuits and counting classes}\label{sec:obs}
+\paragraph{Quantum states and measurements.}
+A register of \(w\) qubits has a complex vector space with
+orthonormal basis \(\{\lvert z\rangle:z\in\bits^w\}\). A pure
+state is a unit vector. A general state is a positive semidefinite
+matrix \(\rho\) of trace one. This means that \(\rho\) equals
+its conjugate transpose \(\rho^*\) and its eigenvalues are
+nonnegative and sum to one. They are the probabilities in a
+mixture of pure states given by its orthonormal eigenvectors.
+A gate with unitary matrix \(U\), so \(U^*U=UU^*=I\), sends
+\(\rho\) to \(U\rho U^*\). A basis measurement of the whole
+register gives \(z\) with probability \(\rho_{zz}\). For a
+measurement of only some wires, let \(\Pi\) project onto the
+basis strings compatible with an outcome. Its probability is
+\(\Tr(\Pi\rho)\). The state after this outcome is
+\(\Pi\rho\Pi/\Tr(\Pi\rho)\) when the probability is positive.
+The trace is the sum of the diagonal entries.
+
+Separate registers have a tensor product as their joint space.
+Independent preparations have state \(\rho_1\otimes\rho_2\).
+A joint state may be entangled. In particular, the probabilities
+of two local outcomes need not multiply. We use product states
+to show that a test can pass. We prove the error bounds for all
+joint states. When convenient we \emph{purify} a mixture
+\(\sum_i p_i v_i v_i^*\) by using the vector
+\(\sum_i\sqrt{p_i}\,v_i\otimes\lvert i\rangle\). Operations on
+the original register have the same outcome probabilities.
+
+\begin{definition}[Circuits and verification]\label[definition]{def:model}
+Use Hadamard, NOT, CNOT and Toffoli gates, initialized zero wires,
+computational basis measurements and bounded fan-in Boolean control.
+A description is a straight-line list. A quantum instruction can be
+enabled by a previously computed classical bit. Every gate, Boolean
+operation and measurement costs one unit. An output wire may also
+be specified directly for a classical bit. The input is classical.
+There is no bound on the preparation cost of the supplied state.
+A bound on size and advice applies separately to gates and supplied
+qubits. We allow relabeling of wires. Unused initialized wires can
+be omitted. A uniform family has descriptions constructible in deterministic
+polynomial time from the unary length, with any indicated public
+parameters. All logarithms are binary unless marked otherwise.
+
+In \(\qadv\) the family is uniform and has polynomial size.
+The advice length is polynomial and computable in polynomial
+time. One state per length gives
+probability at least \(2/3\) of the correct bit on each input.
+In \(\yqp\) a uniform polynomial-size circuit first tests a
+supplied state on polynomially many qubits, then
+uses the remaining registers to answer. The pass probability is
+independent of the input. Some state passes with probability at least
+\(9/10\). For every state with pass probability at least \(1/10\)
+and every input the conditional probability of correctness given
+passage is at least \(9/10\) \cite[Definition~2.2]{yirka}.
+We use the structural convention of
+\cite[Definitions~14 and~19]{ad}. The first stage ignores the
+input register. This implies the independence of pass probability
+in \cite{yirka}. With trusted bits the first stage still ignores
+the input register for every setting. The probability conditions
+apply for one correct string per length only.
+\end{definition}
+
+Of these gates only the Hadamard creates superpositions from
+basis states. On one bit it has matrix
+\(2^{-1/2}\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)\).
+NOT flips a bit. CNOT and Toffoli flip it when one or two
+designated controls, respectively, are all one. This basis
+will permit exact integer calculations of measurement
+probabilities for basis inputs. The following extension of
+the predictor model is proved in \cref{sec:gates}.
+
+\begin{corollary}[Bounded arity]\label[corollary]{cor:basis}
+The conclusions of \cref{th:main,th:one} also hold against
+predictors using arbitrary unitary gates on a fixed maximum
+number of qubits, with the same charging of measurements and
+classical control.
+\end{corollary}
+
+\paragraph{Counting paths.}
+A polynomial-time computation with \(l\) guessed bits has
+\(2^l\) possible paths. A function in \(\#\mathsf P\) counts
+the paths on which a specified polynomial-time predicate
+holds. The number \(l\) is polynomially bounded and computable
+in polynomial time from the unary input length. Allowing negative contributions gives signed
+counts.
+
+\begin{definition}[Signed counts and approximation]\label[definition]{def:app}
+A \(\Gap\) function has the form
+\[
+ f(x)=\sum_{z\in\bits^{l(|x|)}}s(x,z),\qquad
+ s(x,z)\in\{-1,0,1\},
+\]
+with the same length convention and a polynomial-time sign
+function \(s\). Equivalently it is a difference of two
+\(\#\mathsf P\) functions. The class \(\maj\) consists of the
+languages defined by \(f(x)>0\) for such \(f\). Write
+\(\tPP\) for its unary languages, whose possible members are
+strings \(1^n\) of \(n\) ones.
+A counting approximation at \(x\) is a ratio
+\begin{equation}\label{eq:app}
+             \frac{f(x)}{g(1^n)}\in[0,1],
+   \qquad |x|=n,\quad f,g\in\Gap,\quad g(1^n)>0.
+\end{equation}
+A language is in \(\APP\) if such a ratio differs from its bit by
+at most \(1/3\) everywhere. \end{definition}
+
+The restriction to a unary denominator is important. Two
+words of the same length may require different calculations
+in the numerator. They must still be compared on the same
+scale. We use the constant-gap formulation of Li's
+class \cite{li,fenner,yirka}.
+
+All auxiliary inputs have polynomial length with a specified
+encoding. A polynomial clock on each path suffices for the
+following operations. To add two counts,
+guess a bit to select the summand. To multiply them, concatenate
+the guesses and multiply the signs. Set unused guesses to zero
+so each wanted path occurs once. These rules allow a sum over
+words of polynomial length and a product of polynomially many
+uniformly specified factors. To multiply by an integer computable
+in polynomial time, guess a number below its magnitude and
+include its sign.
+
+These rules permit calculations with \emph{formal coins}.
+For example, the probability of exactly one head for two
+independent coins of biases \(f_1/g_1,f_2/g_2\) is
+\[
+      \frac{f_1(g_2-f_2)+(g_1-f_1)f_2}{g_1g_2}.
+\]
+Both parts are signed counts. In general guess the entire list
+of outcomes and apply a polynomial-time Boolean rule to it.
+For each accepting list multiply the factors \(f_i\) for heads
+and \(g_i-f_i\) for tails. Summing gives the numerator over
+\(\prod_i g_i\). The calculation is exact. It requires no
+procedure for sampling a coin of the given bias.
+
+In particular majority reduces error to \(2^{-r(N)}\) for any
+prescribed polynomial \(r\) using \(O(r(N)+1)\) repetitions
+with an odd total. For any two fixed separated thresholds,
+compare the fraction of ones with a rational strictly between them.
+We use Hoeffding's inequality \cite{hoeffding} throughout.
+For \(l\) independent variables in an interval of width \(w\),
+the probability that their average exceeds its mean by at
+least \(a>0\) is at most \(\exp(-2la^2/w^2)\). The same
+bound applies to the lower tail. For
+Li's padded definition, on \((x,1^N)\), \(N\ge |x|\), form this
+amplification for each length \(j\le N\) and multiply by all the
+unused denominators. The denominator now depends on \(N\) alone.
+The converse follows by specialization. The sign of \(2f-g\) puts \(\APP\)
+in \(\maj\). Our proof uses the freedom to choose a positive
+unary signed count as the denominator in~\eqref{eq:app}.
+
+We also use \(\spacep\), the class of languages
+decided by deterministic machines using polynomially many
+work bits. Such a machine may take exponential time.
+
+\subsection{Exact probabilities from a circuit description}
+The probability of an event in a quantum test is a linear
+function of the supplied state. Its \emph{effect} is the matrix
+\(E\) for which that probability is \(\Tr(\rho E)\) on state
+\(\rho\). We write \(E\le F\) when \(F-E\) is positive
+semidefinite, or equivalently when the inequality of expectations
+holds for every state. An effect satisfies \(0\le E\le I\).
+Its largest eigenvalue \(\norm E_{\op}\) is the maximum event
+probability over all states.
+
+\begin{lemma}[Exact effects]\label[lemma]{lem:effects}
+Given a circuit description in the model of \cref{def:model},
+an upper bound \(s\) on the instruction count in unary, a classical
+input and two basis indices of the advice, the corresponding
+effect entry multiplied by \(2^s\) is a \(\Gap\) function.
+The event on the measured record must have a fixed
+polynomial-time decision rule. The same statement holds if
+the description and \(1^s\) are generated in polynomial time.
+In either case one can compute the entry in polynomial space.
+\end{lemma}
+\begin{proof}
+For a fixed record \(r\), let \(K_r\) be the product of the
+specified gates and outcome projections restricted to the initialized
+input and ancillas. Summing \(K_r^*K_r\) over the event gives its
+effect. Over all records the sum is \(I\), by completeness of each
+measurement. This proves the effect inequalities and also applies
+when only the first stage is retained.
+
+The matrix can have exponentially many entries. We need
+a way to compute one entry from its two basis indices.
+Expanding the matrix product for entry \((i,j)\), sum over pairs of paths starting at basis indices \(i,j\)
+with the same record and the same final basis string. A measured
+wire that would be discarded can instead be retained. A record
+determines all classical controls, hence the same number \(l\le s\)
+of active Hadamards on both paths. Their product amplitude is
+\(\pm 2^{-l}\), with a minus sign for each \(1\)-to-\(1\)
+Hadamard transition. Guess the record and branches, reject
+inconsistencies by weight zero, and require unique zero padding
+for unused guesses. Give each pair multiplicity \(2^{s-l}\).
+All paths have polynomial descriptions. Exhaustive summation
+uses a polynomial-bit counter and accumulator. Complex advice
+enters only in the trace pairing with the resulting real effect.
+\end{proof}
+
+\section{An average-case lower bound in polynomial space}\label{sec:space}
+\subsection{Binary fields}
+We will use fields in two size ranges. For decoding we enumerate
+all field elements, so the field must have polynomial size.
+For the hard endpoint we need a separate field with at least
+one element per input word. In that field we need only
+polynomial time in the number of bits per element. The next
+construction supplies both.
+
+A binary field of order \(2^\ell\) is a vector space of
+dimension \(\ell\) over the two-element field \(\FF_2\).
+A basis identifies its elements with \(\ell\)-bit strings.
+A family of bits is \(b\)-wise independent if any choice of
+at most \(b\) distinct positions gives mutually independent
+bits.
+
+\begin{lemma}[Binary fields]\label[lemma]{lem:field}
+For each power of two \(\ell\), a basis of a field of order
+\(2^\ell\) with uniform arithmetic can be constructed in time
+polynomial in \(\ell\). For a set of \(M\le2^\ell\) distinct field
+arguments, evaluations of a uniformly chosen polynomial of degree
+less than \(b\), followed by a fixed nonzero binary linear functional,
+give \(b\)-wise independent fair bits.
+\end{lemma}
+\begin{proof}
+We double the degree at each step, starting at \(\FF_2\).
+In a field of size \(2^l\) the absolute trace
+\(x\mapsto\sum_{i=0}^{l-1}x^{2^i}\) is binary by squaring,
+linear over \(\FF_2\) and nonzero by its degree. Indeed
+squaring permutes the summands cyclically since \(x^{2^l}=x\),
+and the trace polynomial has degree \(2^{l-1}<2^l\). Find a basis
+element \(c\) of trace one. Since \(x^2+x\) has trace zero,
+\(X^2+X+c\) is irreducible. Adjoin its root and use the two
+coefficient blocks for the new basis. A multiplication uses
+a constant number of multiplications at half the degree and
+linear work in addition. Squaring, powering to \(2^l-2\) for
+inversion of nonzero elements, and testing the basis take polynomial
+time. Each construction stage uses the arithmetic at the preceding
+stage, so the whole description has polynomial cost. At any
+\(j\le\min(M,b)\) distinct arguments the first \(j\) coefficients
+give an invertible Vandermonde transform conditional on all higher
+coefficients. The resulting values are independent and uniform.
+A nonzero binary functional has equally large fibers.
+\end{proof}
+
+\subsection{A single table against all states}
+Think of an address \(x\) as a question about a proposed truth
+table. One may choose the advice in full knowledge of the table.
+Only afterwards is \(x\) drawn. Consequently we can average
+the measurement effects over \(x\) \emph{before} maximizing
+over the state. This order of operations replaces a continuum
+of possible states by one matrix per circuit. We seek a single
+table for which all these matrices have small norm.
+
+\begin{lemma}\label[lemma]{lem:hard}
+For every fixed \(K,D\ge1\) there is a language \(D_0\) in
+\(\spacep\) hard at all sufficiently large lengths for \(K,D\).
+It can be computed in deterministic polynomial time with
+a \(\maj\) oracle, that is, with queries to a fixed language
+in \(\maj\). Only the final evaluation of the selected table
+needs the input word.
+\end{lemma}
+\begin{proof}
+Put \(s=m^K\), \(M=2^m\) and pad advice to \(s\) qubits.
+A description bound \(b\ge s+m\) polynomial in \(m\) suffices.
+Indeed at most \(m+s+O(s+1)\) wires need names. Unused initialized
+wires can be removed and each instruction has a constant number
+of indices and fields. Allow all valid strings of length at most
+\(b\), including repetitions of descriptions. We take \(b\) to be an explicit
+integer polynomial, large enough for a canonical encoding
+with all work wires renamed consecutively. Set \(p=4b\).
+
+\emph{One norm for all advice.}
+Write \(E_{C,x}\) for the acceptance effect of circuit \(C\)
+on input \(x\). A proposed membership table is given by signs
+\(\sigma_x\in\{-1,1\}\), with one corresponding to membership.
+The probability of a correct decision minus \(1/2\) on \(x\)
+is \(\sigma_x(\Tr(\rho E_{C,x})-1/2)\). Set
+\[
+ A_C=\frac1M\sum_{x\in\bits^m}\sigma_x(E_{C,x}-I/2),
+ \qquad \Phi=\sum_C\Tr(A_C^{2p}).
+\]
+The input average can be taken inside the trace because
+\(\rho\) is common to all \(x\). Since \(A_C\) is Hermitian,
+the absolute advantage satisfies
+\[
+    \abs{\Tr(\rho A_C)}
+       \le \norm{A_C}_{\op}
+       \le \Tr(A_C^{2p})^{1/(2p)}
+       \le \Phi^{1/(2p)} .
+\]
+For a Hermitian matrix the operator norm is the largest
+absolute value of its eigenvalues. The middle inequality
+follows by summing their even powers. It suffices to make \(\Phi<m^{-2Dp}\).
+
+\emph{Choosing the signs.}
+Draw \(2p\)-wise independent fair signs. In the expansion
+of a trace, each term contains a product of only \(2p\)
+signs. Its expectation vanishes if a word occurs an odd
+number of times. In each remaining tuple, pair the positions
+occupied by equal words. There are at most
+\((2p-1)!!\, M^p\le(2p)^p M^p\) such tuples, even with
+overcounting. The pairing is only for counting tuples.
+The matrix factors stay in their given order. Each product
+has norm at most one by submultiplicativity and trace of
+absolute value at most the dimension \(2^s\). There are fewer
+than \(2^{b+1}\) descriptions. Dividing by \(M^{2p}\) gives
+\begin{equation}\label{eq:moment}
+ 0\le\EE\Phi\le2^{b+1+s}(2p/M)^p<m^{-2Dp}
+\end{equation}
+eventually. In fact the logarithm of the upper bound divided
+by \(p\) is at most \(1+\log(2p)-m\). Since \(p\) is
+polynomial in \(m\), this is eventually less than
+\(-2D\log m\).
+
+Use \cref{lem:field} at the least power of two \(\ell\ge m\),
+embedding all words by zero padding. A seed of \(2p\ell\)
+bits specifies the coefficients of a polynomial of degree less
+than \(2p\). Evaluate it at each padded word and take one fixed
+coordinate bit, converting zero to \(-1\). This gives the
+required independence. A short seed thus suffices to describe
+the entire table.
+
+To fix the seed, compare the sums of \(\Phi\) over all completions
+of the two possible next bits, and take the smaller sum, choosing
+zero on a tie. Equal numbers of completions imply that the
+conditional average never increases. At the end \(\Phi\) satisfies
+the strict bound in \eqref{eq:moment}. Define
+\(D_0(x)=(1+\sigma_x)/2\) using this seed. The rule defines
+a language for \(m\ge1\). Set the answer at the empty word to zero.
+
+\emph{Computing the seed.}
+For exact implementation clear every entry of \(A_C\) by
+\(2^{m+s+1}\). Sum over the completion, a circuit description,
+\(2p\) words and \(2p\) cyclic advice indices. For each factor
+use the two paths of \cref{lem:effects}, the diagonal subtraction
+and the sign at the guessed word. The common scale of the whole
+sum is \(2^{2p(m+s+1)}\). Guess lengths and per-path time are
+polynomial in \(m\), including the field operations. The comparison
+of the two integer sums is one strict signed-count question with
+the tie rule above. Exhaustive enumeration also implements it in
+polynomial space. Both the count of terms and the absolute
+accumulated integer are at most \(2^{\poly(m)}\), so counters,
+partial sums and the seed fit. A polynomial number of adaptive
+comparisons suffices. The final word evaluation is direct.
+\end{proof}
+
+\section{Polynomial tables for a space computation}\label{sec:history}
+Consider, for instance, the elimination of an existential
+quantifier from a Boolean formula. If \(f(z,b)\) is the truth
+value of the formula for the assignment \((z,b)\), we obtain
+the function
+\[
+                  g(z)=f(z,0)\vee f(z,1).
+\]
+In eliminating a second quantifier it suffices to know \(g\).
+Suppose, however, we wish to verify the assertion that \(g(z)=1\).
+There are three possibilities for the pair \((f(z,0),f(z,1))\).
+On being given one such pair, we may in turn wish to verify
+one of its entries. Continuing in this way we are led to ask
+for values of the functions obtained at each of the preceding
+stages of the computation.
+
+Even one of these functions may have a table of exponential
+size. We require a single circuit which on input \(j,z\)
+evaluates \(f_j(z)\). To retain access to each stage while
+making the probability of sampling any particular stage small,
+we interpolate in the time coordinate.
+
+\subsection{Encoding an entire prefix}
+A finite field is a finite set on which addition, subtraction,
+multiplication and division by nonzero elements obey the usual
+field laws. We use two elementary facts. A nonzero polynomial
+of degree at most \(h\) in one variable has at most \(h\) roots,
+by successively factoring out linear terms. Consequently
+\(h+1\) values at distinct arguments determine a polynomial of
+degree at most \(h\). The interpolation formula below constructs
+it by using one polynomial for each argument. In several
+variables the \emph{total degree} is the largest sum of exponents
+in any monomial with nonzero coefficient.
+
+Over a finite field \(F\) of order \(q\) consider tables
+\(f_j:F^v\to F\), \(0\le j\le T\), represented by polynomials.
+The initial table has a uniform direct evaluation. A step has the form
+\begin{equation}\label{eq:local}
+ f_{j+1}(z)=R_j\bigl(z,f_j(a_j(z)),f_j(b_j(z))\bigr)
+\end{equation}
+with uniformly computable \(a_j,b_j,R_j\). They need only be
+defined on the displayed domains. Thus at a requested \(z\)
+we use two entries of the previous table, at addresses
+\(a_j(z)\) and \(b_j(z)\), and combine them by \(R_j\).
+Assume \(T+\max_j\deg f_j\le h\),
+\(h\ge1\), and \(q\ge h+2\). We use total degree throughout.
+Field operations and the choice of distinct elements are uniform.
+The public parameters, bit lengths, \(v,T,h\) and all time costs
+are polynomially bounded in the size parameter \(m\). Select \(T+1\) distinct
+nodes \(\gamma_j\) in a public order. With their Lagrange basis
+\(\lambda_j(s)=\prod_{i\ne j}(s-\gamma_i)/(\gamma_j-\gamma_i)\)
+form the polynomial
+\begin{equation}\label{eq:history}
+        P_t(s,z)=\sum_{j=0}^{t}\lambda_j(s) f_j(z).
+\end{equation}
+The factor \(\lambda_j\) equals one at \(\gamma_j\) and zero
+at every other time node. Thus the successive tables at the
+nodes of \(P_t\) are
+\[
+        f_0,\ldots,f_t,0,\ldots,0 .
+\]
+For instance, in the case of three functions the values of
+\(P_1(s,z)\) at the three nodes are \(f_0(z),f_1(z),0\).
+It follows that \(P_2(s,z)-P_1(s,z)=\lambda_2(s)f_2(z)\),
+since the two sides have degree at most two in \(s\) and agree
+at all three nodes. Had we interpolated \(P_1\) at the first
+two nodes alone we would also have to take account of its
+value at \(\gamma_2\).
+
+Notice that for \(s\) distinct from the nodes, \emph{every}
+coefficient \(\lambda_j(s)\) in~\eqref{eq:history} is nonzero.
+If \(s\) is chosen uniformly in \(F\), answering a binary
+question correctly at all the nodes and guessing elsewhere
+gives advantage only \((T+1)/(2q)\). By our choice
+of \(q\) in~\eqref{eq:fieldsize} this is smaller than the
+advantage considered in \cref{sec:apply}.
+
+\begin{proposition}[Extension by three queries]\label[proposition]{prop:joint}
+The polynomial \(P_t\) has total degree at most \(h\).
+One evaluation of \(P_{t+1}\) needs just three evaluations
+of \(P_t\) and polynomial work in the public parameters.
+Conversely two evaluations of \(P_{t+1}\) suffice for \(P_t\).
+\end{proposition}
+\begin{proof}
+The degree bound follows by adding \(T\) to the largest
+degree. Since \(P_t(\gamma_j,z)=f_j(z)\) for \(j\le t\),
+\[
+ P_{t+1}(s,z)=P_t(s,z)+
+ \lambda_{t+1}(s)R_t\bigl(z,P_t(\gamma_t,a_t(z)),
+                                P_t(\gamma_t,b_t(z))\bigr).
+\]
+For the converse subtract
+\(\lambda_{t+1}(s)P_{t+1}(\gamma_{t+1},z)\) from \(P_{t+1}(s,z)\).
+For bounded-error evaluation amplify each call to error
+at most \(1/12\) using a constant number of independent copies.
+A union bound gives error at most \(1/4\). Each call returns
+the whole field element.
+\end{proof}
+
+Thus, as in the example of Section~1.2,
+we can simulate a query to either of two successive histories
+by a bounded number of queries to the other. Similarly,
+we can recover \(f_j(z)\) for any \(j\leq t\) by evaluating
+\(P_t(\gamma_j,z)\), and conversely we can evaluate \(P_t\)
+by making \(t+1\) queries to the individual functions.
+In \cref{sec:decode} we shall be given a predictor whose
+answers may be incorrect at \emph{every} one of the nodes
+\(\gamma_j\).
+
+\subsection{Realization by a space-bounded computation}
+A polynomial-space computation can take exponentially many
+steps. Listing its successive configurations would give
+too many time nodes. We use two reductions to shorten this
+description. First express reachability by a polynomial-size
+formula with quantified Boolean variables. Then eliminate
+the variables one at a time. The tables \(f_j\) will be the
+polynomials at these successive eliminations and the intervening
+degree reductions. Each table describes the computation at
+\emph{all} inputs of a given length.
+
+\begin{lemma}\label[lemma]{lem:qbf}
+For any fixed deterministic polynomial-space decider on \(m\)
+free input bits, a uniform sequence of the form \eqref{eq:local}
+has a final table giving the decision on each Boolean
+input. One can bound \(v+T+\max_j\deg f_j+2\) by a polynomial
+\(h(m)\) independent of the size of the field. The description
+is constructible in time polynomial in \(m\) before choosing
+the field. All time indices and degree bounds
+are common to every input at that length.
+\end{lemma}
+\begin{proof}
+\emph{Reachability.}
+A configuration specifies all the data needed to take the next
+step. Encode it in \(s=\poly(m)\) bits including the input,
+head positions and control. Arrange cleanup to a fixed accepting
+configuration, erasing the input copy as well. Add stuttering at
+valid configurations. There are at most \(2^s\) configurations.
+A Boolean formula of polynomial size tests one step, by enumerating
+the head positions and the finitely many instructions and comparing
+every unchanged cell. Include validity tests. With endpoints \(u,v'\)
+the formula for reachability in at most \(2^{i+1}\) steps is
+\[
+ \exists w\ \forall b\ \exists u',v''\
+  \bigl[E_b(u,v',w,u',v'')\land \mathrm{Reach}_i(u',v'')\bigr],
+\]
+where \(E_0\) sets the pair to \((u,w)\) and \(E_1\) to \((w,v')\).
+The midpoint \(w\) is chosen before the bit \(b\). Both
+halves must therefore use the same midpoint. The universal
+choice of half allows a single copy of the shorter formula. Splitting a path
+and concatenating the two paths prove the equivalence by induction.
+At \(i=0\) use the one-step formula. Substitute the input
+configuration and the cleaned endpoint at level \(s\). Rename
+all bound variables and move the quantifiers past conjunctions
+independent of them. The size and construction time are polynomial.
+
+\emph{Elimination.}
+Use the arithmetization of quantified formulas
+\cite{shamir,shen}. In the quantifier-free formula substitute
+\(1-u,uv,u+v-uv\) for negation, conjunction and disjunction.
+The resulting \(f_0\) has degree at most the formula size, by
+induction on the formula tree. To quantify a bit we combine
+the restrictions at zero and one. Repeated multiplication
+could double the degree at each elimination. We only need to
+preserve values on Boolean assignments, so we can replace the
+dependence on each bit by its linear interpolation between
+those two values.
+
+Before the first elimination
+and after each elimination apply to each remaining variable
+the operation
+\[
+ f(z)\longmapsto (1-z_i)f(z^{i,0})+z_i f(z^{i,1}),
+\]
+where \(z^{i,e}\) replaces coordinate \(i\) by \(e\).
+It preserves Boolean values and does not increase the individual
+degrees in the other variables. Eliminate from the inside,
+combining the two restrictions by product for a universal
+quantifier and disjunction for an existential one. Retain dummy
+coordinates. On Boolean inputs induction gives the quantified
+meaning at every completed elimination. A reduction increases
+total degree by at most one, and elimination from a multilinear
+table gives degree at most \(2v\). Here multilinear means
+degree at most one in each variable. A whole round of reductions
+adds at most \(v\) to the incoming degree and leaves a
+multilinear table. There are at most
+\(v+(v+1)v\) steps. These bounds give the claimed \(h\).
+Each operation has the prescribed two-query form. In particular
+\(f_T(x,0,\ldots,0)\) equals the decision bit.
+\end{proof}
+
+\section{Input-independent verification and uniform selection}\label{sec:choice}
+The proposed evaluator is nonuniform. A supplied state may
+include a description of its circuit together with many
+registers of advice. We will verify its answers at random
+points before receiving the input. We then use some reserved
+registers to answer the requested question. A second step
+will eliminate the supplied state from the counting algorithm.
+
+\subsection{A test at a given budget}
+An \emph{evaluator} of a table \(H\) returns the whole symbol
+\(H(x)\) with
+probability at least \(2/3\) at each address. The same advice state
+is used in the specification for every address. A test consists
+of a first stage independent of the address and a second stage
+which reads the remaining registers at that address.
+
+Write \(A\) for the effect of passing and \(B_x\) for the effect
+of passing \emph{and} returning one in a specified binary
+decision at \(x\). Then \(0\le B_x\le A\le I\). There is a
+single \(A\) because the pass stage ignores \(x\).
+
+\begin{definition}[Verification at a budget]\label[definition]{def:test}
+A test for \(H\) at budget \(J\) satisfies the following conditions.
+If \(H\) has an evaluator of size and advice at most \(J\), then
+\(\norm A_{\op}\ge .99\). For each address the effect of passing
+and returning a wrong \emph{value} is at most \(10^{-3}I\),
+whether or not such an evaluator exists. Addresses may be computed
+from an input and the value may be followed by deterministic
+processing. All test descriptions and bounds are uniform in the
+public indices. Treat a default return on rejection separately.
+\end{definition}
+
+Here the budget bounds the proposed evaluator. The test may be
+larger. The error condition concerns a joint event. A state
+may pass very rarely and be wrong whenever it passes. Later
+we divide the joint bound by a lower bound on the probability
+of passage only when such a lower bound is available.
+
+\subsection{Verifying a single value}
+In the example at the beginning of \cref{sec:history}, checking
+a value of \(g\) led to two questions about \(f\). After \(j\)
+such steps we might have to check \(2^j\) values. The usefulness
+of working over \(F\) is that we may ask for the restriction
+of \(f\) to the line joining the two arguments. This restriction
+is a univariate polynomial of degree at most \(h\), whose values
+at zero and one give both answers. Having received the proposed
+polynomial we choose a single point on the line at random and
+check the claim at this point. Thus the argument at which we
+shall need \(f\) is determined in the course of the verification
+and may lie outside the Boolean cube.
+
+The protocol has public coins. The verifier draws fresh random
+bits and discloses each challenge after receiving the preceding
+message. Perfect completeness means that correct responses to
+a true claim always pass. The error for a false claim is the
+supremum of its acceptance probabilities over responses allowed
+by this order of messages.
+
+\begin{lemma}[Verification of a value]\label[lemma]{lem:public}
+A public-coin protocol verifies a classical claim for \(P_t(s,z)\)
+with perfect completeness and error at most \(Th/q\) for a false
+claim. Honest responses use at most
+\((T+1)+(h+1)T(T+1)/2\) evaluations of the same \(P_t\).
+The error bound holds against any strategy with quantum memory.
+The verifier has polynomial cost in the public bounds, with
+a uniform description.
+\end{lemma}
+\begin{proof}
+Request all \(t+1\) values \(f_j(z)\) first and check their
+combination. Verify every entry in order, starting a separate descent
+to level zero for each. For a claim at level
+\(j+1\) require a polynomial \(g\) of degree at most \(h\)
+in one variable, given by its coefficients. Check the equation
+\eqref{eq:local} with \(g(0),g(1)\) on the right. Only then
+draw an independent uniform \(\alpha\in F\) and pass to the claim
+\[
+ f_j\bigl(a_j(z)+\alpha(b_j(z)-a_j(z))\bigr)=g(\alpha).
+\]
+Use the new point for the next step. At zero time compute \(f_0\)
+directly. The list, the at most \(T(T+1)/2\) descents
+by one level, and the \(h+1\) coefficients in each message
+have polynomial total length. All arithmetic uses the
+public algorithms. Malformed messages fail. The correct polynomial is the
+restriction to the displayed line, even when the line is constant.
+Interpolation at \(h+1\) fixed parameters using
+\(P_t(\gamma_j,\cdot)\) supplies it. This proves completeness
+and the query count.
+
+If a wrong combination passes its first check, fix the first
+incorrect entry in the already transmitted list. At any false claim
+in its descent, a passing polynomial differs from the true restriction.
+The probability of changing to a true claim is at most \(h/q\)
+by the univariate root bound. Without such a change acceptance
+is impossible. There are at most \(T\) steps on this descent.
+This reasoning conditions only on the classical transcript up to
+the current message. Given any transcript of positive probability,
+the next public coin remains uniform. The proposed polynomial may
+have been obtained by any measurement of the remaining registers.
+\end{proof}
+
+\subsection{Testing a state before receiving an address}
+There is a further constraint. The preceding protocol begins
+with a question about a particular entry. For input-independent
+verification we must finish the pass test before the requested
+entry is given. We will ask questions at random addresses
+during the test and hold back some registers. After passage,
+the requested value will be reconstructed from a new set
+of queries to these registers. Each new address must have
+the same distribution as a test address.
+
+The following estimate explains how much error is possible.
+For intuition, suppose exactly one block always gives a wrong
+answer and fails every check. If we reserve one of \(J\)
+blocks at random, passage and error occur together with
+probability \(1/J\). Given passage, the error probability is
+one. The distinction between joint and conditional probability
+is essential here.
+
+Let \(D\) be a finite address set with a distribution \(\xi\).
+A block gives a first classical reply to an address and then
+participates in a check. Suppose that on a fresh address of law
+\(\xi\), for every block state, the probability of a false reply
+and acceptance is at most \(\epsilon\).
+Suppose also that each target can be reconstructed from \(l\)
+correct replies at random addresses with each marginal \(\xi\).
+The addresses are generated independently of the blocks and
+the pass stage. They may be mutually dependent. Each block
+uses only its own registers and fresh local work space. Its
+first reply uses the same procedure on a check and on an
+actual query. The initial state across blocks is unrestricted.
+
+\begin{lemma}[Random reservation]\label[lemma]{lem:reserve}
+Use \(l\) groups of \(J\) blocks. Independently in each group
+reserve a uniform block and check all the others on independent
+addresses. Require every check to pass. After passage obtain
+the \(l\) replies from the reserved blocks and reconstruct.
+For every initial joint state and fixed target the joint probability
+of passage and error is at most \(l(1/J+\epsilon)\).
+\end{lemma}
+\begin{proof}
+On one block let \(U\) be the effect of passing the check and
+\(W\) the effect of a wrong first answer, both averaged over
+\(\xi\). The first answer is measured in the same way in both
+uses. Decompose its error into the events of passing and failing
+the check. Since the probability inequality holds on every state,
+\[
+                         W\le I-U+\epsilon I.
+\]
+In one group the averaged effect for passage of its checks and
+error of its reserved reply is
+\begin{equation}\label{eq:reserve}
+ \frac1J\sum_{j=1}^{J} W_j\prod_{i\ne j}U_i
+ \ \le\ \frac1J\sum_{j=1}^{J}(I-U_j)\prod_{i\ne j}U_i
+                  +\epsilon I
+ \ \le\ (1/J+\epsilon)I .
+\end{equation}
+Subscripts mean disjoint tensor factors. For example, the term with \(j=1\) on the left is
+\(W\otimes U\otimes\cdots\otimes U\), before division by \(J\).
+It represents local tests with independent random choices even
+when the state is entangled. Tensoring with a positive operator
+preserves order. In the middle expression the sum before
+division is the effect of exactly one failure and is bounded by
+identity. In particular \(W\) and \(U\) on the same block need
+not commute. Requiring the remaining groups to pass decreases the
+probability. The other answer measurements may be summed out.
+For that reason the marginal law suffices even for correlated
+reconstruction addresses. A union bound over the groups proves
+the claim. Nothing here conditions on a rare passage event.
+\end{proof}
+
+\begin{proposition}\label[proposition]{prop:test}
+Take a field of order \(q=2^\ell\) with \(q\ge 4000(h+1)\max(1,Th)\), with
+\(q\ge h+2\). For every polynomial evaluator budget \(B\) the
+table \(P_t\) admits a test as in \cref{def:test}, with size and
+number of supplied qubits polynomial in the public bounds and
+\(B\). The field requirement is independent of \(B\).
+\end{proposition}
+\begin{proof}
+In each block read a description of an evaluator of at most
+\(B\) gates on at most \(B\) advice qubits and enough supplied
+registers for all calls. Use a fixed padded format and a fixed
+default for ill-formed descriptions. Simulate the evaluator to
+produce the first answer, then simulate the honest response
+algorithm of \cref{lem:public} with the supplied registers.
+The whole interaction has classical messages. Evaluation of a
+described circuit is uniform. For example, scan each instruction
+and use controlled swaps to route its named wires to a fixed
+location, apply an enabled gate and undo the routing. This and
+the classical control logic have polynomial cost. The
+description is measured in the computational basis. Each
+block acts only on its own registers and the verifier's
+fresh work space. Use the same circuit for a first answer
+whether that block is checked or reserved.
+
+The choice of parameters uses two properties of a line.
+We need \(h+1\) values to interpolate. We must also make
+the chance of a false reply passing a test small compared
+with \(1/(h+1)\). Set \(l=h+1\) and take \(J\) the least power of two at least
+\(4000l\). The address law is uniform on \(F^{v+1}\).
+Use \cref{lem:reserve} with \(\epsilon=Th/q\).
+For requested \(z_0\in F^{v+1}\) draw a fresh uniform direction
+\(V\), including zero. For distinct nonzero \(\alpha_i\) read
+at \(z_0+\alpha_i V\). For each \(i\), the map
+\(V\mapsto z_0+\alpha_i V\) is a bijection, so this address
+is uniform for every fixed target. The replies lie on the
+same line. Interpolation in its parameter at zero recovers
+the target value. This works even for \(V=0\), when the
+restriction is constant. The joint error for the whole symbol
+is at most \(l(1/J+Th/q)\le1/2000\).
+The test, including the reservation, is independent of \(z_0\).
+All random choices can be made with a fixed polynomial
+number of fair bits by allocating slots even on early rejection.
+
+Set \(M=lJ(1+(T+1)+(h+1)T(T+1)/2)\), an upper bound on the
+total number of calls including first replies, before amplification.
+For each call allocate separate registers and use \(36\lceil\log(200M)\rceil+1\)
+repetitions. Take the most frequent symbol with fixed tie breaking. An honest supply consists of the correct descriptions
+and a product of fresh copies of the common advice.
+For this supply the error per call is at most \(1/(200M)\) by concentration
+of the correct-symbol indicators, also at adaptive addresses given
+the earlier transcript. Failure of a check requires a wrong call.
+Thus completeness exceeds \(.99\). The complete collection of
+blocks is one supplied state. The product assumption was used
+only to exhibit this state.
+\end{proof}
+
+\subsection{Testing existence and computing a bit}
+A suitable state may exist even when we have no way to
+prepare it. The trace of a high power of \(A\) assigns a
+weight \(\lambda^p\) to a direction of pass probability
+\(\lambda\) in an eigenbasis. A large value of \(p\) suppresses
+the combined contribution of the many directions on which
+passage is unlikely. The same weights permit us to read a bit
+by averaging over the remaining directions.
+
+For \(w\) supplied qubits put \(p=10(w+1)\) and define
+\begin{equation}\label{eq:trace}
+ Z=\Tr(A^p),\qquad e=\ind\{Z\ge(3/4)^p\},\qquad
+ R(x)=\frac{\Tr(A^{p-1}B_x)}{Z+2^{-3p}} .
+\end{equation}
+The comparison \(e\) depends only on the public parameters of the test. In particular
+its value does not depend on the address. We call \(e=1\)
+a \emph{successful comparison}. The term \(2^{-3p}\) makes
+the ratio well defined even if no state passes.
+
+\begin{lemma}\label[lemma]{lem:trace}
+An evaluator within budget implies \(e=1\). If \(e=1\) then
+\(\norm A_{\op}>1/2\), and \(R(x)\) differs from the required
+bit by less than \(1/20\) for every \(x\). Always \(0\le R(x)\le1\).
+For uniformly listed tests the comparison is a \(\maj\) predicate
+of the indices and \(R\) is a quotient of signed counts with a
+positive denominator independent of \(x\).
+\end{lemma}
+\begin{proof}
+The first implication follows from \(.99^p>(3/4)^p\).
+If all eigenvalues are at most \(1/2\), their \(p\)-th powers
+sum to at most \(2^w2^{-p}<(3/4)^p\). In an eigenbasis of \(A\),
+the diagonal entry of \(B_x\) at eigenvalue \(\lambda\) lies in
+\([0,\lambda]\). Write this entry as \(b\). The wrong-bit
+entry is \(b\) for a true zero and \(\lambda-b\) for a true one.
+It is at most \(10^{-3}\), hence at most \(\lambda/500\)
+when \(\lambda\ge1/2\). At smaller eigenvalues use \(\lambda\).
+The error at success is bounded by
+\[
+  \frac1{500}+\frac{2^w2^{-p}+2^{-3p}}{(3/4)^p}<\frac1{20}.
+\]
+Indeed the numerator of \(R\) is the sum of the terms
+\(\lambda^{p-1}b\). The denominator is the sum of
+\(\lambda^p\) with the indicated small addition. This also
+proves \(0\le R\le1\) on failure. We used only diagonal
+entries of \(B_x\) in this calculation, so the effects need
+not commute.
+
+Use a common scale \(2^s\) for \(A,B_x\) with \(s\ge3\) a public
+upper bound. Write \(\widetilde A=2^s A\) and likewise for \(B_x\).
+The integer traces are sums of products of \(p\) entries along
+a cyclic sequence of \(p\) basis indices. Guess these \(pw\)
+bits and apply \cref{lem:effects}. The integer denominator is
+\(\Tr(\widetilde A^p)+2^{(s-3)p}\). The tested integer is
+\(\Tr(\widetilde A^p)-3^p2^{(s-2)p}\), with equality included.
+For an integer \(z\), the condition \(z\ge0\) is equivalent
+to \(2z+1>0\). This takes care of equality at the threshold
+in the definition of \(\maj\).
+\end{proof}
+
+Success also gives a polynomial-size evaluator. Five copies of a
+top eigenstate in separate tests suffice. Use the first passing
+one, with a default if none passes. The probability of no pass
+is below \(2^{-5}\), and the joint error is at most \(5/1000\)
+by a union bound. On any entangled state the latter bound still
+holds, since for a specified test the other conditions can be
+omitted. Thus the conditional error when passage has probability
+at least \(1/10\) is at most \(1/20\). The cost need not be within
+the budget \(J\).
+
+\subsection{A choice depending on the length}
+
+Notice that in~\eqref{eq:trace} we can determine \(e\)
+before specifying the argument \(x\) of \(R\). We shall use
+this observation to choose one polynomial \(P_t\) for all
+inputs of a given length. The choice may depend on the signs
+of polynomially many integer counts, each of which may differ
+from its threshold by as little as one. We approximate the
+signs by rational functions and use these approximations to
+form a weighted average of the possible answers. Since all
+the comparisons are independent of \(x\), the resulting ratio
+has the same denominator for all inputs of the given length.
+
+\begin{lemma}[Uniform selection]\label[lemma]{lem:choice}
+Suppose a polynomial-time algorithm on \(1^n\) lists polynomially
+many tests of \cref{def:test}, with polynomial description,
+running time and supplied width in \(n\). Each candidate answer
+is a bit obtained by choosing a test, computing an address
+from the input and processing its returned value. The address
+and processing algorithms are deterministic and take polynomial
+time uniformly in the candidate. Include a constant zero candidate.
+
+Suppose a polynomial-time rule given \(1^n\) and the comparison
+bits selects either zero or a candidate whose test has successful
+comparison. The rule need satisfy this condition only on the
+true vector of comparisons. The resulting language belongs to
+\(\APP\). The index of the selected candidate suffices as
+trusted classical information for \(\yqp\).
+\end{lemma}
+\begin{proof}
+For each candidate use \cref{lem:trace} for the event of
+passing and producing one after the indicated computation.
+Write the resulting ratio as \(N_i(x)/D_i(1^n)\). For the
+zero candidate take \(0/1\). Each ratio lies in \([0,1]\),
+including those whose tests fail the comparison.
+
+There need be no appreciable gap between a normalized count
+and its threshold. We use integrality. Write each comparison
+as \(z_j\ge0\), with \(z_j\) an integer signed count. The odd
+number \(u_j=2z_j+1\) has the required sign and magnitude at
+least one. Some power of two approximates its magnitude within
+a factor of two. We include all the possible powers so that
+no algorithm has to find the right one. Choose a common, polynomial-time computable polynomial
+bound \(b\) on the bit lengths of the \(u_j\). For a positive
+integer \(r\) set
+\[
+ P(u)=\prod_{i=0}^b (u+2^i)^{2r},\qquad
+ \theta(u)=\frac{P(u)}{P(u)+P(-u)} .
+\]
+For \(u>0\) the power immediately below or equal to \(u\)
+gives \(\abs{u-2^i}/(u+2^i)\le1/3\). All other ratios are
+at most one. By symmetry \(\theta(u)\) differs from the sign
+bit by at most \(3^{-2r}\) for either sign. This is the rational
+approximation used in intersection arguments for \(\maj\)
+\cite{brs}. With \(l\) comparisons take \(r=l+3\), so the sum
+of the error bounds is below \(1/20\).
+
+Put \(w_j(1)=P(u_j)\), \(w_j(0)=P(-u_j)\). For a possible
+vector \(y\) write \(i(y)\) for the output of the rule, using
+the zero candidate on any invalid output. Impose the time
+bound also on hypothetical vectors. Consider the fraction
+\begin{equation}\label{eq:product}
+ \frac{\displaystyle\sum_y
+        \left(\prod_j w_j(y_j)\right) N_{i(y)}(x)
+                     \prod_{i\ne i(y)}D_i}
+      {\displaystyle\left(\prod_j (w_j(0)+w_j(1))\right)
+                    \prod_iD_i}.
+\end{equation}
+The sole denominator is positive and unary. Both integers are
+signed counts, with \(y\) guessed once. In this algebraic
+average the formal bits are independent and equal the whole
+true comparison vector except with probability below \(1/20\).
+The true comparisons need no probabilistic independence.
+Boundedness on every vector gives error below \(1/10\).
+The numerator is uniform because the path computation
+can first guess \(y\), run the rule on these guessed bits,
+then generate every needed signed factor. It never asks for
+the sign of an unknown count. This proves the \(\APP\) claim.
+
+For a correct trusted index use the five tests following
+\cref{lem:trace} and process the first passing reply. On the
+honest product state the pass probability exceeds \(1-2^{-5}\).
+On any state with pass probability at least \(1/10\) the
+conditional error is at most \(1/20\). A default answer always
+passes and returns zero. Pad the supplied registers to a
+common polynomial width, ignoring unused wires. All pass
+stages use only the length and trusted index.
+\end{proof}
+
+\section{Reconstruction from weak prediction}\label{sec:decode}
+Verification began with a proposed value at a specified
+address. We now start with much less information. A circuit
+can predict a bit of a polynomial at a random address, with a
+small advantage over a fair guess. We want one circuit that
+works at every address, including addresses on which the
+predictor always errs.
+
+The proof has three steps. Encode the value by its inner
+products with binary masks \cite{gl}. Through the requested
+point take a random line and list the univariate polynomials
+consistent with the predictions \cite{sudan,rr,stv}. Finally
+use a small number of true values, fixed once for the whole
+table, to decide which polynomial to use. These true values
+are additional nonuniform data.
+
+\subsection{The code}
+We now apply the observation of Section~1.2 to the binary
+representation of a field element. Given two distinct words,
+fix a position at which they differ. Pair each subset of
+positions containing this position with the subset obtained
+by deleting it. The parities of the two words differ for
+precisely one member of each pair.
+
+For \(P:F^u\to F\) of total degree at most \(h\ge1\), \(q=2^\ell\),
+put
+\begin{equation}\label{eq:code}
+ H_P(z,y)=\langle y,P(z)\rangle_{\FF_2},
+          \qquad z\in F^u,\quad y\in\bits^\ell .
+\end{equation}
+The inner product is the sum modulo two of the selected
+bits of the symbol. For example, the mask \(101\) reads the
+parity of the first and third bits of a three-bit symbol.
+A uniform word of \((u+1)\ell\) bits gives independent uniform
+\(z,y\). The \(\ell\) masks having one nonzero bit recover a
+symbol from exact answers. With weak prediction those particular
+masks may all be unreliable. We therefore use all masks.
+
+\subsection{Listing polynomials that agree with the predictions}
+Represent a bit \(b\) by the sign \((-1)^b\). The expected
+product of two signs is the probability of agreement minus
+the probability of disagreement. It is twice the signed
+advantage over a fair guess. For a fixed candidate value \(b\)
+in the field, the sign as a function of the mask is called
+its \emph{character}. We first find plausible values at each
+point from their characters. We then fit polynomials to those
+lists of values.
+
+\begin{lemma}[Lists on a line]\label[lemma]{lem:list}
+Let \(0<\delta\le1/4\) be rational. Fix \(Q=q/2\) distinct nonzero
+parameters forming a set \(D\), where \(Q\ge10^4h\delta^{-4}\).
+For any table \(g:D\times\bits^\ell\to\{-1,1\}\), one can list
+all polynomials \(p\in F[X]\) of degree at most \(h\) satisfying
+\begin{equation}\label{eq:corr}
+ \EE_{t\in D,y}\, g(t,y)(-1)^{\langle y,p(t)\rangle}\ge\delta .
+\end{equation}
+There are at most \(2/\delta^2\) of them. The algorithm takes
+time polynomial in \(q,h,1/\delta\) and the bit length of \(\delta\).
+\end{lemma}
+\begin{proof}
+For each \(t\) retain every \(b\in F\) whose character has
+correlation at least \(\delta/2\) with \(g(t,\cdot)\).
+Enumerate \(b,y\) explicitly. The characters are orthonormal
+under uniform measure, since every nonzero binary functional
+is balanced. There are \(q\) characters on \(q\) masks, so
+they form an orthonormal basis. By Parseval the squared
+correlations sum to the mean square of \(g(t,\cdot)\), which
+is one. Thus at most \(4/\delta^2\) values survive per \(t\). Every polynomial in \eqref{eq:corr} meets
+the retained pairs at at least \(\delta Q/2\) arguments,
+by bounding the summands by one on hits and \(\delta/2\)
+elsewhere.
+
+\emph{Interpolation.}
+We seek a nonzero polynomial \(R(X,Y)\) vanishing on all
+retained pairs. We will arrange that \(R(X,p(X))\) has
+degree smaller than the number of hits. Each hit is a root.
+This forces the whole graph of every desired \(p\) to satisfy
+the same polynomial equation.
+
+Let \(W=\lceil4\sqrt{hQ}/\delta\rceil\), computable by integer
+comparison of squares. There are at least \(W^2/(2h)\)
+monomials \(X^iY^j\) with \(i+hj\le W\), by summing the
+horizontal rows of the triangle. This exceeds \(4Q/\delta^2\).
+Homogeneous linear interpolation therefore gives a nonzero
+\(R(X,Y)\) on those monomials vanishing at every retained pair.
+We have \(W<\delta Q/2\), since
+\(4\sqrt{h/Q}/\delta\le .04\delta\) and \(1/Q<.01\delta\).
+For a desired polynomial \(R(X,p(X))\) vanishes identically
+by its degree and number of roots.
+
+\emph{Extracting the list.}
+A solution \(p\) starts with a constant coefficient \(b=p(0)\)
+and has the form \(b+X p_1(X)\). We can try the possible
+coefficients one by one. We give the size bound on the
+resulting tree since unrestricted branching for \(h+1\)
+levels would be too expensive.
+
+Divide out the largest common power of \(X\) from \(R\). Try each root \(b\) of the nonzero \(R(0,Y)\) as
+the next coefficient. Replace \(R\) by \(R(X,b+XY)\), divide
+again and continue. The substitution is injective over \(F(X)\).
+A genuine solution remains a solution after replacing \(p\)
+by \((p-b)/X\) at its correct child. If \(b\) has multiplicity
+\(e\), the coefficient of \(X^eY^e\) after substitution is
+nonzero. Terms of \(Y\)-degree \(j\) are divisible by \(X^j\).
+Thus the power removed is at most \(e\) and the next specialization
+has degree at most \(e\). The sum of these degrees over the
+children is at most the current specialization degree. At each
+positive depth the number of nodes is bounded by the initial
+\(Y\)-degree. The \(X\)-degree increases by at most that degree
+per step. Enumerate field elements to find roots, stop after
+\(h+1\) coefficients, and filter by \eqref{eq:corr}. This proves
+both completeness and polynomial cost.
+
+\emph{Bounding the list.}
+Distinct character words of listed polynomials have inner product
+at most \(h/Q\), by orthogonality off their agreement set.
+For a list of size \(J\) apply Cauchy--Schwarz to the sum of
+these unit vectors and \(g\), in the uniform measure. This gives
+\(J^2\delta^2\le J+J(J-1)h/Q\) and the stated bound.
+\end{proof}
+
+\subsection{From a list on a line to a value at any point}
+A list may contain several polynomials with different values
+at the requested point. We will check them at a second point
+on the line. The check works because the position of this
+point on the parametrized line is still random after the
+list has been formed.
+
+\begin{theorem}[Reconstruction of a table]\label{th:decode}
+Under the size and degree conditions of \cref{lem:list}, suppose
+a circuit with common quantum advice has absolute advantage at
+least \(\delta\) on \eqref{eq:code}, possibly with independent
+uniform padding. Then one circuit with one common advice state
+evaluates \(P\) at every address with error at most \(1/4\).
+Its gate and advice bounds are polynomial in the original bounds,
+the padded input length, \(q,h,1/\delta\) and the bit length of
+\(\delta\). The construction uses additional nonuniform classical
+data. For \(P=P_t\) it reconstructs the entire prefix by indexed
+evaluation.
+\end{theorem}
+\begin{proof}
+Fix a polarity of the predictor so that its output sign has mean
+correlation at least \(2\delta\) with the true sign.
+\emph{One trial.}
+For a target \(z_0\) provisionally choose an auxiliary point
+\(U\) uniformly in \(F^u\) with its true value. Independently
+choose \(\beta\) uniformly in \(D\) and put
+\[
+                   V=(U-z_0)/\beta .
+\]
+For each fixed \(\beta\) this is a bijective change of variable
+from \(U\). Thus \(V\) is uniform and independent of \(\beta\).
+The set \(D\) can be the first \(q/2\) nonzero elements in basis
+order, so the sampling is exact.
+
+Form the whole sign table at \((z_0+tV,y)\) for \(t\in D\)
+and all \(y\), using fresh padding, fresh measurements and
+a separate supplied copy of the predictor state for each call.
+The table construction uses \(V\) and no further information
+about \(U,\beta\). Since \(t\ne0\), the address is uniform
+for each \(t\). The expected correlation with
+\(p_*(X)=P(z_0+XV)\) is at least \(2\delta\).
+A random variable bounded above by one with that expectation
+is at least \(\delta\) with probability at least
+\(\delta/(1-\delta)\ge\delta\).
+
+Form the list of \cref{lem:list} and retain just members with
+\(p(\beta)=P(U)\). The true polynomial passes this check since
+\(z_0+\beta V=U\). Any other polynomial on the list agrees
+with it at no more than \(h\) parameters. Conditional on \(V\) and the sampled
+table, \(\beta\) is still uniform in \(D\). The probability that
+any false polynomial survives is at most
+\[
+                    (2/\delta^2)h/Q\le\delta/16 .
+\]
+If exactly one survives return its value at zero, and otherwise
+abstain. The correct-return probability is at least
+\(\delta-\delta/16\), and the wrong-return probability is at
+most \(\delta/16\). In particular the difference exceeds
+\(\delta/2\). The root calculation includes \(V=0\). The lower
+bound on the mean is over all directions.
+
+\emph{One choice for all targets.}
+So far we have averaged over a new auxiliary point for a fixed
+target. Advice depending on the target would be of no use
+here. We first drive the expected error below the reciprocal
+of the number of targets. Then one list of auxiliary points
+will suffice for all of them.
+
+Take \(R=\lceil16(u\ell+3)/\delta^2\rceil\) independent
+trials. Output the most frequent nonabstaining value with
+fixed defaults. Assign scores \(1,-1,0\) to correct, wrong
+and abstaining trials. A positive total score suffices.
+For a fixed target the error, averaged also over the auxiliary
+points, is at most
+\(\exp(-R\delta^2/8)<1/(4q^u)\).
+Let \(e_z(\mathbf U)\) be the remaining error probability at
+\(z\) for fixed points. Then
+\[
+                 \EE_{\mathbf U}\sum_{z\in F^u}e_z(\mathbf U)<1/4 .
+\]
+Fix one tuple attaining a sum below \(1/4\), together with
+the true values. Every individual error is below \(1/4\).
+No independence across target addresses is required. The
+argument conditioning on \(V\) was made before this fixing.
+
+The auxiliary data take \(R(u+1)\ell\) bits. The number of
+predictor calls is \(RQq\). The advice is the tensor product
+of that many copies, and all finite field arithmetic and list
+computations have polynomial-size Boolean circuits obtained
+by unrolling their bounded loops. This proves the two resource
+bounds. For a prefix, query \((\gamma_j,z)\) to recover
+\(f_j(z)\). Thus the quantifier over addresses comes after
+the choice of the circuit and the advice. Each use computes
+one entry of the same table.
+\end{proof}
+
+\Needspace{12\baselineskip}
+\section{The first failed comparison}\label{sec:apply}
+Fix the input length \(m\) of the original computation and
+a stage \(t<T\). Write \(e_{m,t}\) for the comparison
+in~\eqref{eq:trace} applied to \(P_t\). The reason for
+considering \emph{consecutive} comparisons is the following
+sequence of implications, with \(\delta_m\) and the size
+bounds specified below.
+\[
+\begin{aligned}
+ \text{advantage at least }\delta_m\text{ on }H_{P_t}
+      &\ \Longrightarrow\ \text{evaluation of }P_t\text{ at every point}
+         &&\text{(\cref{th:decode})}\\
+      &\ \Longrightarrow\ \text{evaluation of }P_{t+1}\text{ at every point}
+         &&\text{(\cref{prop:joint})}\\
+      &\ \Longrightarrow\ e_{m,t+1}=1
+         &&\text{(\cref{lem:trace}).}
+\end{aligned}
+\]
+Hence if \(e_{m,t}=1\) and \(e_{m,t+1}=0\), the first
+comparison supplies the counting approximation to \(H_{P_t}\)
+and the second rules out the predictor. We shall choose a
+single bound on the cost of evaluation for all input lengths
+\(m^a\leq n\leq m^c\) at which we use \(H_{P_t}\).
+
+\subsection{A second branch for robustness}
+The table \(D_0\) suffices for the length alternative. To
+obtain robustness we include a second question in the same
+history. A successful final comparison will then have consequences
+for both branches, since it applies at \emph{every} address.
+
+Use a paddable
+\(\spacep\)-complete language \(U\). For definiteness use
+self-delimiting descriptions of a deterministic machine with
+a fixed tape alphabet, an input word and a unary space bound,
+followed by any number of zeros. Decide acceptance within that
+bound, rejecting malformed inputs and runs exceeding the bound.
+Count configurations up to the exponential bound from the
+description, rejecting a nonhalting run when a configuration
+must have repeated. This uses polynomial space. Every polynomial-space
+language reduces to this one at a single polynomially bounded
+length per input length by fixing its machine, using a polynomial
+space allowance and padding. Valid descriptions can be extended
+by zeros. When using padding as a reduction on arbitrary words,
+first reject malformed words by a public syntax check.
+
+Use one free bit \(b_0\) in addition to \(x\in\bits^m\)
+for the space-bounded decider of
+\begin{equation}\label{eq:two}
+      (0,x)\longmapsto D_0(x),\qquad
+      (1,x)\longmapsto U(x).
+\end{equation}
+Only the first branch is used to define the hard endpoint.
+The second allows one successful final test to have consequences
+at several smaller sizes.
+
+\subsection{The choice of the field and the circuit budget}
+Fix positive integers \(K,D\) and take \(D_0\) from
+\cref{lem:hard} for these exponents. Use \cref{lem:qbf}
+for \eqref{eq:two}, with \(m+1\) free bits. Write
+\(v=v(m), T=T(m)\), and let \(h=h(m)\) be the resulting
+polynomial bound. Choose \(a\ge2\) so large that
+\(T(m)<m^{a-1}\) and
+\[
+                       (v+2)\ell\le m^a
+\]
+eventually for every fixed choice \(\ell=O(\log(m+2))\).
+For instance choose \(a\) larger by at least two than
+the degrees of the polynomial bounds on \(v,T\).
+The left side is the bit length of one point of \(F^{v+1}\)
+and one mask.
+
+Now fix any integer \(c\ge2a\) and set \(\delta_m=m^{-cD}\).
+Choose a field of order \(q=2^\ell\) with
+\begin{equation}\label{eq:fieldsize}
+ q\ \ge\ \max\{h+2,\ 4000(h+1)\max(1,Th),\
+                           2\cdot10^4 h m^{4cD}\}.
+\end{equation}
+Use the least power of two \(\ell\) for which this holds.
+The right side is polynomial in \(m\). By minimality
+\(q\) is at most its square for large \(m\), and
+\(\ell=O(\log(m+2))\). The field and its arithmetic are
+uniform by \cref{lem:field}. In particular, the cost of
+enumerating the field in \cref{lem:list} is polynomial.
+The bound \eqref{eq:fieldsize} is independent of the
+evaluator budget.
+
+For \(m^a\le n\le m^c\) and \(t<T(m)\) put
+\[
+          G_{m,t,n}(z,y,u)=H_{P_t}(z,y).
+\]
+Here \(z\in F^{v+1}\) includes the time coordinate,
+\(y\) is the mask and \(u\) comprises all the unused input
+bits. On uniform \(n\)-bit inputs these three parts are
+independent and uniform. The prefix polynomial always
+uses the nodes chosen for all \(T+1\) tables.
+
+\begin{lemma}\label[lemma]{lem:step}
+There is an integer \(B_0\) such that for any fixed
+\(B\ge B_0\) the following holds at all large \(m\).
+For each \(t\) use the test of \cref{prop:test} with
+evaluator budget \(m^B\). Denote its comparison by
+\(e_{m,t}\). Then \(e_{m,0}=1\), and
+\[
+ e_{m,t+1}=0\quad\Longrightarrow\quad
+ G_{m,t,n}\text{ is hard for }K,D
+       \text{ at every } n\in[m^a,m^c].
+\]
+\end{lemma}
+\begin{proof}
+A predictor violating the conclusion at even one such \(n\)
+has both costs at most \(m^{cK}\) and absolute advantage
+at least \(n^{-D}\ge\delta_m\). For large \(m\),
+\(\delta_m\le1/4\). By \eqref{eq:fieldsize} we can apply
+\cref{th:decode} with \(\delta=\delta_m\), using the padding
+as in that theorem. It gives an evaluator for \(P_t\)
+on every point. Both costs are bounded by a polynomial in
+\(m\), since \(n\le m^c\), \(1/\delta_m=m^{cD}\), and
+all degree and field bounds have already been fixed.
+The polynomial is independent of \(n,t\) and of the predictor.
+The evaluator and its state may depend on all three.
+
+Apply \cref{prop:joint} to this evaluator to obtain one
+for \(P_{t+1}\) with both costs still polynomial in \(m\).
+Include every copy used in amplification and all auxiliary
+data. Choose \(B_0\) to dominate these bounds and the cost
+of the direct evaluator of \(P_0=\lambda_0 f_0\), absorbing
+constants for large \(m\). By \cref{lem:trace} the first
+comparison succeeds and the hypothesized predictor would
+force \(e_{m,t+1}=1\). This proves the result.
+
+The polynomial cost of the test itself may depend on \(B\).
+Only the cost of reconstruction and the three calls to the
+reconstructed evaluator entered the choice of \(B_0\).
+\end{proof}
+
+\subsection{A language with whole intervals of hard lengths}
+
+\begin{proof}[Proof of \cref{th:main}]
+Use the parameters above with \(K=k,\ D=d\).
+For any fixed \(B\ge B_0\), discard an initial segment of
+sizes so that all preceding guarantees apply. We will specify
+\(B\) below. Generate the same test, with the same supplied width,
+for \((m,t)\) every time it occurs. In particular, the
+comparison for \((m,t)\) is independent of \(n\). The
+denominator in \eqref{eq:trace} is also independent of the
+input at length \(n\).
+
+At length \(n\) apply the following rule.
+\begin{enumerate}
+\item If \(e_{n,T(n)}=1\), evaluate \(P_{T(n)}\) at the last
+time node of size \(n\), with Boolean free input \((0,x)\)
+and remaining coordinates zero. Return one exactly when
+the value is one. This gives \(D_0(x)\).
+\item Otherwise find the least eligible \(m\) with
+\(n\in[m^a,m^c]\) and \(e_{m,T(m)}=0\). If one exists,
+take the least index \(t+1\) with \(e_{m,t+1}=0\).
+Return \(G_{m,t,n}(x)\).
+\item If neither case applies, return zero.
+\end{enumerate}
+Use the default also at the discarded lengths. The second
+case always refers to a successful test, since \(e_{m,0}=1\)
+and the chosen failure is the first. Later comparisons can
+take either value. The list is obtained by scanning \(m\le n\)
+and the polynomially many time indices. Every field, circuit
+description, address conversion and mask computation is
+uniform in these indices with cost polynomial in \(n\).
+On inconsistent hypothetical comparisons the rule can use
+zero whenever it would request an undefined candidate.
+Thus \cref{lem:choice} gives both upper bounds.
+
+The first case is hard by \cref{lem:hard} and the second
+by \cref{lem:step}. Hence an easy length \(m\) forces
+\(e_{m,T(m)}=0\). At every \(n\in[m^a,m^c]\) the default
+is then impossible. Even if the rule chooses a different
+eligible size, the result is hard. This proves \eqref{eq:main}.
+
+\emph{Robustness.}
+It remains to choose a single constant \(B\) for which the
+hard set is robust. We distinguish two cases. If
+\(\spacep\subseteq\qadv\), the single language of indexed bits
+of \(P_{m,T(m)}\) has polynomial-size circuits with polynomial
+advice. Indeed encode \(1^m\), the address and bit index at a
+fixed polynomial length for each \(m\). Evaluation is in
+polynomial space by depth-first recursion in \eqref{eq:local}
+and summation in \eqref{eq:history}. Amplify and use separate
+registers for the \(\ell\) bits. Increase \(B\) once to cover
+this evaluator. Every large final comparison succeeds, so every
+large length is hard.
+
+Otherwise the least simultaneous gate and advice bound for
+bounded-error decision of \(U_M\) exceeds \(M^j\) at arbitrarily
+large \(M\), for every fixed \(j\). A polynomial bound would
+give \(\qadv\) by including circuit descriptions in basis
+registers and using uniform simulation, and then the same
+inclusion for \(\spacep\) by the reductions above. The simulator
+measures the description and routes the gates as in
+\cref{prop:test}, with a polynomial overhead and no change
+in output probabilities. Fix any
+\(B\ge B_0\). A successful final comparison at \(m\)
+gives a circuit of size and advice \(m^{O(1)}\) for \(U_m\)
+by \eqref{eq:two} and \cref{lem:trace}. For each integer
+\(j\ge2\), success anywhere in \([M,M^j]\) therefore gives
+an \(M^{O(j)}\) bound for \(U_M\) by padding. Choose arbitrarily
+large \(M\) precluding this. All these sizes have a failed final comparison.
+For \(M^a\le n\le M^{aj}\), put \(m=\lfloor n^{1/a}\rfloor\).
+Then \(M\le m\le M^j\) and \(m^a\le n<(m+1)^a\le m^{2a}\).
+Hence a failed final comparison is available whenever the test at \(n\)
+does not succeed. Every such \(n\) is hard. Taking all \(j\)
+proves robustness. The case distinction is for existence of
+one fixed budget. No decision about the inclusion is made at
+run time. This completes the proof.
+\end{proof}
+
+\subsection{One trusted bit}
+In the first construction the verifier needs the index of the
+chosen prefix. With only one trusted bit we give up the freedom
+to choose among many histories at the same length. We assign
+each possible time its own interval of lengths. The length now
+specifies the time. One bit suffices to state whether that
+time has a successful comparison. Giving an interval to
+\emph{every} time ensures that one belongs to the predecessor
+of the first failure whenever the endpoint fails.
+
+\begin{proof}[Proof of \cref{th:one}]
+Use \eqref{eq:two} with \(K=k+1,\ D=d+1\) and
+restrict to large powers of two \(m\). Take an integer
+\(s\ge1\) with \(T(m)\le m^s\) eventually. Increase \(a\)
+before choosing the field so that \(a\eta>s+1\).
+Use \(2a\) for the upper exponent in \eqref{eq:fieldsize}
+and \cref{lem:step}, and fix \(B\ge B_0\).
+
+For each sufficiently large power of two \(m\), split
+\([m,2m)\) into two halves. At \(n\in[m,3m/2)\) use the
+final comparison for \(m\). On success take the final table
+at the last time node with branch zero, input the first
+\(m\) bits and all other coordinates zero. This returns
+\(D_0\) on that prefix. Reserve the second half
+of the band starting at \(m^a\) for intermediate times of
+size \(m\). Put \(w=m^{a-s-1}\). Assign time \(t<T(m)\)
+to every integer in
+\[
+  [\,3m^a/2+tw,\ 3m^a/2+(t+1)w\,).
+\]
+The assigned widths sum to at most \(m^{a-1}\), so they fit.
+All these lengths lie in \(I_m=[m^a,m^{2a}]\). The bands
+for distinct powers \(m^a\) are disjoint, and the two halves
+never conflict. At an intermediate length read the corresponding
+padded bit \(G_{m,t,n}\). On failure of the assigned comparison or at any
+unused length use zero. This includes all discarded small sizes.
+
+The index is computable from the length, by testing the dyadic
+band and its half and dividing the offset by \(w\). The trusted
+bit is the single comparison, zero for unused lengths. Thus it
+is in \(\tPP\) by \cref{lem:trace}. With bit zero always pass
+and answer zero. With bit one use the five copies following \cref{lem:trace}
+for the assigned test. The address and final bit are computed
+after the pass stage.
+\Cref{lem:choice} gives the advice-free
+\(\APP\) upper bound.
+
+When the final comparison succeeds, every length in its first
+half is hard. A violation would give a predictor for \(D_0\)
+by fixing the padding with the best signed advantage. The
+resulting size is at most \(m^{k+1}\) and the advantage is at
+least \(m^{-(d+1)}\) eventually. When the final comparison
+fails, the whole assigned block of the predecessor of the
+first failure is hard by \cref{lem:step} with the stronger
+exponents \(K,D\). In the first case the
+width is \(m/2\). In the second,
+\(w/(2m^a)^{1-\eta}\to\infty\). Each block at its initial
+length \(N\) therefore contains the required closed interval.
+Take the first power of two \(m\ge u\). Since \(m<2u\),
+\(c=3a\) suffices eventually. If the set of easy lengths were robust,
+it would contain \([u,u^c]\) for arbitrarily large \(u\).
+Indeed from \([v,v^{jc}]\) one may use \(u=v^j\).
+This is impossible.
+\end{proof}
+
+\section{Verification without trusted bits under a hypothesis}\label{sec:limits}
+
+We give one situation in which a single verified table
+suffices for the whole construction. The hypothesis concerns
+all languages in \(\maj\). The circuit bound in the conclusion
+is still a fixed polynomial.
+
+\begin{theorem}\label{th:conditional}
+If \(\maj\subseteq\qadv\), then for every \(k,d\) some language
+in \(\APP\cap\yqp\) is hard for \(k,d\) at all sufficiently
+large lengths.
+\end{theorem}
+Under this hypothesis the adaptive comparisons used to choose
+the hard endpoint can all be answered from one verified history
+of exact counts. We describe this history and the verification
+of its entries. For the role of this hypothesis in the collapse
+of counting classes, see Yirka \cite[Theorem~3.3]{yirka}.
+
+First we give the composition argument. It allows polynomially
+many adaptive queries after an input-independent pass test.
+The register for a query must be reserved before the address
+is known, since the address may itself depend on the answers
+to the preceding queries.
+
+\begin{lemma}[Adaptive queries]\label[lemma]{lem:batch}
+Given polynomially many successful tests, any deterministic
+polynomial-time calculation with polynomially many adaptive
+queries to their tables has a uniform input-independent test
+with completeness at least \(.99\) and joint error at most
+\(10^{-3}\). Here all tests, public indices, bounds and the
+computation are uniformly specified from the input length.
+The joint error bound holds for the same construction
+even without success. Success is needed only for completeness.
+\end{lemma}
+\begin{proof}
+Allocate one group of \(l\) copies of each test for each of
+\(Q\ge1\) query slots. Use \(l\) a multiple of eight. Run the
+pass stages first. Require at least \(l/4\) passes in each group.
+For the selected table in each slot return the most frequent
+value among passing registers, with fixed tie breaking. Honest
+product copies of top eigenstates have expected pass fraction
+greater than \(1/2\). The probability of failure per group is
+at most \(\exp(-l/8)\).
+
+The soundness argument must allow entanglement between groups.
+The transcript of a computation is the ordered list of its
+queries and replies. Fix the input and the deterministic
+transcript using the true tables. At the first wrong reply the address and the table are
+fixed by that transcript. At least \(l/8\) registers in the
+relevant group must pass and err there. For any specified subset
+of that size the product of the joint effects has norm at most
+\(10^{-3l/8}\). Earlier answers and other groups can be omitted
+from this upper bound. More explicitly, restrict to the true
+earlier replies, sum their possible local outcomes, and bound
+the resulting effects on disjoint registers by identity. The
+stage selecting the query uses only these replies and the input.
+The remaining pass constraints can only decrease the probability.
+This proves a bound \(Q2^l10^{-3l/8}\), also for entangled states.
+Since \(2\cdot10^{-3/8}<1\), an \(l\) logarithmic in the total
+number of groups plus two makes both error bounds sufficient.
+\end{proof}
+
+\begin{proof}[Proof of \cref{th:conditional}]
+Use \(D_0\) of \cref{lem:hard}. For each length \(m\) all its
+signed comparisons reduce to exact counts of satisfying assignments
+of formulas of a common polynomial bound \(N=N(m)\).
+Indeed compute the two signs on fixed-length guesses by unrolling
+the deterministic polynomial-time predicate into a Boolean circuit.
+For each gate introduce a variable and the clauses excluding
+inconsistent assignments to its inputs and output. With fan-in
+two these have width at most three. Assert the output. Each guess
+has exactly one consistent extension, counted precisely on acceptance.
+Pad to \(N\) variables and \(N\) clauses by permitting true dummy
+clauses and leaving unused variables free. Divide out the known
+power of two for these extra variables. A uniform formula for
+satisfaction on public bits \(z\) and assignment bits \(y\)
+has polynomial size. For example, encode each clause by a dummy
+flag and three signed literals with one-hot variable indices,
+and use an explicit disjunction to select each variable. Fix total
+Boolean semantics for every encoding.
+
+Summation in a field of characteristic two would retain only
+the parity of the count. There are at most \(2^N\) assignments.
+Arithmetic modulo \(2^{N+1}\) retains the exact count. We also
+need enough distinct interpolation points whose pairwise
+differences are invertible. To obtain both properties, put \(w=N+1\) and form
+\[
+ R=(\ZZ/2^w\ZZ)[X]/(\widetilde f(X)),\qquad
+ R/2R=F,\quad |F|=2^\ell ,
+\]
+where \(f\) is monic irreducible of degree \(\ell\) over \(\FF_2\)
+and \(\widetilde f\) lifts its binary coefficients.
+Choose \(\ell=O(\log(N+2))\) so \(2^\ell\) satisfies the field
+bound of \cref{prop:test} for the degree bound below. One can
+find \(f\) by trial division. For existence one can take \(\ell\)
+a power of two as in \cref{lem:field}. For \(\ell>1\) all proper
+subfields are contained in the roots of
+\(X^{2^{\ell/2}}-X\), since their degrees divide \(\ell\).
+An element outside has minimal polynomial of degree \(\ell\).
+The ring is free on \(\ell\) basis elements. An element nonzero
+modulo two is a unit, by lifting its field inverse and inverting
+\(1+2v\) by the finite geometric sum. Operations and uniform
+sampling thus have polynomial cost.
+
+Arithmetize the satisfaction formula, and at step \(j\) sum the
+two restrictions in assignment coordinate \(j\) until all \(N\)
+have been summed. Degree never increases, so \(h=N+\) the
+formula size \(+2\) suffices. At the final node on Boolean data
+the count is exact since \(2^N<2^w\). Interpolate the joint
+history as in \eqref{eq:history} at nodes with distinct residues.
+A nonzero univariate polynomial of degree at most \(h\) can
+have roots in at most \(h\) residue classes. Otherwise a
+Vandermonde matrix at \(h+1\) roots has unit determinant and
+all coefficients vanish. Thus a uniform ring argument gives
+root probability at most \(h/2^\ell\). Use distinct nonzero
+residues for reconstruction parameters. Multiplication by
+each is bijective on \(R\). These facts prove the assertions
+of \cref{lem:public,prop:test} over this ring with \(q=2^\ell\)
+in the error estimates. No decoding over a ring is needed.
+
+To obtain a small evaluator under the hypothesis, expand an
+arbitrary history value as the sum over a time \(j\) and a
+Boolean assignment to its \(j\) summed variables. Each term,
+including its Lagrange factor, is computable in polynomial time.
+For a given basis coordinate take integer representatives in
+\([0,2^w)\). Their sum is a \(\#\mathsf P\) function. Guess the
+time and assignment with unique padding and guess an integer
+below that coordinate. The sum has at most
+\(w+N+\lceil\log(N+1)\rceil+1\) bits. Its threshold predicate
+is in \(\maj\) by a signed comparison. Binary search followed
+by reduction modulo \(2^w\) gives the coordinate. Uniformly
+encode the parameters, point, coordinate and threshold at
+polynomial length, with defaults on invalid inputs. Under the
+hypothesis these questions have polynomial quantum circuits
+with advice. Supply separate copies for every possible query
+length and call, amplifying to total error below \(1/3\)
+by bounding the first error on the correct transcript.
+Thus one fixed polynomial budget suffices for the full table.
+
+Its test succeeds at every large \(m\). Apply \cref{lem:batch}
+to the deterministic adaptive computation of \(D_0\), reading counts
+from this table. The joint test gives \(\yqp\) without any trusted
+index. Indeed the conditional error for pass probability at least
+\(1/10\) is at most \(1/100\). The joint test has pass effect
+of norm at least \(.99\). Its comparison thus succeeds, and
+its single ratio gives \(\APP\) by \cref{lem:trace}.
+Use finite control at the remaining lengths. Hardness follows
+from \cref{lem:hard}.
+\end{proof}
+
+\section{Arbitrary gates of bounded arity}\label{sec:gates}
+
+\begin{proof}[Proof of \cref{cor:basis}]
+Apply the respective theorem with \(k+1,d+1\).
+By fixed-dimensional gate approximation \cite{aha,sk}, up to
+phase each gate admits an operator-norm approximation of error
+\(\epsilon\) by \(\poly(\log(1/\epsilon))\) Hadamards and
+controlled phases \(i\), allowing idle wires to reach constant
+arity. Inverses of these phases use three copies. Existence of
+the words suffices for nonuniform prediction. Phases may be
+discarded branch by branch since the control is classical.
+Retain orthogonal outcome records. Telescoping on each controlled
+operation in the resulting isometric computation gives norm
+error at most \(n^k\epsilon\) and event error at most twice
+this. For a mixed state first purify on twice as many qubits.
+
+Encode real and imaginary parts of the initial vector on one
+extra qubit. Thus \(a+ib\) in a given basis position contributes
+amplitudes \(a,b\) at the two values of the extra bit. The encoding commutes with basis projections and
+real gates. Write \(X\) for NOT and \(Z\) for the diagonal matrix with
+entries \(1,-1\). A controlled phase \(i\) acts on the extra bit by
+\(XZ=XHXH\) when both controlling bits are one, and by the
+identity otherwise. Two Toffoli gates alternating with two
+Hadamards implement this operation \cite{aha}. The encoded
+advice is common to every classical input. At
+\(\epsilon=n^{-(k+d+2)}\) both resources fit \(n^{k+1}\)
+eventually and advantage \(n^{-d}\) would leave more than
+\(n^{-(d+1)}\). Thus the same hard lengths suffice.
+\end{proof}
+
+\section{Predicting visits to a set}
+
+We return to the visits of a point \(x\) to a set \(U\)
+considered in Section~1.2. We use \cref{th:main} in the
+construction of~\cite[\S8]{telic}.
+
+Fix \(k,d\geq 1\) and take \(L\) as in \cref{th:main} with
+exponents \(k+1,d\). Consider the shift \(S\) on
+\(X_n=(\bits^n)^{\ZZ}\), where \((Sx)_i=x_{i+1}\), and let
+\[
+             U_n=\{x\in X_n:x_0\in L\}.
+\]
+Give \(X_n\) the product of the uniform probability measures
+on \(\bits^n\). The name of \(x\) with respect to \(U_n\) is
+the doubly infinite sequence
+\[
+             \big(\ind_{U_n}(S^i x)\big)_{i\in\ZZ}
+                =\big(L_n(x_i)\big)_{i\in\ZZ}.
+\]
+Thus to determine whether the point visits \(U_n\) at time
+\(i\) we need only know \(x_i\).
+
+Suppose, for instance, that at each iterate we record the
+\(j\)th bit of the word at the origin, for each positive
+integer \(j\), recording zero for \(j>n\). For each \(n\)
+these observations determine the entire orbit and hence all
+the times of the visits. We show that in every weak limit along hard
+lengths the times of the visits are independent of all these
+observations, even if we include the following more general
+tests of the orbit.
+
+Fix a countable collection of sequences of quantum circuits,
+one circuit for each \(n\), acting on a fixed finite number
+of coordinates of \(x\). The number and choice of coordinates
+may depend on the sequence. Each sequence has circuit size and
+advice length \(O(n^k)\), with the advice fixed for each \(n\).
+For each such test record its probability of acceptance on
+\(S^i x\) for every \(i\in\ZZ\). Denote the resulting record by
+\(A_n(x)\), and the name of \(x\) by \(B_n(x)\).
+
+Suppose \(n\) tends to infinity through hard lengths and the
+distributions of \((A_n,B_n)\) converge weakly. If \(\mu\)
+is the limiting distribution of \(A_n\) and \(\lambda\) is
+the fair Bernoulli measure on \(\bits^{\ZZ}\), then
+\[
+              \operatorname{law}(A_n,B_n)
+                    \longrightarrow \mu\times\lambda .
+\]
+Thus in the limit the letters of the name are independent
+fair bits even given the \emph{entire} record of observations.
+
+Indeed, consider a quantum test on finitely many input words
+and \(j\) of their proposed answers. Replace the true answers
+one at a time by independent fair bits. Fix all the other
+words and answers in one such replacement, and let \(a_b(x)\)
+be the probability of acceptance when the remaining word is
+\(x\) and the proposed answer is \(b\). The change in the
+expected probability of acceptance, up to sign, is
+\[
+          \EE_x\left[a_{L_n(x)}(x)
+                        -\frac{a_0(x)+a_1(x)}2\right].
+\]
+Notice that this is precisely the probability of success,
+less \(1/2\), of the following predictor. Guess a fair bit
+\(b\), perform the test with this guess, and return \(b\) if
+the test accepts and \(1-b\) otherwise. For a test of size
+and advice length \(O(n^k)\), specifying the other words
+and answers in the circuit leaves both costs at most
+\(n^{k+1}\) for all sufficiently large \(n\). Hence the
+absolute value of the last expression is less than \(n^{-d}\).
+Averaging over the fixed words and answers and making all
+\(j\) replacements gives a bound of \(jn^{-d}\).
+
+Let \(p\) be a monomial in finitely many coordinates of the
+record and let \(E\) specify the values of the name at \(j\)
+distinct positions. We can realize \(p(A_n)\ind_E(B_n)\)
+as an acceptance probability. Indeed, use an independent
+copy of the advice for each factor and accept if all the
+tests accept and the specified letters have the required
+values. By the preceding estimate,
+\[
+ \left|\EE\big[p(A_n)\ind_E(B_n)\big]
+             -2^{-j}\EE\big[p(A_n)\big]\right|\leq jn^{-d}
+\]
+for all sufficiently large hard lengths \(n\). Passing to
+the limit gives the assertion, since polynomials in finitely
+many coordinates are uniformly dense in the continuous
+functions on the compact product of copies of \([0,1]\).
+
+Now suppose we include among our observations the counting
+approximation~\eqref{eq:app} to \(L_n(x_i)\) at each \(i\).
+The values lie in \([0,1/3]\) or \([2/3,1]\) according as
+\(S^i x\) lies outside or inside \(U_n\). These two intervals
+are closed and disjoint. Consequently in every limiting
+distribution the name is a continuous function of the record.
+For the same sequence of visit problems we thus obtain
+conditional entropy one bit per iterate in the first case
+and zero in the second.
+
+\subsection{Visits along a single periodic orbit}
+One can obtain the same conclusion by considering just
+\emph{one periodic orbit} of \(S\) for each \(n\)
+(cf.~\cite[\S8]{telic}). Indeed, put \(\mathcal A=\bits^n\)
+and choose a periodic point \(x^{(n)}\in X_n\) of period
+\(|\mathcal A|^n\) such that each element of \(\mathcal A^n\)
+occurs precisely once in a period, where we read the letters
+cyclically.
+
+To see that we can make such a choice, take as vertices the
+words of length \(n-1\) over \(\mathcal A\). Each word of
+length \(n\) gives a directed edge from its prefix of length
+\(n-1\) to its suffix of length \(n-1\). Each vertex has
+\(|\mathcal A|\) incoming and \(|\mathcal A|\) outgoing
+edges, and we can reach any vertex from any other by appending
+the letters of the desired vertex successively. Reading the
+last letter of each edge along an Eulerian circuit gives the
+desired periodic point.
+
+Now choose a point uniformly on the orbit of \(x^{(n)}\).
+For \(r\leq n\) each word of length \(r\) occurs precisely
+\(|\mathcal A|^{n-r}\) times in a period. Thus on any fixed
+interval of coordinates we have exactly the product of the
+uniform measures for all sufficiently large \(n\). Each of
+the integrals considered above involves only such an interval.
+Consequently the limiting distributions are the same as
+before. In particular, although each periodic orbit has
+entropy zero, in the first case the limiting name has entropy
+one bit per iterate even conditional on all the observations
+of the orbit.
+
+\Needspace{7\baselineskip}
+\section*{A note on the proof}
+The argument grew out of discussions with OpenAI Codex
+concerning reductions between telic problems. In the course
+of these discussions Codex suggested considering the class
+\(\APP\) and observed that the interpolated history could be
+extended by three queries as in \cref{prop:joint}. Codex
+also assisted with the exposition.
+
+\clearpage
+\begingroup
+\raggedright
+\let\referenceList\thebibliography
+\renewcommand{\thebibliography}[1]{\referenceList{#1}\setlength{\itemsep}{3pt}}
+\begin{thebibliography}{99}
+\bibitem{aar}
+S.~Aaronson.
+\newblock Oracles are subtle but not malicious.
+\newblock In {\em 21st Annual IEEE Conference on Computational Complexity},
+  pages 340--354, 2006.
+\newblock \href{https://arxiv.org/abs/cs/0504048}{arXiv:cs/0504048}.
+
+\bibitem{ad}
+S.~Aaronson and A.~Drucker.
+\newblock A full characterization of quantum advice.
+\newblock {\em SIAM J. Comput.}, 43(3):1131--1183, 2014.
+\newblock Numbering from
+  \href{https://arxiv.org/pdf/1004.0377}{arXiv:1004.0377}.
+
+\bibitem{aha}
+D.~Aharonov.
+\newblock A simple proof that {Toffoli} and {Hadamard} are quantum universal.
+\newblock
+  \href{https://arxiv.org/abs/quant-ph/0301040}{arXiv:quant-ph/0301040}, 2003.
+
+\bibitem{brs}
+R.~Beigel, N.~Reingold, and D.~Spielman.
+\newblock {PP} is closed under intersection.
+\newblock {\em J. Comput. System Sci.}, 50:191--202, 1995.
+
+\bibitem{chen}
+L.~Chen.
+\newblock Nondeterministic quasi-polynomial time is average-case hard for {ACC}
+  circuits.
+\newblock {\em SIAM J. Comput.}, 54(4):FOCS19--332--FOCS19--397, 2025.
+\newblock Numbering from the
+  \href{https://chen-lijie.github.io/documents/Che19-journal-version.pdf}{author's
+  manuscript}.
+
+\bibitem{cm}
+J.~Cook and D.~Moshkovitz.
+\newblock Tighter {MA/1} circuit lower bounds from verifier efficient {PCPs}
+  for {PSPACE}.
+\newblock In {\em APPROX/RANDOM}, volume 275 of {\em LIPIcs}, pages
+  55:1--55:22, 2023.
+
+\bibitem{sk}
+C.~M. Dawson and M.~A. Nielsen.
+\newblock The {Solovay--Kitaev} algorithm.
+\newblock
+  \href{https://arxiv.org/abs/quant-ph/0505030}{arXiv:quant-ph/0505030}, 2005.
+
+\bibitem{fenner}
+S.~A. Fenner.
+\newblock {PP}-lowness and a simple definition of {AWPP}.
+\newblock Technical Report TR02-036, Electronic Colloquium on Computational
+  Complexity, 2002.
+\newblock \href{https://cse.sc.edu/~fenner/papers/awpp.pdf}{Version of June 16,
+  2003}.
+
+\bibitem{robust}
+L.~Fortnow and R.~Santhanam.
+\newblock Robust simulations and significant separations.
+\newblock \href{https://arxiv.org/abs/1012.2034}{arXiv:1012.2034}, 2010.
+
+\bibitem{gl}
+O.~Goldreich and L.~A. Levin.
+\newblock A hard-core predicate for all one-way functions.
+\newblock In {\em 21st Annual ACM Symposium on Theory of Computing}, pages
+  25--32, 1989.
+
+\bibitem{hoeffding}
+W.~Hoeffding.
+\newblock Probability inequalities for sums of bounded random variables.
+\newblock {\em J. Amer. Statist. Assoc.}, 58(301):13--30, 1963.
+
+\bibitem{hl}
+S.-H. Hung and H.-H. Lin.
+\newblock No size-preserving amplification with quantum advice.
+\newblock \href{https://arxiv.org/abs/2610.03377}{arXiv:2610.03377}, 2026.
+
+\bibitem{li}
+L.~Li.
+\newblock {\em On the counting functions}.
+\newblock PhD thesis, University of Chicago, 1993.
+
+\bibitem{mw}
+C.~D. Murray and R.~R. Williams.
+\newblock Circuit lower bounds for nondeterministic quasi-polytime: An easy
+  witness lemma for {NP} and {NQP}.
+\newblock In {\em 50th Annual ACM Symposium on Theory of Computing}, pages
+  890--901, 2018.
+\newblock Numbering from the
+  \href{https://people.csail.mit.edu/rrw/easy-witness-nqp.pdf}{authors'
+  manuscript}.
+
+\bibitem{rr}
+R.~M. Roth and G.~Ruckenstein.
+\newblock Efficient decoding of {Reed--Solomon} codes beyond half the minimum
+  distance.
+\newblock {\em IEEE Trans. Inform. Theory}, 46(1):246--257, 2000.
+
+\bibitem{san}
+R.~Santhanam.
+\newblock Circuit lower bounds for {Merlin--Arthur} classes.
+\newblock {\em SIAM J. Comput.}, 39:1038--1061, 2009.
+
+\bibitem{shamir}
+A.~Shamir.
+\newblock {IP} = {PSPACE}.
+\newblock {\em J. ACM}, 39:869--877, 1992.
+
+\bibitem{shen}
+A.~Shen.
+\newblock {IP} = {PSPACE}: Simplified proof.
+\newblock {\em J. ACM}, 39:878--880, 1992.
+
+\bibitem{sudan}
+M.~Sudan.
+\newblock Decoding of {Reed Solomon} codes beyond the error-correction bound.
+\newblock {\em J. Complexity}, 13:180--193, 1997.
+
+\bibitem{stv}
+M.~Sudan, L.~Trevisan, and S.~Vadhan.
+\newblock Pseudorandom generators without the {XOR} lemma.
+\newblock {\em J. Comput. System Sci.}, 62(2):236--266, 2001.
+\newblock \href{https://eccc.weizmann.ac.il/report/1998/074/}{ECCC TR98-074}.
+
+\bibitem{tv}
+L.~Trevisan and S.~Vadhan.
+\newblock Pseudorandomness and average-case complexity via uniform reductions.
+\newblock {\em Comput. Complexity}, 16:331--364, 2007.
+
+\bibitem{yirka}
+J.~Yirka.
+\newblock Even quantum advice is unlikely to solve {PP}.
+\newblock {\em Theory of Computing}, 21(7):1--13, 2025.
+\newblock \href{https://theoryofcomputing.org/articles/v021a007/}{Journal
+  version}.
+
+\bibitem{partone}
+S.~Everett.
+\newblock \emph{Correspondences in computational and dynamical complexity I}.
+\newblock \href{https://arxiv.org/abs/2601.09109v1}{arXiv:2601.09109v1}, 2026.
+
+\bibitem{search}
+S.~Everett.
+\newblock \emph{Search time is dynamical complexity}.
+\newblock Correspondences in computational and dynamical complexity, Part III.
+
+\bibitem{telic}
+S.~Everett.
+\newblock \emph{Generalized telic problems in computation and dynamics}.
+\newblock Companion manuscript.
+\end{thebibliography}
+\endgroup
+\end{document}

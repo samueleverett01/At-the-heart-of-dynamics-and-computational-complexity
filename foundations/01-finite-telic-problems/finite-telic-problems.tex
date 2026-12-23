@@ -1,0 +1,1246 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,graphicx,mathtools,amsthm,microtype,mathrsfs,crossreftools,color,amsmath,setspace,geometry}
+
+\geometry{margin=1in}
+
+\definecolor{darkblue}{rgb}{0.1,0,0.5}
+\usepackage[hypertexnames=false,linktocpage=true,colorlinks,linkcolor=darkblue,anchorcolor=green,citecolor=darkblue]{hyperref}
+
+\usepackage{thmtools}
+\usepackage[noabbrev,capitalise]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{claim}[theorem]{Claim}
+
+\theoremstyle{remark}
+\newtheorem{example}[theorem]{Example}
+\AtEndEnvironment{example}{\hfill$\blacktriangleleft$}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{remark*}{Remark}
+\AtEndEnvironment{remark}{\hfill$\blacktriangleleft$}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\numberwithin{equation}{section}
+
+\input{macros.tex}
+
+\title[Correspondences in computational and dynamical complexity I]{Correspondences in computational and dynamical complexity I: finite telic problems}
+\author{Samuel Everett}
+\address{University of Chicago}
+\email{\href{mailto:same@uchicago.edu}{same@uchicago.edu}}
+\date{}
+
+\begin{document}
+
+\begin{abstract}We begin the development of a method for studying dynamical systems using concepts from computational complexity theory. We associate families of decision problems, which formalize finite-time reachability questions, to certain dynamical systems. Under explicit hypotheses on a finite partition and the target sets, we bound the exponential growth rate of the runtime of a decider by the topological entropy of the system. In particular, an exponential lower bound implies positive topological entropy. For efficiently discretizable piecewise monotone interval maps, it suffices to determine in polynomial time which branch contains a given iterate. If such a map is Lipschitz with entropy $h>0$, its problems are precisely the unary languages verifiable in polynomial time with certificates of at most $\min\{h,1\}n+O(\log n)$ bits. We also construct a zero-entropy analytic Morse--Smale surface diffeomorphism equivalent to the tent map under polynomial-time reductions.\end{abstract}
+
+\maketitle
+\tableofcontents
+%\pagebreak
+
+\setstretch{1.06}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The aim of the three papers composing this work is to develop a method for studying dynamical systems using ideas from computational complexity theory, and conversely.
+Our work centers around the study of a class of search and decision problems associated with dynamical systems. We are interested both in what bounds on the runtime of algorithms solving these problems imply about the dynamics, and in how the structure of a dynamical system restricts the complexity of its associated problems.
+The present paper as well as the third \cite{everett3} in the collection focus on the former direction, while the second paper \cite{everett2} studies the latter direction. The three papers of this work can be read in any order.
+
+Suppose, for instance, that every orbit of a dynamical system, with one exception, converges to the same fixed point. How difficult can it be to decide whether any one of a given collection of points will lie in a prescribed set after $n$ iterations? We shall see that all the reachability problems we consider for the tent map can arise in an arbitrarily small neighborhood of such a fixed point.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Overview of the main results of this paper}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+The main results of this paper require certain terminology which we introduce informally now, postponing the formal definitions for the next sections.
+
+Let the pair $(X, T)$ denote a dynamical system, where $X$ is the state space as in \cref{secPreliminaries} and $T:X\rightarrow X$ is a transformation. By a \emph{topological dynamical system} we mean that $X$ is compact and connected, and that $T$ is continuous.
+We shall say $(X, T)$ is \emph{efficiently discretizable} (\cref{defDynDisc}) if there exists a polynomial-time Turing machine that, given a discretized initial point and positive integers $k$ and $r$ encoded in unary, computes the $k$th iterate rounded to precision $r$.
+For a bijection we say the system is \emph{efficiently discretizable with inverse} if, in addition, the rounded map and its rounded inverse give polynomial-time computable, mutually inverse permutations of each grid (\cref{defFuncDisc2}).
+For examples of efficient discretizations we consider the tent map, the doubling map of the circle, and rigid circle rotations by algebraic numbers in \cref{secDiscretization}.
+
+Recall that a \emph{decision problem} in computational complexity theory is a computational task that asks for a yes-or-no answer about whether a given input satisfies a specified property. A Turing machine \emph{decides} or \emph{solves} a decision problem if it accepts positive instances and rejects negative instances.
+We now give an informal description of \emph{telic problems},\footnote{The word \emph{telic} comes from the Greek word ``telos" for end/goal, or ``reaching a goal," which aptly characterizes the problems considered in this paper as a class of reachability problem.} the central decision problem considered in this paper (\cref{deftelic}).
+Fix an efficiently discretizable dynamical system $(X, T)$.
+For each $n\geq 1$ fix a target set $B^{(n)}\subseteq X$ and a map $g^{(n)}$ assigning initial points to the points of the grid $I_n^d=\{j/2^n:0\leq j\leq 2^n\}^d$. We require that one can both compute $g^{(n)}(s)$ and search for an initial point in a given rational rectangle in polynomial time (\cref{defFeasibleQuery}). A \emph{telic problem coming from $(X,T)$} asks, on input $1^n$, whether there is an $s\in I_n^d$ for which the $n$th iterate of the assigned initial point belongs to $B^{(n)}$ at the prescribed precision. We say a telic problem is \emph{easy} or \emph{tractable} if there exists a polynomial-time Turing machine that decides it. We shall say the telic problem is \emph{hard} or \emph{intractable} otherwise.
+
+Brute force decides any telic problem in time $2^{O(n)}$. To obtain a better bound we consider a finite partition of $X$ and the itineraries of the initial points with respect to this partition. We state the result informally here.
+
+\begin{theorem}[\cref{thm:entropyHardness}]\label{thm:entropyHardness1}
+Let $(X,T)$ be an efficiently discretizable topological dynamical system. Suppose that the sets of points with a prescribed itinerary have subexponential multiplicity, and that we can compute these sets and their intersections with preimages of rectangles on the grid as in \cref{thm:entropyHardness}. Then each telic problem with targets as in that theorem admits a decider with runtime $t(n)$ satisfying
+\[
+\limsup_{n\to\infty}\frac{1}{n}\log t(n)\leq h(T).
+\]
+In particular, if every decider for such a problem runs in time $2^{\Omega(n)}$, then $T$ has positive topological entropy.
+\end{theorem}
+
+Under these hypotheses, zero entropy gives a decider running in time $2^{o(n)}$. In \cref{corIntervalEntropy} we verify the hypotheses for piecewise monotone maps of $I=[0,1]$ for which we can determine in polynomial time the interval of monotonicity containing a given iterate. The proof proceeds by binary search on each interval of initial points with a common itinerary.
+In \cref{exTentEntropy} we give a telic problem on $I$ which is hard if $\ccE\neq\textsf{NE}$ and for which \cref{thm:entropyHardness} gives a decider running in time $2^{n/2+o(n)}$.
+
+How much information suffices to verify a positive answer? Given the itinerary of a point reaching the target, we need only search one interval. Conversely, the choice among intervals mapping across a common target can encode a certificate. In this way the topological entropy acquires an interpretation in terms of the length of certificates. Let $\cV_\alpha$ denote the unary languages verifiable in polynomial time with certificates of at most $\alpha n+O(\log n)$ bits on input $1^n$.
+
+\begin{theorem}[\cref{thmIntervalCertificates}]\label{thmIntervalCertificatesIntro}
+Let $T:I\to I$ be Lipschitz, piecewise monotone and efficiently discretizable, with $h(T)>0$. Suppose we can determine in polynomial time which branch contains a given iterate, as in \cref{corIntervalEntropy}. Then
+\[
+\ccTELIC_{(I,T)}=\cV_{\min\{h(T),1\}}.
+\]
+\end{theorem}
+
+One fixed target interval suffices. The cutoff at one bit per iterate comes from the $2^n+1$ available initial labels. Thus two such maps of equal entropy give exactly the same languages, without any assumption of conjugacy. If we allow polynomial-time reductions, every such map is equivalent to the tent map and admits a hard problem if and only if $\ccE\ne\textsf{NE}$ (\cref{corIntervalDegree}). Keeping track of the time horizon instead gives a scaling law. The supremum of the optimal exponential runtime rates is $\min\{h(T),1\}$ times that of the tent map (\cref{corEntropyScaling}).
+
+How much of state space is needed to pose a hard telic problem? We say a set \emph{contains} a telic problem if it contains the initial points and targets at their respective precisions (\cref{defContainment}). If every neighborhood of a point contains a hard problem, the point must be nonwandering (\cref{thmLocal}). Indeed, a hard problem has positive instances of arbitrarily large length. By posing the problem in a smaller neighborhood we thus obtain a return to the given neighborhood, even allowing for rounding.
+
+\begin{theorem}[\cref{thmLocal}]\label{thmLocalIntro}
+Let $T:I\to I$ be Lipschitz, efficiently discretizable and topologically transitive. Every nonempty open interval contains a telic problem to which all telic problems, including those of other systems, are polynomial-time reducible.
+\end{theorem}
+
+Thus if $\ccE\ne\textsf{NE}$, every nonempty open interval contains a hard problem. We return to the example suggested at the beginning of the introduction.
+
+\begin{theorem}[\cref{thmMorseSmale}]\label{thmMorseSmaleIntro}
+There is an efficiently discretizable real-analytic Morse--Smale diffeomorphism of an ellipsoid with zero entropy and just two nonwandering points, a source and a sink. Every neighborhood of either contains realizations of all languages in $\cV_1$. Every other point has a neighborhood in which all contained telic languages are finite.
+\end{theorem}
+
+It is of interest to compare the two ways in which we realize the same decision problem. Suppose for simplicity that the certificates are strings of $n$ bits. The $n$th iterate of the tent map carries each of $2^n$ intervals onto $I$. Thus we may assign an interval to each certificate and choose a point in it which reaches the target if and only if the certificate is accepted.
+
+How do we accomplish the same thing near a sink? We arrange the initial points along a curve, moving each slightly to one side or the other according to whether the corresponding certificate is accepted. The points rotate as they approach the sink. We choose the curve so that after $n$ iterations the points on one side lie in a fixed target and those on the other side lie outside it. Thus even as the points approach one another we can distinguish the two cases, since the precision with which we observe them increases with $n$.
+
+In particular, all telic problems of all efficiently discretizable Morse--Smale systems are easy if and only if $\ccE=\textsf{NE}$ (\cref{corMorseSmale}). If $\ccE\ne\textsf{NE}$, the source and the sink are the only points of this example whose every neighborhood contains a hard problem. For the tent map every point has this property (\cref{corLocalHardness}).
+
+We also study the effect of a change of coordinates on the complexity of solving telic problems.
+
+\begin{theorem}[\cref{thmConjugacyHardness}]\label{thmConjugacyHardness1}
+Let $X \subset \RR$ be a closed interval with dyadic endpoints, and let $(X, T)$ and $(X, S)$ be two efficiently discretizable dynamical systems.
+Suppose $\varphi:X\rightarrow X$ is a conjugacy of the two systems that is efficiently discretizable with inverse.
+Then $(X, T)$ admits a hard telic problem if and only if $(X, S)$ admits a hard telic problem.
+\end{theorem}
+
+We may classify efficiently discretizable dynamical systems by introducing \emph{reductions} between them. We say $(X,T)$ \emph{reduces} to $(Y,S)$, written $(X,T)\leq_p(Y,S)$, if every telic problem coming from $(X,T)$ is Karp reducible to some telic problem coming from $(Y,S)$. This gives a preorder. If each system reduces to the other we say they are \emph{Turing equivalent} and write $(X,T)\sim_p(Y,S)$.
+
+The tent map and the Morse--Smale system of \cref{thmMorseSmaleIntro} are Turing equivalent (\cref{corMorseSmale}). Thus a classification of dynamical systems by way of their associated telic problems brings together systems whose orbits behave quite differently. In particular, we may ask how much of the difficulty of a given problem is due to the separation of nearby orbits, and how much to the way in which the initial points and target are situated in state space.
+
+The computational tractability of telic problems is an invariant of Turing equivalence. A central question is whether there are also dynamical invariants.
+
+\begin{problem}\label{probMain}
+If $(X, T)$ and $(Y, S)$ are efficiently discretizable dynamical systems, and $(X, T) \sim_p (Y, S)$, does this imply $(X, T)$ and $(Y, S)$ share certain nontrivial dynamical properties?
+\end{problem}
+
+In \cref{propReductionEntropy} we consider this question for the tent map and the identity on $I$. In \cref{exEntropyInvariant} we give two Turing equivalent systems on $I^2$, one with positive entropy and one with zero entropy. In \cite{everett2} we begin a line of inquiry toward understanding this problem.
+
+This problem is also closely related to the existence of \emph{pseudorandom dynamical systems}. We say an efficiently discretizable dynamical system is \emph{pseudorandom} if it admits an intractable telic problem.
+We show that such a system exists if and only if $\ccE\neq\textsf{NE}$ (\cref{propExistence}). The question of hardness on average arises separately in connection with one-way functions.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Historical context and motivation}\label{secBackground}
+
+Our work adds to what has in effect been a decades-long program to bridge all areas of dynamical systems and the theory of computation.
+Perhaps the spirit of our papers is most closely related to work of Freedman on topological aspects of computational complexity \cite{freedman1998topological}, and in particular on the consequences of complexity theoretic assumptions in three-dimensional topology \cite{freedman2009complexity}.
+We also mention the work of Nabutovsky and Weinberger on the undecidability of the triviality problem for multidimensional knots \cite{nabutovsky1996algorithmic}, and of Weinberger on the geometry of moduli spaces \cite{weinberger2020computers}.
+
+Many of the most successful connections between dynamics and the theory of computation have been made in an impressive literature linking computability theory and dynamics.
+In contrast, there has been less development between complexity theory and dynamical systems; although there has been more activity in this area recently (see below).
+
+Indeed, historically emphasis has been placed on applying tools from computability theory and algorithmic randomness to dynamical systems, specifically computable analysis \cite{weihrauch2012computable} and Kolmogorov complexity \cite{li2008introduction}.
+For instance, algorithmic complexity has been used in the study of chaos \cite{crisanti1994applying}, physical entropy \cite{zurek1989algorithmic}, and macroscopic irreversibility \cite{hiura2019microscopic}.
+There are undecidability results in classical mechanics \cite{da1991undecidability} and for Hopf bifurcations \cite{da1994undecidable}.
+Other work concerns computability in hyperbolic systems \cite{gracca2012computability}, the effect of robustness on computability \cite{gracca2024robust}, and the computation of geometric Lorenz attractors \cite{gracca2018computing}.
+Braverman and Yampolsky constructed noncomputable Julia sets \cite{braverman2006non}, including locally connected examples \cite{braverman2009constructing}. For a more complete treatment see \cite{braverman2009computability}.
+
+Of particular relevance here, Hochman and Meyerovitch \cite{hochman2010characterization} showed that for $d\geq 2$ the topological entropies of $\ZZ^d$ shifts of finite type are precisely the nonnegative limits of computable nonincreasing sequences of rational numbers.
+Chazottes and Hochman \cite{chazottes2010zero} used a construction of shifts of finite type from computable sequences of sets of words to give examples of finite-range interactions in dimension $d\geq 3$ for which the Gibbs measures fail to converge as the temperature tends to zero.
+Gayral, Sablik and Taati \cite{gayral2025characterisation} subsequently gave a computability theoretic characterization of the sets of ground states of uniformly chaotic finite-range lattice models.
+
+This relates in part to the development of a separate line of inquiry treating dynamical systems as computers, appealing to the notion that movement and computation are two sides of the same coin.
+
+The genesis of the latter field is attributed to Moore \cite{moore1990unpredictability}, who studied undecidability of orbit prediction by way of generalized shifts \cite{moore1991generalized}.
+Koiran and Moore \cite{koiran1999closed} studied simulation of Turing machines by analytic maps. Related questions have been considered for perturbed systems \cite{bournez2013computation} and classical billiards \cite{miranda2025classical}.
+Conversely, K\r{u}rka studied Turing machines as dynamical systems \cite{kuurka1997topological}, as well as equicontinuity and attractors in cellular automata \cite{kuurka1997languages}. See \cite{kuurka2001topological} for a survey of the latter subject.
+
+Of particular interest is the question of universal computation in fluid flows, motivated in part by Tao's proposed approach to blow-up for the Navier-Stokes equations. See his work on blow-up for an averaged equation \cite{tao2016finite}, universality in potential well dynamics \cite{tao2017universality}, and the incompressible Euler equation on compact manifolds \cite{TaoDCDS}.
+Cardona, Miranda, Peralta-Salas and Presas constructed Turing complete Euler flows in dimension three \cite{cardona2021constructing} and studied the role of Reeb embeddings in such constructions \cite{cardona2023universality}.
+Related work concerns Turing universality of the Euler equations \cite{cardona2022turing}, computability of Beltrami fields \cite{cardona2023computability}, and computation with advice \cite{cardona2024hydrodynamic}. For an account of the fluid computer see \cite{cardona2024towards}.
+Further in this direction, in \cite{gonzalez2025topological} the authors showed that any computable function can be represented by means of a flow on a bordism between two discs. We refer the reader to \cite{gonzalez2025universality} for a recent survey in this area.
+
+In contrast, less emphasis has been placed on developing connections between computational complexity theory and dynamical systems, and results to this end are more wide-ranging.
+Broadly, the majority of the literature connecting the two areas in some way may be roughly classified as follows.
+\begin{enumerate}
+\item Work studying the computational complexity of problems coming from a restricted class of dynamical systems. Examples include the prediction problem for coupled automata \cite{buss1990predictability}, and the predecessor existence \cite{barrett2007predecessor} and reachability \cite{barrett2006complexity} problems for finite discrete systems.
+For cellular automata there is also work on $\mu$-limit sets \cite{boyer2015mu} and on the limit measures of a random initial configuration \cite{de2018characterization}.
+In the continuous setting we mention the computation of limit cycles \cite{papadimitriou2016computational}, attractors in the real quadratic family \cite{rojas2019computational}, Siegel Julia sets \cite{binder2006computational}, and the Feigenbaum Julia set \cite{dudko2016poly}.
+\item Work introducing measures of the complexity of a dynamical system. Examples include statistical complexity \cite{crutchfield1989inferring} and thermodynamic depth \cite{lloyd1988complexity}. Other approaches concern forecasting \cite{grassberger2005complexity}, predictability \cite{cecconi2003complexity}, and the variability of predictability \cite{stoop2004complexity}. See also the discussion of chaos and ergodic theory in \cite{eckmann1985ergodic} and of symbolic dynamics in \cite{dufort1997dynamics}.
+\item Work studying how a dynamical system, acting as a computer, may solve a decision problem. See, for instance, work on the complexity of continuous time computation \cite{PhysRevLett.83.1463}, the characterization of polynomial time by polynomial differential equations \cite{bournez2017polynomial}, and the formalism of computational dynamical systems \cite{cotler2024computational}.
+Ercsey-Ravasz and Toroczkai studied transient chaos in an analog algorithm for constraint satisfaction \cite{ercsey2011optimization} and applied this approach to Sudoku \cite{sudoku2012chaos}. Bruera et al.\ \cite{bruera2024topological} studied the topological entropy of Turing complete systems.
+\end{enumerate}
+
+There has also been considerable success in applying techniques of statistical mechanics to computational complexity \cite{percus2006computational}, in particular in the study of phase transitions in counting problems \cite{galanis2014phase}. Conversely, one may ask about the complexity of problems in statistical physics \cite{welsh1990computational}. See \cite{gogioso2014aspects} for further discussion.
+The thermodynamics of computation \cite{bennett1982thermodynamics} has more recently been studied by way of stochastic thermodynamics \cite{wolpert2019stochastic}, for instance for Turing machines \cite{PhysRevResearch.2.033312} and finite automata \cite{ouldridge2023thermodynamics}. Related questions concern the entropy production of automata recognizing the same language \cite{kardecs2022inclusive} and stochastic computation times \cite{manzano2024thermodynamics}. For a survey of open questions see \cite{wolpert2024stochastic}.
+More generally we mention work on space-bounded computation in closed systems \cite{braverman2015space}, the foundations of physics \cite{kreinovich2006towards}, and the complexity of the string theory landscape \cite{denef2007computational} and its cosmological implications \cite{denef2018computational}.
+
+The relationship between degrees of computational feasibility and dynamical complexity has long been discussed and pursued (see e.g.\ discussion and questions posed in \cite{bournez2013computability}, and \cite{yampolsky2021towards} for a nice survey of concepts in this area). This question in part motivates the program pursued by the present collection of papers.
+
+Our approach spans points (1) and (2) above.
+Similar to literature studying the computational complexity of deciding certain problems coming from a dynamical system such as a ``state prediction" or ``reachability problems," we derive a natural class of decision problems coming from dynamical systems.
+We define the problems for general efficiently discretizable systems and give hypotheses under which we can relate their complexity to the dynamics.
+Rather, we emphasize the development of a bidirectional relationship between the fields by showing
+\begin{enumerate}
+\item how complexity theoretic machinery---namely reductions and an ability to prove lower bounds---provide new techniques for studying and classifying dynamical systems, and
+\item how dynamical systems exhibiting certain behaviors impose structure on the algorithms solving decision problems derivable from the dynamics, thereby providing footholds for the application of existing classifications of dynamical systems to be leveraged in computational complexity theory.
+\end{enumerate}
+
+There has been literature pursuing programs similar to the spirit of ours. In particular, a nice recent paper of Rojas and Sablik \cite{rojas2025algorithmic} shows deep connections between aspects of computable analysis and dynamical systems, giving a general framework for classifying dynamical systems on the basis of the computational tractability of computing approximations to their attractors. Although the essential idea we employ is similar in spirit to that of Rojas and Sablik, our techniques and results are quite distinct.
+
+In addition, there has been work pursuing a somewhat related aim in the restricted setting of cellular automata and sequential dynamical systems. Sutner studied the complexity of cellular automata \cite{SutnerComplexityOfCA}, including the finite case \cite{sutner1995computational}, and proposed a computational classification in \cite{sutner2012computational}.
+Other work concerns cryptographic constructions by cellular automata \cite{applebaum2010cryptography} and synchronous systems on directed graphs \cite{ogihara2017computational}, in particular on directed acyclic graphs \cite{rosenkrantz2024synchronous}.
+However, this is largely attributed to the discrete nature of cellular automata and sequential dynamical systems, which are amenable to study in the classical complexity setting.
+What is lost in this restriction is the rich theory concerning dynamical systems over continuous domains.
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Structure of the work}
+This is the first of three papers seeking to develop a theory bridging components of computational complexity with dynamical systems. The papers are divided on the basis of the model of computation they work with and the field they emphasize. The present paper deals with the Turing model and emphasizes applications in dynamical systems. The second part \cite{everett2} deals with algebraic models of computation and deals with complexity theoretic issues. The third paper \cite{everett3} works with underlying ideas similar to the present paper and focuses on applications in dynamical systems as well. However, the model of computation is entirely distinct, and breaks free from the difficulties attributed to working in a Boolean framework, thereby providing results of a different nature.
+
+This paper is organized as follows. After a preliminaries section, in \cref{secDiscretization} we develop the crucial notion of efficiently discretizable dynamical systems.
+\cref{secTelic} introduces telic problems in full generality for the Turing model of computation, and gives basic structural results.
+\cref{secClassification} concerns orbit structure and computational complexity, and contains the proofs of \cref{thm:entropyHardness1,thmIntervalCertificatesIntro,thmLocalIntro,thmMorseSmaleIntro}.
+Finally, \cref{secProblems} offers concluding remarks and open problems.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Acknowledgements}
+I would like to thank David Cash for the conversations and support throughout the rather long development of this project.
+I would also like to thank Jordan Cotler for the feedback on the ideas of this paper, and Sam Freedman for input on the exposition of the paper.
+Finally, I would like to thank Nicolai Haydn for providing feedback during the early stages of this project that helped shape its direction.
+
+The author is partially supported by the National Science Foundation Graduate Research Fellowship Program under Grant No. 2140001.
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Preliminaries}\label{secPreliminaries}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+We provide a minimal review of the concepts necessary for the development of this paper, and set notation. Because this paper is intended for a cross-disciplinary audience, we give many basic notions that may be skipped by the expert. For a more complete review of the basics of computational complexity theory see \cite{arora2009computational} or \cite{papadimitriou}. For background on stability and chaos we suggest \cite{robinson1998dynamical}, for an introduction to dynamical systems \cite{brin2002introduction}, and for ergodic theory \cite{walters2000introduction}.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Dynamical systems background}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+For the purpose of this paper a \emph{dynamical system}, or simply a \emph{system}, is a pair $(X, T)$ where $X$ is infinite and $T:X \rightarrow X$ is a transformation. Unless otherwise specified, $X\subseteq \RR^m$ carries the subspace topology induced by the Euclidean metric $\rho$. In the examples on the circle we take $S^1=\RR/\ZZ$ with representatives in $[0,1)$ and metric $\rho(x,y)=\min_{j\in\ZZ}|x-y-j|$. We use one coordinate in this case. Define the iterates $T^n:X \rightarrow X$ for every nonnegative integer $n$ to be the $n$-fold composition of $T$; if $T$ is invertible $n$ may be negative as well.
+When we say $(X, T)$ is a \emph{topological dynamical system} (suppressing notation of the topology), we mean $X$ is compact and connected, and $T$ is continuous. If $T$ is also invertible it is taken to be a homeomorphism.
+When we say $(X, T)$ is just a \emph{dynamical system} we mean $X$ need not be compact or connected and $T$ need not be continuous.
+
+We now give a number of basic definitions in dynamics needed for this paper.
+A subset $A \subseteq X$ is said to be \emph{invariant} if $T(A) = A$, and \emph{forward invariant} if $T(A) \subseteq A$. A point $x \in X$ is said to be \emph{periodic} if there exists an integer $n \geq 1$ such that $T^n(x) = x$.
+Two continuous maps $T:X \rightarrow X$ and $S:Y \rightarrow Y$ are said to be \emph{topologically conjugate}, or just \emph{conjugate}, if there exists a homeomorphism $h:X \rightarrow Y$ such that $h\circ T = S \circ h$. We say $h$ is a \emph{topological semi-conjugacy} from $T$ to $S$ provided $h$ is continuous, onto, and $h\circ T = S \circ h$; $S$ is then said to be a \emph{factor} of $T$.
+
+A map $T:X \rightarrow X$ is \emph{topologically transitive} on an invariant set $Y$ provided the forward orbit of some point $p$ is dense in $Y$. If $Y$ is compact without isolated points and $T|_Y$ is continuous, then by the Birkhoff transitivity theorem \cite[Theorem~1.16]{grosse2011linear} this is equivalent to the following condition. Given any two nonempty open sets $U$ and $V$ in $Y$, there is a positive integer $n$ such that $T^n(U) \cap V \neq \emptyset$.
+
+Finally, we recall the definition of the topological entropy of a system. We give the definition of Bowen \cite{bowen1971entropy} and Dinaburg \cite{dinaburg1970correlation}.
+Let $X$ be a compact metric space and $T:X\rightarrow X$ continuous.
+For each $n \in \NN$ define a metric $\rho_n$ by
+\[
+\rho_n(x, y) = \max\{\rho(T^i(x),T^i(y)): 0\leq i < n\} \text{ for } x, y \in X.
+\]
+For $\varepsilon > 0$ and $n \geq 1$, two points $x, y \in X$ are said to be $\varepsilon$-close with respect to metric $\rho_n$ if their first $n$ iterates are $\varepsilon$-close.
+We shall say $E \subset X$ is $(n, \varepsilon)$-separated if each pair of distinct points of $E$ is at least $\varepsilon$ apart in the metric $\rho_n$. Let $N(n,\varepsilon)$ denote the maximum cardinality of an $(n,\varepsilon)$-separated set.
+Taking logarithms to base $2$, the topological entropy is defined as
+\[
+h(T) = \lim_{\varepsilon\rightarrow 0}\left(\limsup_{n\rightarrow \infty}\frac{1}{n} \log N(n,\varepsilon)\right) \geq 0.
+\]
+The topological entropy can be interpreted as a measure of the amount of randomness in a system. We refer the computer scientist demanding more intuition to e.g.\ \cite{walters2000introduction}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Computational complexity background and notation}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+We identify a nonnegative integer $n$ with its binary expansion without leading zeros, taking $0$ to be encoded by a single zero. Let $1^n$ denote the unary encoding of $n$ as a string of $n$ ones.
+Write $\{0,1\}^*$ for the collection of all finite binary strings, and $\{1\}^*$ for the collection of all finite unary strings. We let $|s|$ denote the length of a binary string $s$, so that $|n|$ is the length of the binary expansion of $n$.
+
+For a rational number $x=p/q$ in lowest terms with $q>0$, let $\langle x\rangle$ consist of a sign bit ($1$ if $p<0$ and $0$ otherwise), followed by the binary expansions of the absolute value of $p$ and of $q$, each string $s$ prefixed by $1^{|s|}0$. More generally, $\langle\cdot\rangle$ denotes the binary encoding of an object. We specify the encoding used for dyadic rationals in \cref{secDiscretization}.
+
+Informally, a \emph{Turing machine} is a system with a collection of rules dictating how one configuration of the system is to be carried over to another configuration.
+
+\begin{definition}
+A \emph{Turing machine $\ccM$} is described by a tuple $(\Gamma, Q, \delta)$, where $\Gamma$ is a finite set of symbols $\ccM$'s tape can contain, with designated ``blank" and ``start" symbols. $Q$ is a finite set of states $\ccM$ can be in, with designated starting state $q_{start}$, and halting states $q_{accept}$ and $q_{reject}$. The transition function \[\delta:Q \times \Gamma \rightarrow Q \times \Gamma \times \{L, S, R\}\] describes the rules $\ccM$ uses in performing each step of the computation. It is useful to consider the transition function as a \emph{finite} table that establishes a correspondence between what the input symbol, work tape symbol, and current state is, with the next action.
+\end{definition}
+
+Turing machines so defined are also called \emph{deterministic Turing machines.}
+On input $x$, $\ccM$ \emph{accepts} if it enters $q_{accept}$, \emph{rejects} if it enters $q_{reject}$, and \emph{loops} if it never enters either halting state.
+The collection of strings that a Turing machine $\ccM$ accepts is the \emph{language of $\ccM$}, denoted $L_\ccM$. A Turing machine that halts on every input, thereby rejecting or accepting every input string, is called a \emph{decider}. A language (a set of strings) is said to be \emph{decidable} or \emph{computable} if some Turing machine decides it --- the input strings the Turing machine accepts are precisely those in the language. A \emph{decision problem} is a computational task that asks for a simple yes-or-no answer about whether a given input satisfies a specified property, and hence can be identified with a language $L \subseteq \{0,1\}^*$ that is precisely the set of strings a decider accepts.
+
+A Turing machine $\ccM_f$ \emph{computes} a partial function $f$ if for all inputs $x$ on which $f$ is defined, $\ccM_f(\langle x\rangle)$ halts with $\langle f(x)\rangle$ on its output tape. A sequence of functions $\{f_n\}_{n=1}^\infty$ is \emph{uniformly computable} if there is a Turing machine $\ccM$ that on any input $\langle n, x\rangle$ halts with $f_n(x)$ on its output tape.
+
+The \emph{runtime} of $\ccM$ on input $x$ is the number of steps taken before halting, and is infinite if $\ccM$ loops. Its runtime on inputs of length $n$ is the maximum of these values over all $x$ of length $n$.
+We call a function $q:\NN\rightarrow \NN$ \emph{time constructible} if $q(n) \geq n$ and there is a Turing machine that, on each input $x$ of length $n$, writes the binary expansion of $q(n)$ in at most $q(n)$ steps.
+
+\begin{definition}
+Let $\ccM$ be a Turing machine, $f:\{0, 1\}^* \rightarrow \{0, 1\}^*$ and take $q:\NN \rightarrow \NN$ to be time constructible. We say that $\ccM$ \emph{computes $f$ in $q$-time} if on every input $x$ it outputs $f(x)$ in at most $q(|x|)$ steps.
+\end{definition}
+
+The set $\textsf{DTIME}(q(n))$ for time constructible $q:\mathbb{N}\rightarrow \mathbb{N}$, is the class of problems solvable by a (deterministic) Turing machine in time $O(q(n))$.
+Efficient computation is equated with polynomial running time. The complexity class $\ccP$ is defined to be $\textsf{P} = \cup_{c \geq 1} \textsf{DTIME}(n^c)$.
+
+The complexity class $\ccNP$ is the class of problems with \textit{efficiently verifiable solutions}. 
+That is, a language (decision problem) $L \subseteq \{0, 1\}^*$ is in $\ccNP$ if there exists a polynomial $p:\NN\rightarrow \NN$ and a polynomial time Turing machine $\ccN$ called the \emph{verifier} for $L$, such that for every $x \in \{0, 1\}^*$, 
+\[
+x \in L \iff \exists u \in \{0, 1\}^{p(|x|)} \text{ s.t. } \ccN(x, u) = 1 \text{ (accepts).}
+\]
+If $x \in L$ and $u \in \{0, 1\}^{p(|x|)}$ satisfy $\ccN(x, u) = 1$, then we call $u$ a \emph{certificate} for $x$ with respect to the language $L$ and machine $\ccN$.
+
+Let $A$ and $B$ be decision problems (languages). A \emph{polynomial-time many-one reduction} or \emph{Karp reduction} from $A$ to $B$ is a polynomial-time algorithm transforming instances $x$ of $A$ into instances $f(x)$ of $B$, such that $x \in A \iff f(x) \in B$. If such a function exists we write $A \leq_p B$. A problem $A$ in $\ccNP$ is $\ccNP$-complete if every problem in $\ccNP$ is Karp reducible to $A$.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Discretizing dynamical systems}\label{secDiscretization}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+This section deals with the basic issues involved in discretizing dynamical systems with continuous state-spaces. We comment that although it may appear most natural to use an algebraic model of computation or Blum-Shub-Smale machines that handle real numbers directly, even in these settings we quickly run into issues of function approximation, so little is lost by remaining in the Turing model.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Notation}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Let $\DD$ denote the set of \emph{dyadic rational numbers}; that is, the numbers with finite binary expansion so that $y \in \DD$ has form $y = p/2^q$ for some integers $p$ and $q \geq 0$. The binary expansion of a dyadic rational is its natural finite representation. More precisely, let $s_0, s_1,\dots,s_u, t_1,\dots,t_v$ be bits in $\{0,1\}$. Then the string $s_us_{u-1}\cdots s_0.t_1t_2\cdots t_v$ is the (nonnegative) dyadic rational number
+\[
+y = \sum_{i=0}^u s_i \cdot 2^i + \sum_{j=1}^v t_j\cdot 2^{-j}.
+\]
+For negative numbers we precede the expansion of the absolute value by a minus sign.
+The same dyadic rational can be written as a fraction in infinitely many ways since $p/2^q=(2^j p)/2^{q+j}$ for every $j\geq 0$. We write $\langle y\rangle$ for the shortest finite binary expansion of $y$, omitting redundant leading zeros in the integer part and trailing zeros in the fractional part.
+When a precision $r$ is specified we retain exactly $r$ bits to the right of the binary point, appending zeros if necessary. For such a string $s$ we write $\precision(s)=r$. Put $\DD_r=\{m\cdot 2^{-r}:m\in\ZZ\}$.
+
+The choice of using the set $\DD$ rather than $\QQ$ comes from the fact that $\DD$ is \emph{uniformly} dense in $\RR$ in the sense that for any integer $r>0$, dyadic rationals of precision $r$ are uniformly distributed on the real line. This is helpful in developing the following definitions.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Discretizing state space}
+
+Many canonical dynamical systems have positive Lyapunov exponents.
+This diminishes our ability to accurately iterate dynamical systems in a classical (finite) model of computation with fixed precision, where round-off errors lead to exponential decay in the information of a points location in state space. This makes accurate long-term simulation of such systems difficult or impossible (this is a well studied area, with some positive results \cite{gora1988computers}).
+
+In this paper, however, we are only concerned with asymptotics. As a consequence, we do not fix the precision but instead allow it to be sent to infinity with the number of iterations of the dynamical system. This enables accurate simulation of systems with positive Lyapunov exponents.
+Our approach toward discretizing dynamical systems is novel (to the best of our knowledge), but should feel relatively standard. Indeed, it is close in spirit to the ``bit-model" of computation \cite{braverman2006computing}, and also reflects aspects of methods by Blank \cite{blank1997discreteness} and Ko \cite{ko2012complexity}, as well as Galatolo in \cite{galatolo2003complexity}, who studies systems that are of a similar spirit to efficiently discretizable systems, albeit in a setting forgoing any notion of efficient computation.
+
+For $t\in\RR$, let $\ccD_r(t)$ be the nearest point of $\DD_r$ to $t$, taking the point $j/2^r$ with $j$ even in case of a tie. On $\RR^d$ we apply $\ccD_r$ in each coordinate, so that
+\[
+\|x-\ccD_r(x)\|_2\leq \sqrt{d}\,2^{-r-1}.
+\]
+The \emph{$r$-discretization} of $X\subseteq\RR^d$ is $X_r=\ccD_r(X)$, and for $A\subseteq X$ we put $A_r=\ccD_r(A)$. In particular, if $I=[0,1]$, then $I_r=\{j/2^r:0\leq j\leq 2^r\}$.
+On $S^1$ we round a representative and reduce the result modulo $1$. Since $\ccD_r(t+1)=\ccD_r(t)+1$ for $r\geq 1$, this is independent of the representative and $(S^1)_r=I_r\setminus\{1\}$. A closed arc is the image of an interval $[a,b]$ with $a\leq b\leq a+1$. Its discretization consists of the consecutive grid points from $\ccD_r(a)$ through $\ccD_r(b)$ on the real line, reduced modulo $1$.
+
+We say $X$ is \emph{efficiently discretizable} if, given $1^r$ and $x\in\DD_r^d$, membership of $x$ in $X_r$ can be decided in time polynomial in $r+|\langle x\rangle|$.
+
+We say a space $X$ \emph{contains its $r$-discretizations} if $X_r \subseteq X$ for every $r \in \NN$. And, whenever we subscript a space $X$ with an integer, we mean the discretization at a precision by that integer.
+
+\begin{remark}
+Rounding a rational number to precision $r$ takes time polynomial in $r$ and the length of its encoding. We make no such assertion for arbitrary real inputs. Given a real number by a sequence of dyadic rationals $q_j$ with $|q_j-x|\leq 2^{-j}$, one obtains an approximation to $x$ by reading $q_r$, but this need not determine on which side of a rounding threshold $x$ lies.
+
+For closed $X\subseteq\RR^d$ this definition is related to effective closedness in computable analysis \cite{weihrauch2012computable}. Indeed, if membership in $X_r$ is uniformly decidable, we can enumerate the open rational boxes whose closures meet only rounding cells with centers outside $X_r$ for some $r$. Their union is $\RR^d\setminus X$, since every point outside $X$ has positive distance from $X$.
+\end{remark}
+
+Before moving to define the discretization of a dynamical system, we consider the discretization of a function. First, let
+\[
+X_* = \bigcup_{r=1}^\infty X_r
+\]
+denote the union of all discretizations of a state space $X$. For an input $x\in X_q$ we retain the precision $q$ in each coordinate of $\langle x\rangle$, independently of the requested output precision.
+Fix, for each such $x$ and $q$, a point $\iota_q(x)\in X$ with $\ccD_q(\iota_q(x))=x$, taking $\iota_q(x)=x$ whenever $x\in X$. We use the same representatives throughout.
+
+The following definitions are technical because it is necessary to work with Turing machines to maintain precision. Although the ideas are simple: the definitions define a function to be \emph{efficiently discretizable} if there exists a polynomial-time Turing machine capable of computing arbitrarily good approximations to it.
+
+\begin{definition}\label{defFuncDisc}
+Let $X$ and $Y$ be efficiently discretizable spaces. We say a function $f:X\rightarrow Y$ is \emph{efficiently discretizable} if there exists a polynomial-time algorithm $\ccM_f$, called a \emph{discretization} of $f$, such that for $x\in X_q$ and $l,q\geq 1$,
+\[
+\ccM_f(\langle x\rangle,1^l)=\ccD_l(f(\iota_q(x))).
+\]
+\end{definition}
+
+\begin{definition}\label{defFuncDisc2}
+If $f:X\rightarrow X$ is a bijection, then we shall say the function is \emph{efficiently discretizable with inverse} if there are uniformly and polynomial-time computable families of functions $\{\ccM_f^{(r)}\}_{r=1}^\infty$, $\ccM_f^{(r)}:X_r\rightarrow X_r$, and $\{\ccM_{f^{-1}}^{(r)}\}_{r=1}^\infty$, $\ccM_{f^{-1}}^{(r)}:X_r\rightarrow X_r$, such that the following hold.\footnote{For instance, a single polynomial-time machine computes $\ccM_f^{(r)}(x)$ on input $(1^r,\langle x\rangle)$ for $x\in X_r$.}
+\begin{enumerate}
+\item For all $r \geq 1$ and $x \in X_r$, $\ccM_f^{(r)}(\langle x \rangle) = \ccD_r(f(\iota_r(x)))$, and similarly for $\ccM_{f^{-1}}^{(r)}$.
+\item For all $r \geq 1$, $\ccM^{(r)}_f \circ \ccM^{(r)}_{f^{-1}} = \ccM^{(r)}_{f^{-1}} \circ \ccM^{(r)}_{f} = \Id$.
+\end{enumerate}
+Fix the notation
+\[
+f_r \coloneqq \ccM^{(r)}_f \quad \text{and}\quad  f_r^{-1} \coloneqq \ccM^{(r)}_{f^{-1}}.
+\]
+\end{definition}
+
+We now provide our approach for discretizing dynamical systems.
+
+The key idea to keep in mind throughout the development of telic problems and the following definitions is that whenever we wish to iterate the dynamics for a longer (but finite) period of time, this will be matched by an increase in the accuracy of the approximation of the state-space by considering a larger $r$ in the $r$-discretization of $X$, so that the discretized version of the dynamics accurately reflects the true dynamics with respect to the given measurement precision, over the given time period. This is the same as adding more precision to the computer whenever we wish to simulate the dynamics for a longer period of time.
+
+The following linchpin definition formalizes the concept of ``accurately" and ``efficiently" simulating a dynamical system for finite time, measured through some coarse-graining of state space (namely, an $r$-discretization).
+
+\begin{definition}\label{defDynDisc}
+Let $X$ be efficiently discretizable. We say a dynamical system $(X, T)$ is \emph{efficiently discretizable} if there exists a polynomial-time Turing machine
+\[\ccM_T:X_*\times \{1\}^* \times \{1\}^* \rightarrow X_*\]
+such that for $x\in X_q$ and $q,k,r\geq 1$,
+\[
+\ccM_T(\langle x\rangle, 1^k, 1^r)=\ccD_r(T^k(\iota_q(x))).
+\]
+We call $\ccM_T$ a \emph{discretization of $T$} and fix one such machine throughout. Set the notation
+\[
+T_r^k(x) \coloneqq \ccM_T(\langle x\rangle, 1^k, 1^r) \text{ for $x \in X_*$}.
+\]
+We say $(X,T)$ is \emph{efficiently discretizable with inverse} if it is efficiently discretizable and $T$ is a bijection satisfying \cref{defFuncDisc2}. A \emph{topological dynamical system with inverse} is an efficiently discretizable system with inverse for which $X$ is compact and connected, and $T$ is a homeomorphism.
+\end{definition}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Discretizations of dynamical systems in practice}\label{subsecMapDiscretization}
+
+Notice that in \cref{defDynDisc} we round only on the last iteration. In general $T_r^k$ need not coincide with the $k$-fold composition of $T_r^1$.
+
+For instance, let $E_2(x)=2x\bmod 1$ be the doubling map of the circle. Given $x=w/2^q\in (S^1)_q$, we have
+\[
+E_2^k(x)=\frac{2^k w\bmod 2^q}{2^q}.
+\]
+Thus it suffices to shift the binary point $k$ places, discard the integer part, and round to precision $r$ on the circle. This takes time polynomial in $q+k+r$.
+A Lipschitz bound alone does not imply efficient discretizability. For instance, a constant map of $I$ whose value is a noncomputable real number is Lipschitz.
+
+Two further examples are rigid circle rotations $R_a(x)=x+a\bmod 1$ by $a\in\AA$, where $\AA$ denotes the set of real algebraic numbers,\footnote{We specify a real algebraic number by an integer polynomial and a rational interval isolating the root in question. For algorithms for comparing real algebraic numbers see \cite{basu2006algorithms}.} and the tent map $T:I\rightarrow I$ defined by
+\[
+T(x) = \begin{cases}
+2x &\text{ if } 0\leq x\leq 1/2,\\
+2(1-x) &\text{ if } 1/2<x\leq 1.
+\end{cases}
+\]
+
+
+\begin{lemma}\label{lemEfficientDiscretization} Let $R_a:S^1\rightarrow S^1$ be a rigid rotation of the circle by an algebraic number $a \in \mathbb{A}$, and let $T:I\rightarrow I$ be the tent-map.
+\begin{itemize} 
+\item The system $(S^1, R_a)$ is efficiently discretizable.
+\item The system $(I, T)$ is efficiently discretizable.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+Let $x=w/2^q\in (S^1)_q$, and put $z=w/2^q+ka$. To compute $R_a^k(x)$ modulo $1$ it suffices to determine $m=\lfloor z\rfloor$. Fix an integer $M>|a|+1$. By binary search on the integers between $-kM$ and $kM$, we find $m$ by comparing $a$ with rationals of the form $(j-x)/k$. Similarly, to round $z-m$ to precision $r$ we compare it with the midpoints $(2j+1)/2^{r+1}$, applying the tie convention in case of equality and replacing $1$ by $0$.
+There are $O(r+\log(k+1))$ comparisons with rationals of bit length $O(q+r+\log(k+1))$. Since $a$ is fixed, each comparison takes polynomial time by first comparing with the endpoints of an isolating interval and, for a rational in its interior, evaluating the sign of the minimal polynomial there. The root is simple, so this also detects equality.
+
+For the tent map, $T(w/2^q)=2\min\{w,2^q-w\}/2^q$. In particular $T(I_q)\subseteq I_q$, so we perform $k$ iterations exactly using integers of at most $q+1$ bits, and then round to precision $r$.
+\end{proof}
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Finite telic problems}\label{secTelic}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Telic problems and first results}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+We begin with a preliminary definition concerning the assignment of initial points to the points of a grid.
+
+\begin{definition}\label{defFeasibleQuery}
+Fix an efficiently discretizable space $X$ with $\ell$ coordinates and an integer $d$, $1 \leq d \leq \ell$. Let $I_r^d$ be the $r$-discretization of the $d$-dimensional cube $[0,1]^d \subset \RR^d$.
+Let $\{g^{(i)}\}_{i=1}^\infty$ be a sequence of maps
+\[
+g^{(i)}:I^d_i\rightarrow X_{r_i} \cup \{\perp\},
+\]
+where $r_i\geq i$ and $1^{r_i}$ is computable in polynomial time from $1^i$.
+We shall say the maps satisfy the \emph{neighborhood preservation} property if for all $i \in \NN$, it holds that for every $x_0 \in I^d$ and $\varepsilon=\sqrt{d}/2^{i}$, there is a $\delta > 0$ and $y_0 \in X$ such that for all $x\in I_i^d $, $x \in \overline{B_\varepsilon(x_0)}$ if and only if $g^{(i)}(x) \in \overline{B_\delta(y_0)} \cup \{\perp\}$.
+For $x=(j_1/2^i,\ldots,j_d/2^i)\in I_i^d$, we encode $x$ by $d$ blocks of $i+1$ bits giving the numerators $0\leq j_k\leq 2^i$, with leading zeros as necessary. The extra bit allows for the endpoint $1$. Thus $|\langle x\rangle|=d\cdot(i+1)$ and, since $d$ is fixed, the index $i$ is determined by the input length.
+We shall say the sequence $\{g^{(i)}\}_{i=1}^\infty$ is \emph{feasibly queryable} if it satisfies neighborhood preservation and the following two conditions.
+\begin{enumerate}
+\item A polynomial-time Turing machine $\ccG$ returns $\langle g^{(i)}(x)\rangle$ on input $\langle x\rangle$ and rejects strings which do not encode a point of any $I_i^d$.
+\item Given $1^i$ and a closed rational rectangle $A$, we can find an $x\in I_i^d$ with $g^{(i)}(x)\in A$, or determine that none exists, in time polynomial in $i+|\langle A\rangle|$.
+\end{enumerate}
+On the circle we use closed arcs with rational endpoints in the second condition.
+\end{definition}
+
+The symbol $\perp$ in the definition denotes a blank output of $g^{(i)}$. We use the same encoding of $I_i^d$ throughout.
+If $g^{(i)}(x)=\perp$, then $x$ must lie in every ball in the domain in the neighborhood preservation condition. For $i\geq 2$ this is impossible, since for each $x\in I_i^d$ some corner of $I^d$ is at distance at least $\sqrt d/2$ from $x$.
+
+The second condition concerns the initial points alone. To see why we require it, let $V(1^i,s)$ be any polynomial-time test with values in $\{0,1\}$. The maps $g^{(i)}(s)=(s,V(1^i,s))$ into $I^{d+1}$ satisfy neighborhood preservation, since
+\[
+\|g^{(i)}(s)-(x_0,1/2)\|^2=\|s-x_0\|^2+1/4.
+\]
+Yet finding an initial point in $I^d\times[1/2,1]$ amounts to finding an $s$ for which the test accepts.
+
+We now give the definition of a telic problem.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{definition}[Telic problems]\label{deftelic}%%%%%%%%%%%%
+Fix an efficiently discretizable dynamical system $(X,T)$, where $X$ has $m$ coordinates, and let $\ccM_T$ be a discretization of $T$.
+\begin{itemize} 
+\item Let $\{g^{(i)}\}_{i=1}^\infty$ be a sequence of feasibly queryable maps, with
+\[
+g^{(i)}: I_i^d \rightarrow X_{r_i} \cup \{\perp\}
+\]
+for $d \leq m$.
+Let $H:X\cup\{\perp\}\rightarrow X\cup\{\perp\}$ be a map such that $H$ carries $\perp$ to itself, and $H|_X\coloneqq \hat{H}:X\rightarrow X$ is an efficiently discretizable bijection with inverse that commutes with $T$, so $\hat H\circ T = T \circ\hat H$ ($H$ is typically the identity).
+Fix $\ell \in \ZZ^+$.
+Put $h^{(i)}=(\hat H_{r_i})^\ell\circ g^{(i)}$, where the power denotes iteration of the grid permutation in \cref{defFuncDisc2}, extended to fix $\perp$. Let $\ccH$ be a polynomial-time Turing machine computing $h^{(i)}$ on input $\langle x\rangle$ for $x\in I_i^d$. We require the second condition of \cref{defFeasibleQuery} for $h^{(i)}$ as well.
+
+\item Fix an integer $C\geq 1$ and let $\ccV$ be the polynomial-time Turing machine which on input $1^n$ returns $1^{C\cdot n}$.
+Put $v(n)=|\ccV(1^n)|=C\cdot n$.
+
+\item Let $B^{(i)}=\hat{H}^{\ell}(R^{(i)}\cap X)$, where $R^{(i)}$ is a closed rational rectangle meeting $X$. Write $B^{(i)}_{v(i)}=\ccD_{v(i)}(B^{(i)})$. We require a polynomial-time algorithm $\ccB$ which, on input $x\in X_{v(i)}$ at precision $v(i)$, returns $1$ if $x\in B^{(i)}_{v(i)}$ and $0$ otherwise.
+
+On an interval or on $S^1$ we require $\hat H$ to be a homeomorphism and the first and last grid points of $B^{(i)}_{v(i)}$ to be computable in polynomial time from $1^i$. On $S^1$ we take $R^{(i)}$ to be a closed arc with rational endpoints and specify the grid points in positive order, indicating separately the case of the full circle.
+\end{itemize}
+
+We disregard inputs $s$ for which $h^{(n)}(s)=\perp$. A \emph{telic problem} coming from $(X,T)$ is the problem of deciding membership in the unary language
+\begin{equation*}
+\ccTELIC_{(X, T)}(\ccV,\ccH,\ccB) =\left\{1^n : n\geq 1,\  \exists s \in I_n^d \text{ s.t. } \ccB(\ccM_T(\ccH(\langle s\rangle), 1^n, \ccV(1^n))) = 1\right\}.
+\end{equation*}
+Let $\ccTELIC_{(X, T)}$ denote the entire class of telic problems coming from $(X, T)$.
+\end{definition}%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+We often use the following notation throughout this paper when denoting telic problems, in order to make all the variables and objects clear from setup.
+\begin{equation*}
+\ccTELIC_{(X, T)}(v,\{h^{(i)}\},\{B^{(i)}\}) =\left\{1^n : \exists s \in I_n^d \text{ s.t. }T_{v(n)}^{n}(h^{(n)}(s)) \in B^{(n)}_{v(n)}\right\}.
+\end{equation*}
+
+Figure \ref{figTelic} supplies a pictorial representation of the central idea of telic problems.
+Some comments explaining the decisions made in the definition are in order.
+
+\begin{figure}
+    \centering
+    \includegraphics[scale=.19]{TelicDiagram.png}
+    \caption{A representation of the central idea of telic problems. A map $h^{(i)}$ carries the points of $I_i^d$ into the discretized state space. The problem is to decide whether, after $i$ iterations and rounding to precision $v(i)$, one of these points ($\hat{x}$ in this case) belongs to the target set $B^{(i)}_{v(i)}$.}
+    \label{figTelic}
+\end{figure}
+
+First, we comment that the value $v(n)$ given by $\ccV(1^n)$ is used to define the ``operating precision" for the given instance $1^n$ of the telic problem. That is, it determines the ``resolution" at which we wish to measure the dynamics. Most simply, $\ccV(1^n) = 1^n$, but this makes less sense when $n$ is small, and allowing the operating precision to change provides more generality.
+
+Our reasoning for allowing the maps $g^{(i)}$ to carry points into a finer discretization $X_{r_i}$ rather than the coarser $X_i$, is because the finer precision provides more flexibility in choosing where to iterate initial points from. That is, if $r_i=i$ then $g^{(i)}$ may map $I^d_i$ ``entirely onto" $X_i$, which provides less flexibility in structuring telic problems.
+
+In the examples below we take $H=\Id$.
+
+The condition that $H$ commute with $T$ gives, for $x\in X$ and $A\subseteq X$,
+\[
+T^k(x)\in A \iff T^k(H(x))\in H(A).
+\]
+This is a statement about the original maps. We require efficient membership in the discretized target sets separately in \cref{deftelic}.
+
+\begin{remark}
+Telic problems can be naturally generalized further by varying the number of \emph{iterations} of the map $T$ under consideration. Namely, define a polynomial time Turing machine $\ccK:\{1\}^*\rightarrow \{1\}^*$, and decide membership in the unary language
+\begin{equation*}
+\ccTELIC_{(X, T)}(\ccV,\ccH,\ccB) =\left\{1^n : \exists s \in I_n^d \text{ s.t. } \ccB(\ccM_T(\ccH(\langle s\rangle), \ccK(1^n), \ccV(1^n))) = 1\right\}.
+\end{equation*}
+The polynomial-time verification in \cref{lemInNP} still applies. For estimates in terms of topological entropy the number of iterations must be taken into account. We use the horizon $n$ throughout this paper.
+\end{remark}
+
+We give a simple example of a telic problem.
+
+\begin{example}
+Consider the logistic map $T(x) = 4x(1-x)$ carrying the unit interval $I$ into itself.
+Suppose we are given an efficient discretization of $T$.
+Take $H=\Id$, $v(n)=n$, and $B^{(n)}=R^{(n)}=[a_n,b_n]\subseteq I$, where $a_n,b_n$ are rationals computable in polynomial time from $1^n$ and $b_n-a_n\leq 1/2^n$.
+Let $g^{(n)}:I_n\rightarrow I_{2n} \cup \{\perp\}$ be defined so that $g^{(n)}(x) = x^2$ for all $n\in \NN$ and $x\in I_n$. The maps are feasibly queryable since squaring is strictly increasing on $I$ and computable in polynomial time. Indeed, each consecutive block of grid points maps to a consecutive block in the ordered image, which can be isolated by a closed interval. We find a point in a given interval, if one exists, by binary search.
+In particular, the $g^{(n)}$ preserve the lexicographic ordering of the encodings of points of $I_n$ with respect to $<$.
+\end{example}
+
+Telic problems are deemed to be \emph{easy} or \emph{hard} in the usual way: namely, a telic problem is \emph{easy} or \emph{tractable} if it can be decided by an $O(n^c)$-time Turing machine for $c \in \NN$, and the problem is \emph{hard} or \emph{intractable} otherwise. If a dynamical system has associated easy (hard) telic problems, we say the dynamical system \emph{admits} easy (hard) telic problems.
+
+The following remark is primarily of concern to any complexity theorist reading this paper.
+
+\begin{remark}\label{remTally}
+Telic problems are decision problems for \emph{unary} languages. Hence, when discussing the existence of easy and hard telic problems, we mean with respect to a uniform model of computation since $\textsf{TALLY} \subset \ccPpoly$.
+However, it is quite reasonable to conjecture there exist telic problems which are intractable in the uniform setting; first, note that telic problems are only in $\ccPpoly$ because of the ability to use advice strings, which in general does not imply there are efficient Turing machines deciding instances of telic problems.
+In addition, there exist sparse languages in $\ccNP\setminus \ccP$ if and only if $\textsf{E} \neq \textsf{NE}$ \cite{hartmanis1983sparse}. In particular, if $\textsf{E} \neq \textsf{NE}$ then there is a unary language in $\ccNP\setminus \ccP$. We give an explicit example of a hard telic problem under this assumption in \cref{exHardTelic}.
+\end{remark}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Basic properties of telic problems}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+We record the sense in which an efficient discretization describes the true dynamics. An initial point gives a positive answer precisely when its iterate and some point of the target belong to the same rounding cell.
+
+\begin{proposition}\label{propCorrectSim}
+Let $(X, T)$ be an efficiently discretizable dynamical system with $\ccM_T$ a discretization of $T$, and let
+\[
+\ccTELIC_{(X, T)}(v, \{h^{(i)}\}, \{B^{(i)}\}) \coloneqq \ccTELIC_{(X, T)}(\ccV,\ccH,\ccB)
+\]
+be a telic problem coming from $(X,T)$. For $s\in I_n^d$ with $h^{(n)}(s)\neq\perp$, put $y=\iota_{r_n}(h^{(n)}(s))$. Then
+\[
+\ccB(\ccM_T(\ccH(\langle s\rangle),1^n,\ccV(1^n)))=1
+\iff T^n(y)\in \ccD_{v(n)}^{-1}(B^{(n)}_{v(n)}).
+\]
+In particular, in $m$ coordinates a positive answer implies $\rho(T^n(y),B^{(n)})\leq \sqrt m\,2^{-v(n)}$.
+\end{proposition}
+\begin{proof}
+By \cref{defDynDisc} the output of $\ccM_T$ is $\ccD_{v(n)}(T^n(y))$. By \cref{deftelic} this is accepted precisely when it equals $\ccD_{v(n)}(b)$ for some $b\in B^{(n)}$. The bound follows from the diameter of a rounding cell.
+\end{proof}
+
+\begin{lemma}\label{lemInNP}
+Telic problems are contained in $\emph{\ccNP}$.
+\end{lemma}
+\begin{proof}
+Let $(X, T)$ be an efficiently discretizable dynamical system with $\ccM_T$ a discretization of $T$, and let $\ccTELIC_{(X, T)}(v, \{h^{(i)}\}, \{B^{(i)}\})$ be some telic problem coming from $(X, T)$.
+Presented with an instance $1^n$, we have
+\[
+1^n \in \ccTELIC_{(X, T)}(v, \{h^{(i)}\}, \{B^{(i)}\}) \iff \exists s \in I_n^d
+\]
+with $h^{(n)}(s)\neq\perp$ such that $\ccB(\ccM_T(\ccH(\langle s\rangle), 1^n, \ccV(1^{n}))) = 1$.
+
+But notice $\ccH, \ccM_T$, and $\ccB$ all run in time polynomial in their input lengths, which are at most polynomial in $n$. Hence their compositions do as well.
+As $s$ is encoded by $d\cdot(n+1)$ bits, it serves as a valid certificate and
+\[\ccTELIC_{(X, T)}(v, \{h^{(i)}\}, \{B^{(i)}\}) \in \ccNP.\]
+\end{proof}
+
+Since telic problems are unary, by Mahaney's theorem \cite{mahaney1982sparse} they cannot be $\ccNP$-complete unless $\ccP=\ccNP$. Nonetheless, this fact does not preclude the existence of hard telic problems. Recall that $\ccE$ and $\textsf{NE}$ denote deterministic and nondeterministic time $2^{O(n)}$, respectively.
+
+\begin{example}\label{exHardTelic}
+We first describe a unary language $L$. Fix a self-delimiting binary encoding of pairs $(M,w)$, where $M$ is a nondeterministic Turing machine with at most two choices at each step. We take the encoding and decoding to be polynomial time, with $|\langle M,w\rangle|=O(|w|+1)$ for fixed $M$. Put $1^n\in L$ if the binary expansion of $n$ has the form
+\[
+1\langle M,w\rangle 0^j,\qquad j\geq 0,
+\]
+and $M$ accepts $w$ within $n-1$ steps. Write $V(1^n,u)=1$ if $u\in\{0,1\}^{n-1}$ specifies such an accepting computation (ignoring unused bits), and $0$ otherwise. This test takes time polynomial in $n$.
+
+If $L$ were in $\ccP$, we could decide any language in $\textsf{NE}$ in deterministic time $2^{O(|w|)}$. Indeed, given a machine $M$ deciding the language in time $2^{c(|w|+1)}$, append $j=c(|w|+1)$ zeros in the above encoding, taking $c$ to be a positive integer. Then $n-1$ exceeds the time bound and $n=2^{O(|w|)}$, so it suffices to write $1^n$ and decide membership in $L$.
+
+Let $\tau$ be the tent map and put
+\[
+t_{n,j}=2^{-n}(1+j/2^n),\qquad 0\leq j\leq 2^n,\quad n\geq 1.
+\]
+Define $F:I\rightarrow I$ by setting $F(0)=0$ and
+\[
+F(t_{n,j})=
+\begin{cases}
+2^{-n}V(1^n,u) &\text{if the binary expansion of $j$ is $1u$, $|u|=n-1$,}\\
+0 &\text{otherwise.}
+\end{cases}
+\]
+Interpolate linearly between successive points of each interval $[2^{-n},2^{1-n}]$. Both endpoint values are zero and $0\leq F\leq 2^{-n}$ on this interval, so $F$ is continuous.
+
+Consider the system $(I^2,T)$ with $T(x,y)=(\tau(x),F(x))$. Notice that
+\[
+T^k(x,y)=(\tau^k(x),F(\tau^{k-1}(x))).
+\]
+For $x\in I_q$ the iterates of $\tau$ remain in $I_q$. To evaluate $F$ at a nonzero point of $I_q$, we locate the interval above with $n\leq q$ and the two adjacent subdivision points by binary shifts. The spacing is $2^{-2n}$, so the interpolation is exact in dyadic arithmetic and requires at most two evaluations of $V$. All the integers used in the interpolation have $O(q)$ bits. Thus the system is efficiently discretizable.
+
+Take $H=\Id$, $v(n)=n$, $r_n=3n-1$, and
+\[
+g^{(n)}(s)=(2^{1-2n}(1+s),0),\qquad B^{(n)}=I\times[2^{-n},1].
+\]
+The $g^{(n)}$ are feasibly queryable, since distances are multiplied by $2^{1-2n}$ and the computation requires only addition and a binary shift. To search a rectangle we check that its second interval contains zero and use binary search in the first coordinate. Membership in the discretized target is decided by comparing the second coordinate with $2^{-n}$. For $s=j/2^n$ the first $n-1$ applications of $\tau$ each double the first coordinate, giving $t_{n,j}$. Hence the second coordinate of $T^n(g^{(n)}(s))$ is $F(t_{n,j})$, which is unchanged by rounding to precision $n$. As $j$ ranges from $2^{n-1}$ to $2^n-1$, the strings $u$ range over $\{0,1\}^{n-1}$. Consequently
+\[
+\ccTELIC_{(I^2,T)}(v,\{g^{(n)}\},\{B^{(n)}\})=L.
+\]
+Thus the telic problem is hard if $\ccE\neq\textsf{NE}$.
+\end{example}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Reductions and transformations between telic problems}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+When we speak of \emph{reductions} between telic problems we mean Karp reductions.
+If telic problem $\ccT_{(X, T)} \coloneqq \ccTELIC_{(X, T)}(\ccV,\ccH,\ccB)$ coming from $(X, T)$ reduces to telic problem $\ccT_{(Y, S)} \coloneqq \ccTELIC_{(Y, S)}(\ccV',\ccH',\ccB')$ coming from $(Y,S)$, we write $\ccT_{(X, T)} \leq_p \ccT_{(Y, S)}$. In particular, suppose telic problem $\ccT_{(X, T)}$ reduces to $\ccT_{(Y, S)}$ in polynomial time, and $\ccT_{(Y, S)}$ has a polynomial time solution. Then $\ccT_{(X, T)}$ is solvable in polynomial time. And, if $\ccT_{(X, T)}$ is hard, then $\ccT_{(Y, S)}$ is hard.
+
+Recall from the introduction that if $(X, T)$ and $(Y, S)$ are efficiently discretizable dynamical systems, and every telic problem coming from $(X, T)$ reduces to a telic problem coming from $(Y, S)$, we shall say $(X, T)$ \emph{reduces} to $(Y, S)$, and write $(X, T)\leq_p (Y, S)$. We then say $(X, T)$ and $(Y, S)$ are \emph{Turing equivalent} if $(X, T) \leq_p (Y, S)$ and $(Y, S) \leq_p (X, T)$, writing $(X, T)\sim_p (Y,S)$.
+
+A primary problem identified in this paper is of determining invariants of Turing equivalence. \emph{If two efficiently discretizable dynamical systems are Turing equivalent, what properties do they share}?\footnote{Note that many of these questions can be formulated in a category-theoretic language if desired. Objects are telic problems and the morphisms are Karp reductions. Natural questions then arise about correspondence in structure between such categories and categories of dynamical systems.}
+
+We first consider two systems on the unit interval, one with positive entropy and one with zero entropy.
+
+\begin{proposition}\label{propReductionEntropy}
+If the tent map and the identity on $I$ are not Turing equivalent, then there exists a hard telic problem, and in particular $\ccP\neq \ccNP$.
+\end{proposition}
+\begin{proof}
+Let $T:I\rightarrow I$ be the tent map. Then $h(T)=\log 2$ and $h(\Id)=0$. Both systems are efficiently discretizable by \cref{lemEfficientDiscretization} and the definition of the identity map.
+
+Each system admits a telic problem having both a positive and a negative instance. Indeed, take $H=\Id$, $v(n)=n$, $g^{(n)}(s)=s/2^{n+1}$ on $I_n$, and $r_n=2n+1$. These maps are feasibly queryable since they are dilations by powers of two and we can search an interval by binary search. Take $B^{(n)}=\{0\}$ for even $n$ and $B^{(n)}=\{1\}$ for odd $n$. The point $0$ is fixed by both maps, and under either map the $n$th iterate of each initial point is at most $1/2$.
+
+Suppose every telic problem of both systems were in $\ccP$. Given an instance of any such problem, decide it and return $1^2$ if the answer is positive and $1^1$ otherwise. This is a Karp reduction to the problem just constructed for the other system. Thus $(I,T)\sim_p(I,\Id)$, contrary to the hypothesis. Consequently some telic problem is outside $\ccP$. By \cref{lemInNP} this problem belongs to $\ccNP$, so $\ccP\neq\ccNP$.
+\end{proof}
+
+\begin{example}\label{exEntropyInvariant}
+For general systems, positivity of entropy is not an invariant of Turing equivalence. To see this, let $F$, $T$ and $L$ be as in \cref{exHardTelic} and put
+\[
+S(x,y)=(x,F(x)).
+\]
+Since $S^2=S$, the same interpolation gives an efficient discretization of $S$. For this map $\rho_n=\rho_2$ whenever $n\geq 2$. Hence $h(S)=0$. On the other hand $h(T)\geq\log 2$, since projection onto the first coordinate gives the tent map and any separated set for the tent map lifts to a separated set for $T$.
+
+Both systems admit $L$. For $S$ take the same target and operating precision, with $r_n=2n$ and $g^{(n)}(s)=(2^{-n}(1+s),0)$. Again these maps are feasibly queryable, and the second coordinate after $n$ iterations is $F(t_{n,j})$ for $s=j/2^n$.
+
+In fact, every telic problem reduces to $L$. Given such a language $A$, the language
+\[
+A'=\{\operatorname{bin}(n):1^n\in A\}
+\]
+of binary expansions belongs to $\textsf{NE}$ by \cref{lemInNP}, since we can write out $1^n$ and verify a certificate in time polynomial in $n$. Apply the padding in \cref{exHardTelic} to a fixed machine deciding $A'$ and $w=\operatorname{bin}(n)$. The resulting unary input has length $2^{O(|w|)}$, polynomial in $n$, and can be written in polynomial time. Send inputs other than $1^n$, $n\geq 1$, to a fixed nonunary string. Thus $(I^2,T)\sim_p(I^2,S)$.
+\end{example}
+
+We next consider reductions arising from conjugacies.
+
+\begin{theorem}\label{thmConjugacyHardness}
+Let $X \subset \RR$ be a closed interval with dyadic endpoints, and let $(X, T)$ and $(X, S)$ be two efficiently discretizable dynamical systems.
+Suppose $\varphi:X\rightarrow X$ is a conjugacy of the two systems that is efficiently discretizable with inverse.
+Then $(X, T)$ admits a hard telic problem if and only if $(X, S)$ admits a hard telic problem.
+\end{theorem}
+\begin{proof}
+Write $X=[a,b]$. For all sufficiently large $r$, $X_r\subseteq X$. An increasing homeomorphism of $X$ satisfying \cref{defFuncDisc2} induces an increasing permutation of $X_r$, hence the identity. A decreasing one induces the permutation $x\mapsto a+b-x$. Passing to the limit on the dyadic points and using continuity, the homeomorphism is respectively the identity or the reflection $x\mapsto a+b-x$. This applies to both $\varphi$ and the map $\hat H$ of \cref{deftelic}. In particular they commute, so $\hat H$ also commutes with $S$.
+
+For all sufficiently large $r$, $2^r(a+b)$ is an even integer. Thus reflection preserves the parity of the grid numerator, and our convention for ties gives
+\[
+\ccD_r(\varphi(x))=\varphi(\ccD_r(x)),\qquad x\in X.
+\]
+Given a telic problem for $T$, keep $H,\ell,r_i$ and $v(i)$. For all sufficiently large $i$ replace $g^{(i)}$ by $\varphi\circ g^{(i)}$ and $R^{(i)}$ by $\varphi(R^{(i)}\cap X)$, fixing blanks. These are admissible since $\varphi$ is an isometry taking rational intervals to rational intervals. Interval searches reduce to searches in the inverse image. The new initial points are $\varphi\circ h^{(i)}$, and the new target is $\varphi(B^{(i)})$ with discretized endpoints obtained by applying $\varphi$ and ordering the results.
+
+For $x\in X_{r_i}$ and all such $i$ we have
+\[
+S_{v(i)}^i(\varphi(x))=\ccD_{v(i)}(\varphi(T^i(x)))=\varphi(T_{v(i)}^i(x)).
+\]
+Thus the two tests agree. Keeping the original data at the finitely many remaining lengths changes at most finitely many answers and preserves membership in $\ccP$. The converse follows by applying the same argument to $\varphi^{-1}$.
+\end{proof}
+
+For a factor given by projection we have the following related observation.
+
+\begin{proposition}\label{propProduct}
+Let $(Y,S)$ and $(I,U)$ be efficiently discretizable systems, where $Y\subseteq\RR^m$ contains its discretizations. Then $(Y,S)\leq_p(Y\times I,S\times U)$.
+\end{proposition}
+\begin{proof}
+The discretization of the product is computed coordinatewise. Given a telic problem for $S$, use $(g^{(i)},0)$ for the initial maps, $\hat H\times\Id$ for the commuting bijection and $R^{(i)}\times I$ for the rectangles. A blank remains a blank. Distances between initial points are unchanged, and we may take $(y_0,0)$ for the center in \cref{defFeasibleQuery}. To search a rectangle we first test whether its last interval contains zero and then search its projection. The target is $B^{(i)}\times I$, so the two languages agree.
+\end{proof}
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Orbit structure and computational complexity}\label{secClassification}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+We now consider the extent to which the orbit structure of a dynamical system restricts the complexity of its telic problems.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{First results}
+
+We begin with the following proposition saying topological transitivity is not a sufficient condition for a dynamical system to admit a hard telic problem.
+
+\begin{proposition}\label{propTransitivity}
+There exists an efficiently discretizable, topologically transitive dynamical system that does not admit hard telic problems.
+\end{proposition}
+
+We record two elementary observations about discretized rectangles.
+
+\begin{lemma}\label{lemEfficientDistCheck}
+Let $X\subseteq\RR^d$ be efficiently discretizable and $B\subseteq X$ a nonempty finite union of closed rational rectangles. Given $1^r$ and $x\in X_r$, the distance $\rho(x,\ccD_r(B))$, expressed as an algebraic number, is computable in time polynomial in $r+|\langle x\rangle|+|\langle B\rangle|$.
+\end{lemma}
+\begin{proof}
+Write $B=\bigcup_{j=1}^q B^{(j)}$, where $B^{(j)}=\prod_{k=1}^d[a_{jk},b_{jk}]$. In coordinate $k$ the discretization of $B^{(j)}$ consists of all grid points from $\ccD_r(a_{jk})$ to $\ccD_r(b_{jk})$, inclusive. A nearest point to $x$ is obtained by replacing each coordinate outside this interval by the nearer endpoint and leaving the other coordinates fixed. Compute the $q$ squared distances in this way and take the square root of the least. The comparisons are between dyadic rationals, and $q$ is at most the length of the description of $B$.
+\end{proof}
+
+\begin{lemma}\label{lemEfficientSetDecidability}
+Let $\{g^{(i)}\}$ be feasibly queryable in $X\subseteq\RR^m$. Given $1^n$, $1^r$ and a finite union $A$ of closed rational rectangles, we can find $s\in I_n^d$ with $g^{(n)}(s)\in\ccD_r(A)$, or determine that none exists, in time polynomial in $n+r+|\langle A\rangle|$, provided $r\geq r_n$.
+\end{lemma}
+\begin{proof}
+Round the endpoints of each rectangle as in \cref{lemEfficientDistCheck}. Since every point of $X_{r_n}$ lies on the grid of precision $r$, it suffices to apply the second condition of \cref{defFeasibleQuery} to each of the resulting rectangles.
+\end{proof}
+
+We now prove \cref{propTransitivity}, showing one side of how transitivity is related to tractability.
+
+\begin{proof}[Proof of \cref{propTransitivity}]
+Let $R_\alpha$ be a rigid rotation of $S^1$ by an irrational algebraic number $\alpha$. The system is topologically transitive and, by \cref{lemEfficientDiscretization}, efficiently discretizable.
+
+Fix a telic problem coming from $(S^1,R_\alpha)$. Write $s_j=j/2^n$, $0\leq j\leq 2^n$. We claim that for $n\geq 2$ the points $g^{(n)}(s_j)$ occur in cyclic order, possibly reversed. Indeed, the closed ball of radius $2^{-n}$ about the midpoint of $s_j$ and $s_{j+1}$ contains just these two grid points. Such pairs distinguish any two grid points, and no point belongs to every pair. Hence by \cref{defFeasibleQuery} the images are distinct and none is $\perp$. Moreover, each consecutive pair of images lies in a closed arc containing no other image. Thus they are neighbors in cyclic order, proving the claim. The discretization of $\hat H$ is a permutation of the circle grid by \cref{defFuncDisc2}. Since $\hat H$ is a homeomorphism and rounding preserves cyclic order whenever the rounded points are distinct, the claim holds for $h^{(n)}$ as well.
+
+Put $y_j=h^{(n)}(s_j)$. By comparing the first three points we determine the orientation. In the positive case lift the $y_j$ to $[y_0,y_0+1)$, and in the negative case to $(y_0-1,y_0]$. The resulting sequence $\widetilde y_j$ is monotone, as is
+\[
+z_j=\ccD_{v(n)}(\widetilde y_j+n\alpha)
+\]
+where we round on the real line. The required iterate on the circle is $z_j\bmod 1$.
+
+If the target is the full grid we are done. Otherwise lift its first and last points to $a,b$ with $0\leq a<1$ and $a\leq b<a+1$, adding $1$ to the last point if the arc crosses $0$. We seek a $z_j$ in $[a,b]+m$ for some $m\in\ZZ$. Since the range of the $z_j$ has length at most $1$, at most two such translates meet the interval between $z_0$ and $z_{2^n}$. Their indices are obtained from the endpoints by integer rounding. Binary search in each interval takes $O(n)$ evaluations, each polynomial time by \cref{defFeasibleQuery,lemEfficientDiscretization}. For $n=1$ we check the three grid points directly.
+\end{proof}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{The relationship between tractability, transitivity, and entropy}\label{secTelicSensitivity}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Fix a topological dynamical system $(X,T)$ and let $\cP=\{P_1,\ldots,P_b\}$ be a finite partition of $X$. For a word $w=w_0\cdots w_{k-1}$ over $\{1,\ldots,b\}$, put
+\[
+C_w=\bigcap_{j=0}^{k-1}T^{-j}(P_{w_j}),\qquad
+M_k=\max_{x\in X}\#\{w:|w|=k,\ x\in\overline{C_w}\}.
+\]
+Thus $C_w$ is the set of points with initial itinerary $w$. We use the multiplicity of the partition into these sets (cf.\ \cite{kruglikov2006entropy}).
+
+\begin{theorem}\label{thm:entropyHardness}
+Let $(X,T)$ be an efficiently discretizable topological dynamical system with $X\subseteq\RR^m$. Suppose there is a finite partition $\cP$ as above with $M_k=2^{o(k)}$ and the following property. Given $1^q,1^r$, a word $w$ of length $k\geq 1$ and a closed rational rectangle $A$, we can compute the sets
+\[
+D_{q,w}=\{x\in X_q:\iota_q(x)\in C_w\},\qquad
+\{x\in D_{q,w}:T_r^k(x)\in A\}
+\]
+as intersections of $X_q$ with finite unions of closed rational rectangles, in time polynomial in $q+r+k+|\langle A\rangle|$.
+
+Consider a telic problem for which $B^{(n)}_{v(n)}$ is given as the intersection of $X_{v(n)}$ with a finite union of closed rational rectangles computable in polynomial time from $1^n$. Then there is a decider with runtime $t(n)$ satisfying
+\[
+\limsup_{n\to\infty}\frac{1}{n}\log t(n)\leq h(T).
+\]
+In particular, if every decider for this problem runs in time $2^{\Omega(n)}$, then $h(T)>0$.
+\end{theorem}
+
+The same lower bound on a language Karp reducible to this problem with output length $O(n)$ also implies $h(T)>0$, since the reduction preserves subexponential time.
+
+\begin{definition}\label{defContainment}
+A set $A\subseteq X$ \emph{contains} a telic problem with initial maps $h^{(i)}$ and targets $B^{(i)}$ if $h^{(i)}(I_i^d)\subseteq A_{r_i}\cup\{\perp\}$ and $B^{(i)}_{v(i)}\subseteq A_{v(i)}$ for every $i\geq1$.
+\end{definition}
+
+\begin{remark*}
+For all but countably many $x\in X$, $X\setminus\{x\}$ contains every telic problem of the system. Indeed, choose one representative for each point of each $X_r$. Removing any other point leaves all discretizations unchanged. If $X$ is connected, it is uncountable and has no isolated points. Thus some proper open dense subset contains every telic problem.
+\end{remark*}
+
+To see where the difficulty arises we are thus led to consider the set
+\[
+\mathcal H(T)=\{x\in X:\text{every neighborhood of }x\text{ contains a hard telic problem}\}.
+\]
+Write $\Omega(T)$ for the set of \emph{nonwandering} points, those whose every neighborhood meets one of its own positive iterates.
+
+\begin{theorem}\label{thmLocal}
+For an efficiently discretizable topological dynamical system, each point outside $\Omega(T)$ has a neighborhood in which every contained telic language is finite. In particular, $\mathcal H(T)\subseteq\Omega(T)$.
+
+If $X=I$ and $T$ is Lipschitz and topologically transitive, every nonempty open interval contains a telic problem to which all telic problems are Karp reducible. In particular, if $\ccE\ne\textsf{NE}$ then $\mathcal H(T)=I$.
+\end{theorem}
+
+For the rotation of \cref{propTransitivity}, $\Omega(T)=S^1$ and $\mathcal H(T)=\emptyset$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Proof of \texorpdfstring{\cref{thm:entropyHardness}}{the entropy bound}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{proof}[Proof of \cref{thm:entropyHardness}]
+Let $p(n)$ be the number of words $w$ of length $n$ with $C_w\neq\emptyset$. We first give a decider running in time $p(n)\poly(n)$.
+
+On input $1^n$ put $q=r_n$ and $r=v(n)$. Beginning with the empty word, extend each retained word by each of the $b$ symbols, retaining an extension $w$ precisely when
+\[
+h^{(n)}(s)\in D_{q,w}\quad\text{for some }s\in I_n^d.
+\]
+We can compute the rectangles describing $D_{q,w}$ in polynomial time, taking any fixed rectangle for $A$ in the hypothesis. Since the nonblank values of $h^{(n)}$ belong to $X_q$, it suffices to search each rectangle as in \cref{deftelic}. At length $n$, for each rectangle $A$ describing the target we repeat the search with the additional condition $T_r^n(h^{(n)}(s))\in A$, using the second set in the hypothesis. We accept if any such search succeeds.
+
+The representative of each nonblank initial point has an itinerary of length $n$, and all its prefixes are retained. Thus this procedure decides the given problem, including at the boundaries of the rounding cells. At each length there are at most $p(n)$ retained words, since each extends to an itinerary of length $n$. A depth-first search therefore makes at most $bn p(n)$ extension tests, each of polynomial cost, and the terminal searches also take polynomial time per word.
+
+It remains to bound $p(n)$. Fix $k\geq 1$. There exists an $\varepsilon_k>0$ such that every ball of radius $\varepsilon_k$ meets at most $M_k$ of the sets $C_w$ with $|w|=k$. Otherwise, by compactness and finiteness, there would be a sequence of balls with radii tending to zero and centers converging to some $x$, all meeting the same $M_k+1$ sets. Then $x$ would belong to the closure of each of these sets.
+
+Take a maximum $(n,\varepsilon_k)$-separated set. The open $\rho_n$-balls of radius $\varepsilon_k$ about its points cover $X$ by maximality. For any one such ball with center $y$, the images of its points under $T^{jk}$ lie within $\varepsilon_k$ of $T^{jk}(y)$ whenever $jk<n$. Hence each successive block of $k$ symbols has at most $M_k$ possibilities. The same bound holds for a shorter final block by extending it to length $k$. Consequently
+\[
+p(n)\leq N(n,\varepsilon_k)M_k^{\lceil n/k\rceil}.
+\]
+Taking the limsup with $k$ fixed gives
+\[
+\limsup_{n\to\infty}\frac{1}{n}\log p(n)
+\leq h(T)+\frac{1}{k}\log M_k.
+\]
+Since $M_k=2^{o(k)}$, letting $k$ tend to infinity gives the bound on the runtime.
+\end{proof}
+
+\begin{corollary}\label{corIntervalEntropy}
+Let $T:I\rightarrow I$ be continuous, piecewise monotone and efficiently discretizable. Fix a finite partition into intervals of monotonicity, assigning each common endpoint to one interval. Suppose that given $x\in I_q$ and $1^j$ we can determine the interval containing $T^j(x)$ in time polynomial in $q+j$, for $j\geq 0$. Then the runtime bound of \cref{thm:entropyHardness} holds for every telic problem coming from $(I,T)$.
+\end{corollary}
+\begin{proof}
+Each $C_w$ is an interval, possibly empty or a singleton, on which $T^{|w|}$ is monotone. Indeed, adjoining one symbol amounts to restricting a monotone map to the inverse image of an interval and then composing with one monotone branch of $T$. The nonempty intervals for words of a given length are disjoint. At most three of their closures contain any point, allowing for a singleton at that point.
+
+Start with $I_q$. After reading $j$ symbols we have a consecutive block of grid points on which $T^j$ is monotone, with direction determined by the branches already read. Thus the indices of the intervals containing $T^j(x)$, numbered from left to right, are monotone on this block. Two binary searches give the block for the next symbol, or determine that it is empty. Each search takes $O(q+1)$ comparisons. After $k$ steps we have $D_{q,w}$. Since rounding is monotone, two further binary searches using $T_r^k$ give the block whose rounded images lie in $A$. Each nonempty block is specified by its two dyadic endpoints. The target endpoints are supplied by \cref{deftelic}.
+\end{proof}
+
+The comparison hypothesis holds, for instance, for continuous piecewise affine maps of $I$ with rational coefficients and rational breakpoints. At each step we can compare with the breakpoints and apply the appropriate affine map in rational arithmetic. The bit lengths grow by at most a constant per step, so we may also round the final iterate exactly. For a monotone map there is just one branch, and the proof gives a polynomial-time algorithm.
+
+\begin{example}\label{exTentEntropy}
+We first realize the language $L$ of \cref{exHardTelic} for the tent map $\tau$ itself. With $F$ and $t_{n,j}$ as in that example, take $H=\Id$, $v(n)=n$, $r_n=n+1$ and
+\[
+g^{(n)}(j/2^n)=j/2^n+\tfrac12 F(t_{n,j}),\qquad B^{(n)}=\{1/2\}.
+\]
+For $0\leq j<2^n$, the map $g^{(n)}$ moves $j/2^n$ to the midpoint of the interval to its right if $j$ encodes an accepting computation, and fixes it otherwise. Also $g^{(n)}(1)=1$. These maps are computable in polynomial time and strictly increasing. Hence the image of each consecutive block of grid points can be isolated by a closed interval, giving neighborhood preservation. We can search any rational interval by binary search, so the maps are feasibly queryable.
+
+By induction, $\tau^n$ maps each interval $[j/2^n,(j+1)/2^n]$, $0\leq j<2^n$, affinely onto $I$. Thus the midpoints map to $1/2$ and the endpoints to $0$ or $1$. Rounding fixes all three values, so the resulting language is $L$.
+
+To obtain a bound smaller than that given by enumerating $I_n$, put $a(x)=(1-x)/2$, $b(x)=(1+x)/2$ and define $S:I\rightarrow I$ by
+\[
+S\circ a=b,\qquad S\circ b=a\circ\tau.
+\]
+The two definitions agree at $1/2$. Both $S$ and $\tau$ are continuous piecewise affine maps with rational coefficients and rational breakpoints, so \cref{corIntervalEntropy} applies. We have $S^2\circ a=a\circ\tau$ and $S^2\circ b=b\circ\tau$. Thus one iteration of $\tau$ corresponds to two iterations of $S$ on either half of $I$. Both $S$ and $S^2$ are $2$-Lipschitz, whence
+\[
+\rho_k(x,y)\leq 2^{\lceil k/2\rceil}|x-y|,\qquad
+N(k,\varepsilon)\leq 1+2^{\lceil k/2\rceil}/\varepsilon,
+\]
+so $h(S)\leq 1/2$.
+
+For $S$ take $H=\Id$, $v(k)=k$, $r_k=2k+1$ and the fixed target $\{1/4\}$. At odd lengths take $f^{(k)}(s)=a(s)$, so the iterate lies in $[1/2,1]$ and the test rejects. At length $2n$ we assign a block of points of $I_{2n}$ to each point of $I_n$. For $s\in I_{2n}$ put
+\[
+u=2^{-n}\lfloor 2^n s\rfloor,\qquad
+f^{(2n)}(s)=a\bigl(g^{(n)}(u)+2^{-2n}(s-u)\bigr).
+\]
+The added term separates points in the same block. It is less than $2^{-3n}$, whereas successive values of $g^{(n)}$ differ by at least $2^{-n-1}$. Thus $f^{(2n)}$ is strictly decreasing, takes values in $I_{4n+1}$ and is feasibly queryable by the same argument as above.
+
+Since $S^{2n}\circ a=a\circ\tau^n$ and $\tau^n$ is $2^n$-Lipschitz,
+\[
+\bigl|S^{2n}(f^{(2n)}(s))-a(\tau^n(g^{(n)}(u)))\bigr|<2^{-2n-1}.
+\]
+The second point is $0$, $1/4$ or $1/2$, so rounding to precision $2n$ gives it exactly. Thus the test accepts precisely when $\tau^n(g^{(n)}(u))=1/2$. As $u$ ranges over $I_n$, we obtain the language $\{1^{2n}:1^n\in L\}$. By the reduction $1^n\mapsto 1^{2n}$ this problem is hard if $\ccE\neq\textsf{NE}$. By \cref{thm:entropyHardness} it admits a decider running in time $2^{k/2+o(k)}$ on inputs of length $k$.
+\end{example}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Entropy and certificate length on the interval}\label{secIntervalCertificates}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+In the tent map example we can choose a point in each branch of $\tau^n$ according to the outcome of a verification. For a general interval map we must find enough branches reaching a common target, and be able to locate any one of them without first listing the others.
+
+\begin{definition}\label{defLimitedCertificates}
+For $0\leq\alpha\leq1$, let $\cV_\alpha$ consist of the languages $A\subseteq\{1^n:n\geq1\}$ for which there is a polynomial-time verifier $V$ satisfying
+\[
+1^n\in A\iff \exists w\in\{0,1\}^*\quad V(1^n,w)=1,
+\]
+and every accepted $w$ has length at most $\alpha n+c\log(n+1)$ for some constant $c$ independent of $n,w$.
+\end{definition}
+
+This is a form of limited nondeterminism (cf.\ \cite{cai1997amount}). The length bound is a property of the verifier. It need not compute $\alpha$.
+
+\begin{theorem}\label{thmIntervalCertificates}
+Let $T:I\to I$ satisfy the hypotheses of \cref{corIntervalEntropy}. If $T$ is Lipschitz and $h(T)>0$, then
+\[
+\ccTELIC_{(I,T)}=\cV_{\min\{h(T),1\}}.
+\]
+There is a closed rational interval $B$ such that every language on the right can be realized with $B^{(n)}=B$, $H=\Id$, strictly increasing $g^{(n)}$ and $r_n=O(n)$.
+\end{theorem}
+
+Put $h=h(T)$ and $\lambda=2^h$. We call $C_w$ the \emph{cylinder} of $w$ and write $D_w=T^{|w|}(C_w)$ for its image. As in the proof of \cref{thm:entropyHardness}, let $p(n)$ count the nonempty cylinders of length $n$. We first show that a fixed interval lies in a positive proportion of the images $D_w$.
+
+\begin{lemma}\label{lemCommonInterval}
+There are a nondegenerate closed interval $J$, an integer $d\geq0$ and constants $c,C>0$ such that for every $n\geq1$,
+\[
+c n^d\lambda^n\leq
+\#\{w:|w|=n,\ J\subseteq D_w\}
+\leq p(n)\leq C n^d\lambda^n.
+\]
+\end{lemma}
+\begin{proof}
+We have $p(n)^{1/n}\to\lambda$. The proof of \cref{thm:entropyHardness} gives the upper estimate. For the reverse estimate, order the points of an $(n,\varepsilon)$-separated set in each $C_w$. At any time $j<n$ the distances between successive images sum to at most one by monotonicity. Summing over $j$ shows that $N(n,\varepsilon)\leq (1+n/\varepsilon)p(n)$. The limit exists by submultiplicativity of $p(n)$.
+
+Choose $K$ with $\Lambda=\lambda^K>4$. Use the nonempty length-$K$ cylinders as the intervals $Q_1,\ldots,Q_b$ of a partition for $S=T^K$. Starting with $D=I$, appending symbol $i$ replaces the current image $D$ by $S(D\cap Q_i)$. If $Q_i\subseteq D$, call the step \emph{full}. Its image is always $S(Q_i)$, regardless of the preceding symbols. Only the first and last intervals meeting $D$ can give nonempty steps that are not full.
+
+Count for now only paths whose images have positive length. If $a_m$ counts these paths of $m$ steps, then
+\[
+a_m\leq p(Km)\leq a_m+b\sum_{j=0}^{m-1}a_j,
+\]
+since a singleton image has a unique continuation. Thus $\limsup a_m^{1/m}=\Lambda$.
+
+We use generating functions to count visits to the finitely many images of full steps (compare the lap generating function in \cite[\S6]{milnor1988iterated}). Let $F_i(z)$ count paths ending in a full step of type $i$, with each step contributing a factor $z$. Let $U_{ij}(z)$ count continuations from $S(Q_i)$ up to and including the next full step, of type $j$. Use only types with nondegenerate image. Define $A_j(z)$ similarly for the first full step from $I$. There are at most $2^{m-1}$ possibilities before a specified full step at time $m$, so $A$ and $U$ are analytic for $|z|<1/2$. Splitting at the preceding full step gives, in row vector notation,
+\[
+F=A+FU,\qquad F=A(\Id-U)^{-1}.
+\]
+Since $U(0)=0$, $F$ is meromorphic in this disk. To count all paths, let $V_i$ count continuations with no full step from $S(Q_i)$, including the empty continuation, and $V_0$ those from $I$. These series are analytic in the same disk by the two choices per step. Splitting at the last full step gives $\sum a_m z^m=V_0+\sum_i F_iV_i$.
+
+The series for $a_m$ has radius $R=\Lambda^{-1}<1/2$. Each $F_i$ is analytic for $|z|<R$ by coefficient comparison, and at least one has a pole on $|z|=R$. Let $d+1$ be the largest order of these poles. Subtracting the principal parts leaves functions analytic on a slightly larger disk. Hence $a_m=O(m^d\Lambda^m)$, and for some $i$,
+\[
+[z^m]F_i(z)=m^d\Lambda^m\left(\sum_{\nu=1}^s c_\nu \zeta_\nu^m+o(1)\right),
+\]
+with distinct $\zeta_\nu$ of modulus one and nonzero $c_\nu$. Here a pole of order $k$ at $z_0$ contributes $z_0^{-m}$ times a polynomial of degree $k-1$, by the binomial series. In every block of $s$ successive indices one of the sums has absolute value bounded away from zero. Indeed, the vector of sums is the fixed invertible Vandermonde matrix $(\zeta_\nu^j)_{0\leq j<s,\,1\leq\nu\leq s}$ applied to $(c_\nu\zeta_\nu^m)_\nu$, whose norm is constant.
+
+Fix a nondegenerate closed interval $J$ inside $S(Q_i)$. For each large $n$ choose such an $m$ among the $s$ indices beginning at $\lceil n/K\rceil$. At least a constant times $m^d\Lambda^m$ words of length $Km$ have images containing $J$. Deleting their first $Km-n$ symbols can only enlarge the images, since $D_{uv}\subseteq D_v$. At most $p(Km-n)$ words give the same suffix, a bounded number since $Km-n<Ks$ (take $p(0)=1$). This gives the lower bound, also for small $n$ after taking suffixes and reducing $c$. The estimate for $p(Km)$ and $p(n)\leq p(K\lceil n/K\rceil)$ give the upper bound.
+\end{proof}
+
+We next explain how to count and locate cylinders. Exact comparisons between images of partition endpoints could be difficult. We round intervals inwards instead. The important point is that a cylinder lost in this way has very little room to spread during the remaining time.
+
+\begin{lemma}\label{lemIndexCylinders}
+Fix an integer Lipschitz bound $L\geq2$ for $T$. At horizon $n$ and mesh $\delta=2^{-q}$ we can retain words $w$ of lengths $j\leq n$ with closed intervals $\widehat D_w\subseteq D_w$ as follows.
+\begin{enumerate}
+\item For a retained word the endpoints differ from the infimum and supremum of $D_w$ by $O(L^j\delta)$. If $C_w\ne\emptyset$ and $w$ is discarded but its immediate prefix was retained, then $\operatorname{diam} T^t(D_w)=O(L^{j+t}\delta)$ for $0\leq t\leq n-j$.
+\item In time polynomial in $n+q$ we can count the retained words of any given length and recover a word by its index in the left-to-right order of the $C_w$. We can also restrict the count and indexing to words for which $\widehat D_w$ contains a prescribed fixed rational interval.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Begin with $I$. Replace each original branch $P_i$ by the closed interval spanned by $P_i\cap I_q$, found by binary search at time zero. Ignore empty intersections. To append $i$, intersect the stored interval with this smaller branch. Apply $T_q^1$ to the two endpoints, order their images and move each inwards by $\delta$. Discard the word if the intersection is empty or the trimmed interval has nonpositive length. Monotonicity and continuity give $\widehat D_w\subseteq D_w$.
+
+Take $E_0=0$ and $E_{j+1}=L(E_j+\delta)+2\delta$. Intersecting with the smaller branch costs at most $E_j+\delta$ at either end relative to the true intersection. If the intersection disappears, its true length was at most $2(E_j+\delta)$, including the case of a branch missing the grid. Applying $T$ multiplies errors by at most $L$, and rounding and trimming cost at most $2\delta$ per end. Thus the new error is at most $E_{j+1}$, or the true image has length at most $2E_{j+1}$ if discarded. Since $E_j=O(L^j\delta)$, the first assertion follows.
+
+To see why the computation is small, distinguish left from right endpoints. An inherited endpoint can pass into at most one of the disjoint smaller branches. Its new value and side are then determined by the branch direction. All other endpoints come from the fixed ends of the smaller branches. Thus each level adds at most twice the number of branches to the number of distinct endpoints, giving $O((j+1)^2)$ possible stored intervals at level $j$.
+
+At the requested level give each interval count one or zero according to the terminal condition. Working backwards, sum the child counts over symbols, counting separate transitions even when their images agree. Counts have $O(n)$ bits. To recover a word, use these counts to skip entire groups of continuations, reading children from right to left whenever the composition so far is decreasing. The direction is determined by the prefix. Each step uses only polynomial-time grid operations.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thmIntervalCertificates}]
+Put $\alpha=\min\{h,1\}$. Use \cref{lemIndexCylinders} with $q=An$ for a sufficiently large fixed integer $A$, so that $L^n2^{-An}$ is as small as required below. All constants may depend on the fixed map.
+
+\emph{From itineraries to certificates.}
+For $h\geq1$ the $n+1$ bits of an initial label suffice by \cref{lemInNP}. Suppose $0<h<1$. Given an itinerary, we can check whether it supplies a positive answer in polynomial time. Indeed, the binary searches in \cref{corIntervalEntropy} find the interval of grid points with that itinerary and the required terminal image. We then search it for an assigned initial point.
+
+A retained length-$n$ word can be specified by its index in at most $\lceil\log p(n)\rceil\leq hn+O(\log(n+1))$ bits by \cref{lemCommonInterval}. For a discarded word, specify the length $j$ and index of its last retained prefix, followed by the first discarded symbol.
+
+To encode the rest, take $K$ with $Kh>2$. Every sufficiently short interval meets at most three length-$K$ cylinders, since these form a fixed finite interval partition, possibly with singletons. By \cref{lemIndexCylinders} the image at the first discard and its subsequent images through time $n$ are this short for large enough $A$. Thus two bits specify each successive block of $K$ symbols, including a possibly shorter final block. To decode, try all blocks of the required length, a constant number, and list in lexicographic order those extending the decoded prefix on the actual input grid $I_{r_n}$ by the same binary searches. Use the indicated one, rejecting invalid codes. This costs at most
+\[
+hj+O(\log(n+1))+2\left\lceil (n-j-1)/K\right\rceil
+\leq hn+O(\log(n+1))
+\]
+bits. A flag distinguishes the cases, and the counts in \cref{lemIndexCylinders} determine the index lengths. Reject unused bits. The final check uses the original discretization, so the auxiliary rounding cannot change an answer.
+
+\emph{From certificates to itineraries.}
+Choose a nondegenerate closed rational interval $J'$ in the interior of $J$ from \cref{lemCommonInterval}. For large enough $A$, every word whose image contains $J$ is retained with $\widehat D_w\supseteq J'$. Count the retained length-$n$ words satisfying this last condition and let $M_n$ be the smaller of this count and $2^n$. Then $M_n\geq c'2^{\alpha n}$ for a constant $c'>0$.
+
+Given a verifier for a language in $\cV_\alpha$, number binary strings from zero by length and then lexicographically. Every accepting certificate has index below $M_n(n+1)^k$ for some fixed integer $k$. Assign to word $i$, $0\leq i<M_n$, the strings with indices
+\[
+i+tM_n,\qquad 0\leq t<(n+1)^k.
+\]
+Testing a group takes polynomial time. This absorbs the logarithmic allowance in \cref{defLimitedCertificates} without computing $h$.
+
+Fix a nondegenerate closed rational interval $B$ strictly inside $J'$. Choose two closed rational intervals of positive length, one inside $\interior B$ and one inside $\interior(J'\setminus B)$. Choose $C$ so that rounding at precision $Cn$ sends the first into $B_{Cn}$ and the second outside $B_{Cn}$ for every $n$. On each of the first $M_n$ cylinders in spatial order, use the first interval if its group accepts and the second otherwise.
+
+An interval of length $a$ chosen this way has a preimage in its cylinder of length at least $aL^{-n}$. For a sufficiently large integer $D$ this gives at least $2^n+1$ points of $I_{Dn}$ per preimage. Divide the labels as evenly as possible into $M_n$ consecutive nonempty blocks. For block $i$ of size $m$, use \cref{corIntervalEntropy} to find the consecutive grid points of cylinder $i$ whose rounded iterates lie in the chosen interval rounded to precision $Cn$. Assign the block in order to the first $m$ such points. Each label requires just one cylinder and one group of tests.
+
+Since $g^{(n)}$ is strictly increasing, intervals isolate consecutive labels and binary search gives feasible queries. Taking $H=\Id$, $r_n=Dn$ and $B^{(n)}=B$ proves the claim.
+\end{proof}
+
+The order of the interval makes verification within a cylinder easy and lets us record the outcome of each group of tests while keeping the initial points searchable. The dynamics supply the choice of cylinder. The initial assignment performs the test.
+
+\begin{corollary}\label{corIntervalDegree}
+Maps satisfying \cref{thmIntervalCertificates} with the same entropy have identical families of telic languages. All maps satisfying that theorem are Turing equivalent to the tent map. Each admits a hard telic problem if and only if $\ccE\ne\textsf{NE}$.
+\end{corollary}
+\begin{proof}
+The first assertion is immediate. Put $\alpha=\min\{h(T),1\}$ and let $L_0$ be the language in \cref{exHardTelic}, to which every telic language reduces by \cref{exEntropyInvariant}. For an integer $k$ with $k\alpha\geq1$, the language $\{1^{kn}:1^n\in L_0\}$ belongs to $\cV_\alpha$, since the original verifier uses $n-1$ bits. Thus every telic language reduces to a problem of each such map. The hardness assertion follows from \cref{exHardTelic,propExistence}.
+\end{proof}
+
+Polynomial padding obscures the amount of time represented by one iterate. To keep track of it, put
+\[
+\gamma(A)=\inf_{\ccM\text{ deciding }A}\limsup_{n\to\infty}
+\frac{\log t_{\ccM}(n)}{n},\qquad
+\Gamma(T)=\sup_{A\in\ccTELIC_{(I,T)}}\gamma(A),
+\]
+where $t_{\ccM}(n)$ is the runtime on inputs of length $n$.
+
+\begin{corollary}\label{corEntropyScaling}
+Let $\tau$ be the tent map. Every Lipschitz map $T$ satisfying the hypotheses of \cref{corIntervalEntropy}, including when $h(T)=0$, satisfies
+\[
+\Gamma(T)=\min\{h(T),1\}\Gamma(\tau).
+\]
+\end{corollary}
+\begin{proof}
+For $0<\alpha\leq1$ let $G(\alpha)=\sup_{A\in\cV_\alpha}\gamma(A)$. Given $0<\alpha,\beta\leq1$ and rational $r>\alpha/\beta$, replace length $n$ by $m=\lceil rn\rceil$. Split the lengths $n$ into residue classes modulo an integer $k$ with $rk\geq1$. Within each class the replacement is injective and can be inverted in polynomial time on its range. For $A\in\cV_\alpha$ each resulting language belongs to $\cV_\beta$, since $\alpha n\leq\beta m$. Choosing deciders within $\varepsilon$ of their respective infima and using the one for the input residue gives $\gamma(A)\leq r(G(\beta)+\varepsilon)$. Let $\varepsilon\downarrow0$ and $r\downarrow\alpha/\beta$, then interchange $\alpha,\beta$. This gives $G(\alpha)=\alpha G(1)$. Apply \cref{thmIntervalCertificates} for positive entropy and \cref{corIntervalEntropy} for zero entropy.
+\end{proof}
+
+The identity leaves open whether $\Gamma(\tau)>0$. Likewise the certificate characterization does not require that different certificate bounds give distinct language classes.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Local hardness and the nonwandering set}\label{secNonwandering}
+
+\begin{proof}[Proof of \cref{thmLocal}]
+If $x\notin\Omega(T)$, take open neighborhoods $V,U$ of $x$ with $\overline V\subset U$ and $T^n(U)\cap U=\emptyset$ for all $n\geq1$. For a problem contained in $V$, acceptance at length $n$ gives a point $y$ with $\rho(y,V)\leq\sqrt m\,2^{-r_n}$ and $\rho(T^n(y),V)\leq\sqrt m\,2^{-v(n)}$ by \cref{defContainment} and the diameters of the rounding cells in $m$ coordinates. For large $n$ both points would lie in $U$ by compactness of $\overline V$.
+
+For the second assertion, fix a nonempty open interval $U$. We seek two disjoint intervals in $U$ which some iterate carries across both. Working backwards, we can then record one bit at each step by choosing in which interval to take a preimage.
+
+By the structure theorem for transitive interval maps \cite[Theorem~2.19]{ruette2017chaos}, either $T$ is mixing on $I$ or $T^2$ is mixing on each of two intervals covering $I$. Choose a nondegenerate closed dyadic interval $J\subset U$ in the interior of a mixing component. There are dyadic points
+\[
+a_0<b_0<a_1<b_1\quad\text{in }J,\qquad F(a_i)<\min J<\max J<F(b_i),\quad i=0,1,
+\]
+where $F=T^k$ for some $k\geq1$. Indeed, choose four disjoint open subintervals of $J$ in order. By mixing, a common sufficiently large even iterate maps each across $J$, and continuity allows dyadic choices.
+
+Fix a Lipschitz bound $D\geq2$ for $F$. For a dyadic $y\in J$ and all sufficiently large $q$, start with $[a_i,b_i]$ and bisect on $I_q$, retaining endpoints $u,v$ with $T_q^k(u)<y\leq T_q^k(v)$. When $u,v$ are adjacent return $\phi_i(y)=v$. This takes $O(q)$ evaluations of $T_q^k$ and gives $|F(\phi_i(y))-y|\leq (D+1)2^{-q}$. Although $F$ need not be monotone, $\phi_i$ is nondecreasing. At the first bisection where two searches differ, the smaller argument goes to the left.
+
+Let $L$ be the language of \cref{exHardTelic}. At length $N=kn$ divide $I_N$ as evenly as possible into $2^n$ consecutive blocks indexed in lexicographic order by $w\in\{0,1\}^n$. Put $e(w)=1$ if the first $n-1$ bits of $w$ verify $1^n\in L$, and $0$ otherwise. Fix dyadics $c,\delta$ with $\delta>0$ and $[c,c+4\delta]\subset J$. For $s$ in block $w$ put
+\[
+y_s=c+\delta(2e(w)+s),\qquad g^{(N)}(s)=(\phi_{w_1}\circ\cdots\circ\phi_{w_n})(y_s).
+\]
+Thus the outcome of the verification determines which of two intervals contains $y_s$. Taking $q=AN$ throughout, for a sufficiently large integer $A$ we have
+\[
+|T^N(g^{(N)}(s))-y_s|\leq (D+1)2^{-q}\sum_{j=0}^{n-1}D^j<\delta 2^{-N-2}.
+\]
+The initial points are distinct since the $y_s$ are at least $\delta 2^{-N}$ apart. Within a block the maps $\phi_i$ preserve order. Between blocks the first differing bit orders the two points since $b_0<a_1$, and the common prefix preserves this order.
+
+At other lengths put $g^{(N)}(s)=c+\delta s$. With $r_N=AN$ the maps are strictly increasing and polynomial-time computable, hence feasibly queryable by binary search. Take $H=\Id$, $B=[c+3\delta/2,c+4\delta]$ and $v(N)=CN$ with $2^{-C}<\delta/4$. At length $kn$ the rounded iterate belongs to $B_{CN}$ precisely when $e(w)=1$. Thus $1^n\mapsto 1^{kn}$ reduces $L$ to this problem, sending other inputs to $0$. Every telic problem reduces to $L$ by \cref{exEntropyInvariant}, and $L$ is hard if $\ccE\ne\textsf{NE}$ by \cref{exHardTelic}.
+\end{proof}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Local hardness in a Morse--Smale system}\label{secLocalHardness}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{theorem}\label{thmMorseSmale}
+There is an efficiently discretizable real-analytic Morse--Smale diffeomorphism $T$ of an ellipsoid $X\subset\RR^3$ with $h(T)=0$ and just two nonwandering points, a sink $N$ and a source $S$. Every neighborhood of either point contains a realization of every language in $\cV_1$, with $H=\Id$ and a target independent of $n$. Every other point has a neighborhood in which all contained telic languages are finite.
+\end{theorem}
+
+We choose the ellipsoid so that the assigned dyadic points can lie exactly on the surface. The unit sphere has only six dyadic points, as is seen by reducing $a^2+b^2+c^2=4^q$ modulo four and dividing by four repeatedly. Put
+\[
+D=\operatorname{diag}(1,2/\sqrt7,1),\qquad
+X=D(S^2)=\{(x,y,z):x^2+7y^2/4+z^2=1\}.
+\]
+Let $R$ be the plane rotation with cosine $3/4$ and sine $\sqrt7/4$.
+
+\begin{lemma}\label{lemDyadicEllipsoid}
+Given a rotation $U\in\mathrm{SO}(3)$ whose entries can be approximated to $k$ bits in polynomial time, we can approximate $DU(0,0,\pm1)$ within $2^{-q}$ by a dyadic point of $X$ in polynomial time in $q$ and the input size. The required dyadic precision is bounded by a fixed polynomial in $q$.
+\end{lemma}
+\begin{proof}
+Use $R$ in the $xy$- and $zy$-planes, together with the inverse rotations. The angle is an irrational multiple of $\pi$, since otherwise twice its cosine would be a rational algebraic integer. Their powers are therefore dense in the two circles of rotations, which together generate $\mathrm{SO}(3)$. Conjugating either generator by $D$ gives the dyadic block
+\[
+\begin{pmatrix}3/4&-7/8\\1/2&3/4\end{pmatrix}
+\]
+in the indicated coordinates, and the inverse is dyadic as well.
+
+By the algorithmic Solovay--Kitaev theorem \cite[Theorems~1.2 and~1.4]{kuperberg2025solovay}, a word $W$ in these rotations approximating $U$ within $2^{-q}$ in operator norm can be found in polynomial time, with length polynomial in $q$. Here the group is compact, connected and semisimple, and the generators are fixed algebraic matrices. Apply $DWD^{-1}$ to the chosen pole. This gives a point of $X$ exactly, with at most three fractional bits per letter, and the error is at most $2^{-q}$ since $\|D\|=1$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thmMorseSmale}]
+For $s=\pm1$ write
+\[
+P_s(u)=D\frac{(2u_1,2u_2,s(1-\|u\|^2))}{1+\|u\|^2},
+\qquad u\in\RR^2.
+\]
+Thus $P_+(0)=N$ and $P_-(0)=S$. Define $T(P_+(u))=P_+(Ru/2)$ and fix $S$. The change of chart is $u\mapsto u/\|u\|^2$, so in both charts
+\[
+T^n(P_s(u))=P_s(2^{-sn}R^nu).
+\]
+This gives an analytic diffeomorphism with a hyperbolic sink and source. Every other point has an annular neighborhood disjoint from all its positive iterates, since the radius halves at each step in the first chart. The stable and unstable manifolds intersect transversely, so $T$ is Morse--Smale. Its entropy is zero since the restriction to the nonwandering set has the same entropy \cite[Ch.~7]{walters2000introduction}.
+
+\emph{Discretization.}
+To test whether a rounding cell meets $X$, square its three coordinate intervals, multiply the second by $7/4$ and test whether their sum contains one, respecting the inclusion of endpoints. The same test works after intersecting the cell with a rational rectangle. For a representative, use the grid point itself if it lies on $X$. Otherwise interpolate between the three lower and three upper bounds for the weighted squares with a common parameter making their sum one. Undo the weights and choose the signs of the square roots in the original intervals. This selects fixed representatives of bounded algebraic degree.
+
+In sphere coordinates $(u,z)=D^{-1}p$, putting $a=2^{-k}$ gives
+\[
+D^{-1}T^k(p)=
+\frac{(2aR^ku,\ 1+z-a^2(1-z))}{1+z+a^2(1-z)}.
+\]
+The entries of $R^k$ lie in $\QQ(\sqrt7)$ with $O(k)$ bits. Thus comparisons with rounding thresholds use only bounded-degree algebraic arithmetic of polynomial bit length \cite{basu2006algorithms}. Binary search gives the required discretization, including ties.
+
+\emph{Initial points and target.}
+Fix a neighborhood of $P_s(0)$. Choose $b=2^{-m}$, $m\geq3$, so small that the cap $sz\geq1-10b^2$ on $X$ lies in the neighborhood. Use the fixed target
+\[
+B=\{(x,y,z)\in X:x\geq0,\ sz\geq1-10b^2\}.
+\]
+For a language in $\cV_1$, group certificates as in the proof of \cref{thmIntervalCertificates}, with $M_n=2^n$. Let $\sigma_j=1$ if group $j$ accepts and $-1$ otherwise, setting $\sigma_{2^n}=-1$. Each sign is computable in polynomial time.
+
+Let $e_1,e_2$ be the standard basis of $\RR^2$. The following points lie close to a single arc. After $n$ iterates the displacement carrying the sign will be in the first coordinate. Put
+\[
+t_j=b2^{-n}(1+j/2^n),\qquad \varepsilon=b^2 2^{-12n},\qquad
+p_j=P_s\big(R^{-n}(\sigma_j\varepsilon e_1+t_je_2)\big).
+\]
+Take $v(n)=(20+3m)n$ and $\delta=2^{-v(n)}$. By \cref{lemDyadicEllipsoid} choose $g^{(n)}(j/2^n)\in X$ within $\delta$ of $p_j$, padding to a common polynomial precision $r_n\geq n$. For $P_s(u)$ rotate the pole towards $(u,0)$ through $2\arctan\|u\|$, fixing the orthogonal complement of their plane. The cosine and sine are $(1-\|u\|^2)/(1+\|u\|^2)$ and $2\|u\|/(1+\|u\|^2)$, so the matrix is computable in polynomial time. All assigned points lie in the cap since $t_j\leq b$.
+
+\emph{Feasible queries.}
+First omit the signed displacement and dyadic approximation. On the resulting arc $p(t)=P_s(tR^{-n}e_2)$ each coordinate is strictly monotone for $0<t\leq b$. Indeed, $4^n R^{-n}e_2$ has the form $(a\sqrt7,c)$ with integers $a,c$, both nonzero by irrationality of the angle in units of $\pi$. The absolute derivatives of $2t/(1+t^2)$ and $(1-t^2)/(1+t^2)$ are at least $1$ and $t$, respectively, on this range. With spacing $\Delta=b2^{-2n}$ and $t_j\geq b2^{-n}$ this gives coordinate gaps at least $b^2 2^{-4n}$. Each assigned point differs from $p(t_j)$ by at most $2\varepsilon+\delta$, less than half this gap. Thus a rectangle query reduces to finding the three allowed index ranges by binary search and intersecting them.
+
+A domain ball in \cref{defFeasibleQuery} selects at most three consecutive labels. Center a ball on the arc at the midpoint of the extreme selected parameters. For $t,t'\in[0,b]$, the stereographic distance formula gives
+\[
+\frac{4|t-t'|}{\sqrt7(1+b^2)}
+\leq \|p(t)-p(t')\|\leq 2|t-t'|.
+\]
+If the half-span of the selected parameters is $a\Delta$, then $0\leq a\leq1$. Before perturbation, selected points have distance at most $2a\Delta$ from the center and excluded points have distance at least $4(a+1)\Delta/(\sqrt7(1+b^2))$. The gap exceeds $2(2\varepsilon+\delta)$, so a radius separating them still exists.
+
+\emph{Reading the sign.}
+The ideal terminal point is $P_s(2^{-sn}(\sigma_j\varepsilon e_1+t_je_2))$. It satisfies $sz\geq1-9b^2$ and its first coordinate has sign $\sigma_j$ and magnitude at least $2^{-n}\varepsilon$. The map $T^n$ is $2^{n+1}$-Lipschitz. Indeed, on the sphere the chord distance in stereographic coordinates is
+\[
+\frac{2\|u-v\|}{\sqrt{1+\|u\|^2}\sqrt{1+\|v\|^2}},
+\]
+so scaling by $2^{-n}$ increases distances by at most $2^n$, and conjugation by $D$ costs a factor less than two. The error in the first coordinate, including final rounding, is at most
+\[
+2^{n+1}\delta+\delta/2<2^{-n}\varepsilon.
+\]
+Thus positive signs give actual iterates in $B$, while negative signs give strictly negative rounded first coordinates, impossible in $B_{v(n)}$. The telic language is the prescribed one.
+
+The assertion away from $N,S$ follows from \cref{thmLocal}.
+\end{proof}
+
+\begin{corollary}\label{corMorseSmale}
+The map of \cref{thmMorseSmale} is Turing equivalent to the tent map. Every telic problem of every efficiently discretizable Morse--Smale system belongs to $\ccP$ if and only if $\ccE=\textsf{NE}$.
+\end{corollary}
+\begin{proof}
+Both maps realize the language of \cref{exHardTelic}, which belongs to $\cV_1$ and to which every telic problem reduces by \cref{exEntropyInvariant}. If it belongs to $\ccP$, then $\ccE=\textsf{NE}$. The converse follows from \cref{propExistence}.
+\end{proof}
+
+\begin{corollary}\label{corLocalHardness}
+Assume $\ccE\ne\textsf{NE}$. For the tent map $\tau$ and the Turing equivalent map $T$ of \cref{thmMorseSmale} we have $\mathcal H(\tau)=I$ and $\mathcal H(T)=\{N,S\}$. Yet $X\setminus\{N,S\}$ contains a hard telic problem.
+\end{corollary}
+\begin{proof}
+Every open interval contains a branch of some iterate of $\tau$ mapping onto $I$, so $\tau$ is transitive. Apply \cref{thmLocal} to $\tau$ and \cref{thmMorseSmale,exHardTelic} to $T$. Each pole lies in the interior of its rounding cell at every precision. Thus $(X\setminus\{N,S\})_r=X_r$ for all $r$, so removing both preserves every contained problem.
+\end{proof}
+
+Thus an open dense set may contain a hard problem even though every point of the set has a neighborhood in which all contained languages are finite.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Pseudorandom dynamical systems \& further development}\label{secProblems}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+We now gather conjectures and problems whose resolution would greatly impact the development of the connection between dynamics and the theory of computation.
+
+%%%%%%%%%%%%%%%
+\subsection{Pseudorandom dynamical systems}
+
+Recall that we say an efficiently discretizable dynamical system is \emph{pseudorandom} if it admits a hard telic problem.
+
+\begin{proposition}\label{propExistence}
+There exists a pseudorandom dynamical system if and only if $\ccE\neq\textsf{NE}$.
+\end{proposition}
+\begin{proof}
+One direction is \cref{exHardTelic}. Conversely, for any telic language $A$ we saw in \cref{exEntropyInvariant} that $\{\operatorname{bin}(n):1^n\in A\}$ belongs to $\textsf{NE}$. If $\ccE=\textsf{NE}$, this language has a deterministic decider running in time $2^{O(|\operatorname{bin}(n)|)}$. This is polynomial in $n$, so $A\in\ccP$.
+\end{proof}
+
+The hardness in \cref{propExistence} is worst-case hardness. It is natural to ask what further assumptions would suffice for applications to cryptography. We recall some basic notions.
+
+A probabilistic polynomial time Turing machine (\ccPPT) is a Turing machine with access to a stream of random bits (i.e.\, colloquially, the Turing machine ``can flip coins"). A function $\mu(\cdot)$ is said to be \emph{negligible} if for every positive polynomial $p(\cdot)$ there exists some $n_0$ such that for all $n > n_0$, $\mu(n) \leq 1/p(n)$.
+Let $f:\{0,1\}^*\rightarrow \{0,1\}^*$ be a polynomial-time computable function. $f$ is said to be a \emph{one-way function} if for every $\ccPPT$ algorithm $A$, there exists a negligible function $\mu$ such that for all $n \in \NN$,
+\[
+\PP[x \leftarrow \{0,1\}^n;y = f(x): A(1^n, y) \in f^{-1}(f(x))] \leq \mu(n).
+\]
+A \emph{distributional problem} is a pair $(L,\cD)$ where $L\subseteq\{0,1\}^*$ and $\cD$ is a $\ccPPT$ algorithm which on input $1^n$ outputs a string of length $n$.
+For $0<\delta<1/2$, we say the pair is \emph{$\delta$ hard on average infinitely often} if for every $\ccPPT$ algorithm $A$ there are infinitely many $n$ for which
+\[
+\PP[x \leftarrow \cD(1^n):  A(1^n, x) = \One_L(x)] \leq 1-\delta.
+\]
+For a unary language, at each length either the algorithm rejecting every input or the algorithm accepting precisely the unary strings is correct on every input of that length. Thus one of these two algorithms is correct on all inputs at infinitely many lengths. This explains our choice of quantifiers.
+
+Recall a topological dynamical system $(X, T)$ is said to be \emph{topologically exact} if, for every nonempty open set $U \subset X$, there exists an $n_0 \in \mathbb{N}$ such that $T^{n_0}(U) = X$.
+
+\begin{conjecture}\label{conjectureCrypto}
+Let $(X, T)$ denote an efficiently discretizable topological dynamical system.
+If $T$ is topologically exact and the system admits a hard telic problem, then there exist a telic problem $L$ coming from the system, a sampler $\cD$ and some $0<\delta<1/2$ such that $(L,\cD)$ is $\delta$ hard on average infinitely often.
+\end{conjecture}
+
+Whether the existence of hard telic problems implies the existence of one-way functions is a further question (see also \cite{everett2024use}).
+
+
+
+%%%%%%%%%%%%%%%
+\subsection{Additional paths for further development}
+
+\cref{exEntropyInvariant} rules out the preservation of positive entropy under arbitrary polynomial-time reductions. The runtime estimate in \cref{thm:entropyHardness} suggests a more restricted question.
+
+\begin{problem}
+Can one verify the hypotheses of \cref{thm:entropyHardness} for the Chirikov standard map at certain parameter values and establish positive entropy by a reduction with linear growth in input length?
+\end{problem}
+
+Equicontinuity alone implies tractability of all telic problems only if $\ccE=\textsf{NE}$. Indeed, the map $S$ in \cref{exEntropyInvariant} is idempotent, so its iterates form an equicontinuous family. By \cref{exHardTelic} it admits a hard telic problem if $\ccE\neq\textsf{NE}$. Thus under this assumption hardness need not imply sensitivity to initial conditions, even on a subset of the state space.
+
+The map $S$ of \cref{exTentEntropy} interchanges the two halves of $I$ and $S^2$ on each half is conjugate to the tent map. Thus $S$ is transitive but not mixing. By \cref{thmLocal}, if $\ccE\ne\textsf{NE}$ every nonempty open interval contains a hard problem for $S$.
+
+Finally, the conjugacy in \cref{thmConjugacyHardness} induces mutually inverse permutations of the grids. Even for two copies of the identity on $I$, a conjugacy can take $1/2$ to a noncomputable number.
+
+\begin{problem}\label{probEfficientConj}
+Under what hypotheses on a conjugacy between efficiently discretizable systems $(X,T)$ and $(Y,S)$ does one have $(X,T)\sim_p(Y,S)$?
+\end{problem}
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\bibliographystyle{abbrv}
+\bibliography{references}
+
+\end{document}
