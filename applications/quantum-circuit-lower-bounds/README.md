@@ -10,7 +10,7 @@ $$
 
 Here $x$ is chosen uniformly from $\{0,1\}^n$, the probability is taken also over the measurements made by $C$, and $\rho$ is the same for all inputs of length $n$.
 
-Recall that a language belongs to $\mathsf{APP}$ if we can approximate its characteristic function to within $1/3$ by a ratio of signed counts in $[0,1]$, with a positive denominator depending only on the input length. A signed count is the difference of two $\#\mathsf P$ functions.
+Recall that a language belongs to $\mathsf{APP}$ if we can approximate its characteristic function to within $1/3$ by a ratio of signed counts in $[0,1]$, with a positive denominator depending only on the input length. A signed count is the difference of two $`\#\mathsf P`$ functions.
 
 ## Main results
 

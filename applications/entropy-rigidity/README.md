@@ -24,9 +24,9 @@ For example, on an orientable surface of genus two, if area maximizes entropy th
 
 Our interest in the equality of the two entropies arose in studying the [search problems of Part III](../../foundations/03-search-time/search-time.pdf). Suppose we are given the cell $V$ of a partition containing $f^n(x)$ and wish to determine the cell containing $x$. There are
 
-$$
+```math
 d_V=\#\{U:f^n(U)\cap V\ne\varnothing\}
-$$
+```
 
 possibilities. For the sequence of partitions constructed in the [introduction](entropy-rigidity.pdf#page=5) the exponential growth rates of the geometric and arithmetic means of $d_V$ with respect to area are $h_m(f)$ and $h$, respectively. Thus area maximizes entropy precisely when the two means have the same exponential growth rate.
 

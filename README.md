@@ -50,9 +50,9 @@ In [the first paper](foundations/01-finite-telic-problems/CCDSI.pdf) we work in 
 
 For simplicity suppose $X=I=[0,1]$, and put
 
-$$
+```math
 I_n=\left\{j/2^n\mid j\in\mathbb Z,\ 0\leq j\leq 2^n\right\}.
-$$
+```
 
 For each $n$ fix a map $g^{(n)}:I_n\to I$ specifying the initial conditions, and a target set $B^{(n)}$. A finite telic problem coming from $(I,T)$ asks, on input $1^n$, whether there exists an $s\in I_n$ such that, at the prescribed precision,
 
@@ -333,9 +333,9 @@ Our interest in the equality $h_m(f)=h$ arose in studying the search problems of
 
 Take a maximal $\eta$-separated set in $M$, where $\eta$ is of order $e^{-cn}$ and $c$ is sufficiently large. Assign each point to the nearest member of this set, resolving ties in a fixed order. For each cell $V$ of the resulting partition put
 
-$$
+```math
 d_V=\#\{U:f^n(U)\cap V\ne\varnothing\}.
-$$
+```
 
 Given that $f^n(x)\in V$, we have a list of $d_V$ possibilities for the cell containing $x$. In the [introduction](applications/entropy-rigidity/entropy-rigidity.pdf#page=5) we show that $d_V$ is comparable to $\|D_z f^{-n}\|$ for every $z\in V$. We obtain
 
