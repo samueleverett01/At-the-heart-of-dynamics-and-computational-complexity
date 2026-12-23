@@ -39,11 +39,13 @@
 \raggedbottom
 \allowdisplaybreaks[1]
 
+\begin{document}
+\emph{This paper is the product of a conversation Samuel Everett had with ChatGPT Astra 6.3. Sam's contribution was to guide Astra with an idea for proof strategy and to prompt it in this direction.}\\
+
 \title[Entropy rigidity on surfaces]{Entropy rigidity for area-preserving\\ surface diffeomorphisms}
 \author[S. Everett]{Samuel Everett}
 \date{}
 
-\begin{document}
 \begin{abstract}
 We characterize the $C^\infty$ diffeomorphisms of closed connected
 surfaces for which a smooth invariant area is a measure of maximal
@@ -60,6 +62,8 @@ under topological conjugacy. We also show how to recover the graph
 and the exponents from a sequence of partitions of the surface
 by counting, for each cell, the possible initial cells of orbits
 ending there, in both directions of time.
+
+The results of this paper were found using ChatGPT Astra 6.3, which also wrote most of this paper.
 \end{abstract}
 \maketitle
 \setcounter{tocdepth}{1}
@@ -68,586 +72,593 @@ ending there, in both directions of time.
 \section{Introduction}\label{sec:intro}
 
 Let $f\colon M\to M$ be a $C^\infty$ diffeomorphism of a closed
-connected surface preserving a smooth positive area $m$, where
-$m(M)=1$. Recall that by the variational principle the entropy
-$h_m(f)$ of $f$ with respect to $m$ is bounded above by the
-topological entropy $\htop(f)$ of $f$. The aim of this paper is
-to characterize those diffeomorphisms for which equality holds.
-We put $h=\htop(f)$ and assume throughout that $h>0$, as otherwise
-equality holds trivially. We shall say \emph{area maximizes entropy}
-if $h_m(f)=h$.
+connected surface $M$ preserving a smooth positive area $m$, normalized
+so that $m(M)=1$. Recall that by the variational principle the
+topological entropy $\htop(f)$ is the supremum of the entropies
+$h_\mu(f)$ with respect to all invariant probability measures $\mu$.
+The object of this paper
+is to characterize the diffeomorphisms $f$ for which
+$h_m(f)=\htop(f)$. We shall say in this case that \emph{area maximizes
+entropy}. We write $h=\htop(f)$ and assume $h>0$ throughout, as
+otherwise the two entropies are necessarily equal.
 
-Our interest in this problem arose in studying the complexity
-of a class of search problems coming from dynamical systems,
-called \emph{telic problems}~\cite{Search}. Suppose, for instance,
-we wish to find an initial condition $x$ carried by $f^n$ to a
-given point $y$. As $f$ is invertible, $y$ determines $x$ uniquely.
-If we specify $y$ to within a given precision, there may be a
-large number of possibilities for $x$ even if we are content to
-specify $x$ to the same precision.
+Consider, for instance, the automorphism $T$ of the two-torus
+$\TT^2=\RR^2/\ZZ^2$ induced by the matrix
+$\left(\begin{smallmatrix}2&1\\1&1\end{smallmatrix}\right)$.
+Denote its larger eigenvalue by $\lambda$. As the determinant is
+one, the other eigenvalue is $1/\lambda$. Thus $T$ preserves area,
+expands lengths along one eigendirection by a factor of $\lambda$
+and contracts lengths along the other by the same factor. In this
+case $h_m(T)=\htop(T)=\log\lambda$, where $m$ is Lebesgue measure.
 
-Partition $M$ into small sets, which we call cells, and denote
-by $d_n(y)$ the number of cells which can contain $x$ given the
-cell containing $y$. For suitable choices of the partitions we
-show that the geometric and arithmetic means of $d_n$ with respect
-to $m$ grow at exponential rates $h_m(f)$ and $h$, respectively.
-Thus in comparing the two entropies we are comparing two ways
-of averaging the length of the list of possible initial cells.
+More generally, area maximizes entropy for every hyperbolic toral
+automorphism, i.e., an automorphism induced by a matrix in
+$\mathrm{GL}(2,\ZZ)$ with neither eigenvalue of modulus one.
+We prove a converse. If area maximizes entropy on $\TT^2$, then
+there is a $C^\infty$ change of coordinates $\phi$ for which
+$\phi f\phi^{-1}$ is a hyperbolic toral automorphism. This was
+known under the additional assumption that $f$ is Anosov
+\cite{LlaveII,Llave,MM}.
 
-For example, let $f$ be the automorphism of $\TT^2=\RR^2/\ZZ^2$
-induced by a matrix in $\mathrm{GL}(2,\ZZ)$ with neither eigenvalue
-of modulus one, and let $\lambda$ denote the eigenvalue of larger
-modulus. In eigenvector coordinates the inverse image under $f^n$ of a
-small axis-parallel square is a rectangle whose long
-side is $|\lambda|^n$ times the side of the square. Taking the
-squares sufficiently small, we see that the number of squares
-of the original size needed to cover this rectangle is of order
-$|\lambda|^n$, independently of the location of the square.
-In this case both entropies are $\log|\lambda|$.
-
-On the torus we prove a converse. If area maximizes entropy
-then $f$ is smoothly conjugate to a hyperbolic toral automorphism.
-This was known under the additional hypothesis that $f$ is
-Anosov~\cite{LlaveII,Llave,MM}. On every closed surface of
-negative Euler characteristic we give real analytic examples
-for which area is mixing and maximizes entropy. In these examples
-the exponential growth rate of $d_n(y)$ can be arbitrarily large
-in comparison with $h$ at certain periodic points $y$. In fact,
-as we will see, the discrepancies between the rates at the
-exceptional periodic points and $h$ determine the Euler
-characteristic of the surface.
+On surfaces of higher genus we obtain a similar description of $f$
+upon removing finitely many curves and their endpoints. For instance,
+on an orientable surface of genus two we prove that if area maximizes
+entropy, then there are precisely four saddle connections. On the
+complement of these curves and their endpoints we can choose local
+coordinates in which $f$ expands horizontal lengths by $e^h$ and
+contracts vertical lengths by the same factor.
 
 \subsection{Overview of the main definitions and results}
 
-We first introduce some terminology necessary to state our
-main results. Let $P$ be a periodic point of least
-period $k$. We say $P$ is a \emph{saddle} if the eigenvalues of
-$D_P f^k$ satisfy $|\lambda_s|<1<|\lambda_u|$. Put
-\[
-                       \chi(P)=\frac1k\log|\lambda_u|.
-\]
-This is the positive Lyapunov exponent of $P$. The stable and
-unstable manifolds of $P$ consist of the points converging to
-$P$ under iteration of $f^k$ and $f^{-k}$ respectively. Each is
-an immersed copy of $\RR$. Removing $P$ from either line gives
-two \emph{branches}, where we take the topology of the line.
-A \emph{saddle connection} is an unstable branch of one saddle
-which coincides with a stable branch of a saddle, possibly the
-same one.
+Let $P$ be a periodic point of least period $k$. We call $P$ a
+\emph{saddle} if the eigenvalues of $D_P f^k$ satisfy
+$|\lambda_s|<1<|\lambda_u|$. The positive Lyapunov exponent of $P$ is
+$\chi(P)=\frac1k\log|\lambda_u|$. In other words, in the unstable
+direction a tangent vector grows by a factor of $e^{k\chi(P)}$ each
+time $P$ returns to itself.
 
-An \emph{area chart} is a smooth coordinate
-chart in which $m$ is Lebesgue measure. By \emph{flat coordinates}
-we mean a collection of area charts covering the set in question,
-with changes of coordinates locally of the form
-$(x,y)\mapsto(\pm x+c,\pm y+d)$. In particular, the Euclidean
-metrics in these charts agree on their overlaps. In oriented
-charts the two signs agree.
+More generally, for an ergodic invariant probability measure $\mu$,
+the largest Lyapunov exponent is the limit of
+$n^{-1}\log\|D_x f^n\|$ for $\mu$-almost every $x$. For the measure
+assigning mass $1/k$ to each point of the orbit of $P$ this limit
+is just $\chi(P)$.
+
+Recall that the stable manifold of $P$ consists of the points $x$
+for which $f^{nk}(x)\to P$ as $n\to\infty$. Replacing $f$ by $f^{-1}$
+gives the unstable manifold. Each manifold is an immersed copy of
+$\RR$, and the two half-lines obtained by removing $P$ are called
+\emph{branches}. An unstable branch of $P$ which coincides with a
+stable branch of a saddle $Q$ is called a \emph{saddle connection}
+from $P$ to $Q$. We allow $P=Q$.
+
+In the torus example take the two unit eigenvectors as coordinate
+vectors near each point. Changing the origin translates the coordinates,
+and changing the sign of an eigenvector reverses the corresponding
+axis. More generally, by \emph{flat coordinates} on an open set we
+mean a collection of smooth charts covering the set in which $m$ is
+Lebesgue measure and changes of coordinates are locally of the form
+$(x,y)\mapsto(\pm x+c,\pm y+d)$. In particular, the charts agree
+on how to measure lengths.
 
 \begin{mainthm}\label{thm:flat}
-Area maximizes entropy if and only if there is a finite
-$f$-invariant graph $\Gamma$ of saddle connections, possibly
-empty, such that on $M\setminus\Gamma$ there are flat coordinates
-in which $f$ has the form
+Area maximizes entropy if and only if there is a finite $f$-invariant
+graph $\Gamma$ of saddle connections, possibly empty, such that on
+$M\setminus\Gamma$ there are flat coordinates in which $f$ has the form
 \[
-                  (x,y)\longmapsto
-                  (\pm e^a x+c,\ \pm e^{-a}y+d)
+                (x,y)\longmapsto(\pm e^a x+c,\ \pm e^{-a}y+d)
 \]
-for some $a>0$. In this case $a=h$, and $\Gamma$ is uniquely
-determined. It is the union of all saddle connections and their
-endpoints.
-Each end of the complement then completes in the flat metric
-to a single cone point of angle $k\pi$, $k$ a positive integer.
+for a single $a>0$. In this case $a=h$ and $\Gamma$ is uniquely
+determined. Its edges are all the saddle connections of $f$ and
+its vertices are their endpoints.
 
-Every periodic point is a saddle. The positive Lyapunov
-exponent of every ergodic invariant measure is $h$, with the
-sole exceptions of the orbits of vertices of $\Gamma$, where
-it is strictly greater than $h$.
+Every periodic point is a saddle. The positive Lyapunov exponent
+of every ergodic invariant probability measure is $h$, except for
+the measures supported on the orbits of vertices of $\Gamma$.
+At each such vertex the exponent is strictly greater than $h$.
+
+Completing $M\setminus\Gamma$ in the flat metric adds one point at
+each end, a cone point of angle $k\pi$ for some positive integer $k$.
 \end{mainthm}
 
-Here an end of the complement can be described by taking a small
-regular neighborhood of the graph. Each boundary circle corresponds
-to one end. In completing the flat metric we add one point at this
-end, even if the circle runs along several edges of the graph.
-A cone of angle $k\pi$ is obtained by identifying the bounding
-rays of a sector of angle $k\pi$ in polar coordinates. The horizontal
-and vertical rays from its vertex are called \emph{prongs}. There
-are $k$ of each. We mark the points added in the completion, including
-those of angle $2\pi$. The map extends to an affine map permuting
-the resulting compact flat surfaces and their marked points.
+For instance, suppose $P$ is a point of period $n$ off the graph.
+Applying the formula for $f$ successively in charts about
+$P,f(P),\ldots,f^{n-1}(P)$, we see that $D_P f^n$ has eigenvalues
+of moduli $e^{nh}$ and $e^{-nh}$. Thus $\chi(P)=h$. At a vertex
+of $\Gamma$ we have no such chart.
 
-\smallskip
+To describe the last assertion of \cref{thm:flat}, thicken the
+graph slightly. Each boundary circle of the resulting neighborhood
+corresponds to one end of the complement. In completing the flat
+metric we add just one point for this entire circle, even if it
+runs along several saddle connections. A neighborhood of the added
+point is obtained by identifying the bounding rays of a sector of
+angle $k\pi$ in polar coordinates. For $k=2$ this gives an ordinary
+disk. We mark each added point, including those with $k=2$.
+The map $f$ extends to an affine map permuting the compact flat
+surfaces so obtained and their marked points.
+
 \noindent\emph{Remark.}
-On an orientable component the oriented changes of coordinates
-are translations or half-turns. Thus the completion is a marked
-half-translation surface. The horizontal and vertical foliations
-have transverse measures $|dy|$ and $|dx|$. A return of period
-$q$ multiplies these by $e^{-qh}$ and $e^{qh}$. At angle $k\pi$
-both foliations have $k$ prongs. This is the affine pseudo-Anosov
-description relative to the marks, allowing one-prong singularities
-there, with the Anosov case on a nonsingular torus
-\cite[\S2.1]{LT}. We discuss the resulting decomposition after
-the proof of entropy minimality in \cref{sec:top}.
+On an orientable component, changes between oriented charts are
+translations or half-turns. Thus the completion is a marked
+half-translation surface. At a point of angle $k\pi$ there are
+$k$ horizontal and $k$ vertical rays, called \emph{prongs}. The
+horizontal and vertical foliations have transverse measures $|dy|$
+and $|dx|$, which a return $f^q$ multiplies by $e^{-qh}$ and $e^{qh}$,
+respectively. This gives the affine pseudo-Anosov description
+relative to the marks, allowing one-prong singularities there and
+the Anosov case on a nonsingular torus~\cite[\S2.1]{LT}.
 
-Suppose area maximizes entropy. We let $\mathcal V$ denote the
-set of vertices of $\Gamma$ and put $\Omega=M\setminus\Gamma$.
-Notice that the measure supported on any one periodic orbit has
-entropy zero. Nevertheless, the exponents of just the finitely
-many points in $\mathcal V$, together with $h$, determine the
-Euler characteristic $\mathrm{Eul}(M)$ of $M$.
+Suppose area maximizes entropy. Let $\mathcal V$ denote the vertices
+of $\Gamma$ and let $\Omega=M\setminus\Gamma$. Although every periodic
+orbit has entropy zero, the exponents at the finitely many points of
+$\mathcal V$, together with $h$, determine the Euler characteristic
+$\mathrm{Eul}(M)$ of $M$.
 
 \begin{mainthm}\label{thm:top}
-Suppose $h_m(f)=h$. Then
+Suppose $h_m(f)=h$. Then $f$ has exactly $-2\mathrm{Eul}(M)$
+saddle connections and
 \[
          \sum_{P\in\mathcal V}\left(1-\frac h{\chi(P)}\right)
                                 =-\mathrm{Eul}(M).
 \]
-There are exactly $-2\mathrm{Eul}(M)$ saddle connections.
 If $\Gamma$ is empty, $f$ is smoothly conjugate to a hyperbolic
 toral automorphism. Otherwise
 \[
         -\mathrm{Eul}(M)<\#\mathcal V\le -2\mathrm{Eul}(M),\qquad
         \max_{P\in\mathcal V}\chi(P)\ge 2h .
 \]
-On every closed surface of negative Euler characteristic
-there are examples with $-2\mathrm{Eul}(M)$ vertices, all of
-exponent $2h$.
+On every closed surface of negative Euler characteristic there are
+examples with $-2\mathrm{Eul}(M)$ vertices, each of exponent $2h$.
 
-The map $f$ minimizes topological entropy among all continuous
-maps homotopic to $f$. If $M$ is orientable and $\mathrm{Eul}(M)<0$,
-the isotopy class of $f$ preserves a nonempty system of
-disjoint essential simple closed curves. For fixed $M$ and $h_0>0$ only
-finitely many values of $h\le h_0$ occur under the hypothesis
-$h_m(f)=h$.
+Every continuous map homotopic to $f$ has topological entropy at
+least $h$. If $M$ is orientable and $\mathrm{Eul}(M)<0$, then up
+to isotopy $f$ permutes a nonempty collection of disjoint essential
+simple closed curves. For fixed $M$ and $h_0>0$ only finitely many
+values of $h\le h_0$ occur among maps for which $h_m(f)=h$.
 \end{mainthm}
 
-In the sum we count points, so that an orbit of period $n$
-contributes $n$ terms. In particular, on the sphere, the
-projective plane and the Klein bottle we have $h_m(f)<h$.
-An orientable surface of genus $g\ge2$
-has exactly $4g-4$ connections and between $2g-1$ and $4g-4$
-vertices. In genus two there are four connections and either
-three or four vertices. A simple closed curve
-on such a surface is essential if it does not bound a disk.
-In particular, no area-preserving diffeomorphism in a pseudo-Anosov
-mapping class on this surface can satisfy $h_m(f)=h$.
+Here we count each point of a periodic orbit separately. An orientable
+surface of genus $g\ge2$ has Euler characteristic $2-2g$, giving
+$4g-4$ saddle connections and between $2g-1$ and $4g-4$ vertices.
+In genus two there are four connections and either three or four
+vertices. We give examples for every $g\ge2$ in \cref{sec:examples}.
+On the torus the Euler characteristic is zero. Thus there are no
+saddle connections, giving the conjugacy asserted above. The same
+argument rules out equality on the Klein bottle, since it would
+have to be homeomorphic to the torus. On the sphere and the
+projective plane the formula would give a negative number of
+saddle connections.
+
+A simple closed curve on a closed orientable surface is essential
+if it does not bound a disk. In particular, in genus at least two
+\cref{thm:top} implies $h_m(f)<h$ whenever $f$ belongs to a
+pseudo-Anosov mapping class.
 
 \subsection{The exponents of the exceptional periodic points}
 
-If we specify how the saddle connections are joined to one
-another, we can determine all the possible values of $\chi(P)$
-at the vertices. For this purpose it is convenient to follow
-an orbit passing near several successive saddles.
+Consider a saddle connection from $P$ to $Q$. A point on the
+connection approaches the orbit of $Q$ in forward time. A point
+slightly to one side of the connection may spend a long time near
+$P$, then near $Q$, and leave along an unstable branch of $Q$.
+If this branch is also a connection, the point may pass near yet
+another saddle. We describe the possible sequences of saddles as
+follows (see \cref{fig:passage}).
 
-Call a branch \emph{free} if it is not a connection. Choose one of
-the four sectors at a vertex $P$. The sector is bounded locally by
-one stable and one unstable branch. If the unstable branch is a
-connection from $P$ to $Q$, follow the indicated side of the
-connection to $Q$. This specifies a sector at $Q$, since the same
-edge is now a stable branch of $Q$. Repeat this procedure until
-the outgoing branch is free. Similarly, starting at $P$ follow the
-incoming branches backwards until reaching a free stable branch.
-We prove in \cref{prop:sum} that both procedures terminate.
+Call a branch \emph{free} if it is not a saddle connection. The
+local stable and unstable manifolds of $P$ divide a neighborhood
+of $P$ into four sectors. Choose a sector and follow its unstable
+branch. If this branch is a connection, follow the side bordering
+the chosen sector to the next vertex. This determines a sector
+there, since the connection is now a stable branch. Continue until
+reaching a free unstable branch. In the same manner work backwards
+from the original sector until reaching a free stable branch.
+By \cref{prop:sum} both procedures terminate.
 
 We call the resulting ordered list of sectors a \emph{complete
-passage}, and label their vertices, in order, $P_1,\ldots,P_r$.
-A vertex is counted each time it occurs. For instance, if one
-edge joins two sectors having respectively a free incoming and a
-free outgoing branch, the corresponding list has two terms.
+passage} and denote the successive vertices by $P_1,\ldots,P_r$,
+counting a vertex each time it occurs. As an orbit approaches
+such a passage, the fraction of the passage time spent on the
+$i$th visit near $P_i$ tends to $h/\chi(P_i)$ (\cref{sec:sum}).
+In particular these numbers must sum to one. We prove that this
+condition suffices to prescribe the exponents, provided we assign
+the same exponent to points on the same orbit.
 
 \begin{mainthm}\label{thm:weights}
-Suppose $h_m(f)=h$. Then $f$ is conjugate by an
-area-preserving homeomorphism to a real analytic diffeomorphism
-preserving a real analytic area. The conjugacy is smooth off
-the graph.
-
-The numbers $w_P=h/\chi(P)$ are constant on vertex orbits
-and satisfy
+Suppose $h_m(f)=h$. The weights $w_P=h/\chi(P)$ are constant on
+orbits of vertices and satisfy
 \begin{equation}\label{eq:sum}
              w_P>0,\qquad
              \sum_{i=1}^r w_{P_i}=1
-             \quad\text{on every complete passage }P_1,\ldots,P_r .
+             \quad\text{for every complete passage }P_1,\ldots,P_r .
 \end{equation}
-These are all the restrictions. Keeping the embedded graph,
-the permutation of vertices and branches, and the affine map
-on $\Omega$ fixed, one can realize every such assignment
-simultaneously by a real analytic diffeomorphism preserving
-a real analytic area.
+Conversely, every such choice of weights can be realized by a real
+analytic diffeomorphism preserving a real analytic area. In doing
+so we may keep the embedded graph, the permutation of its vertices
+and branches, and the affine map on $\Omega$ fixed.
 
-Every topological conjugacy between two maps for which
-area maximizes entropy preserves the exponents at corresponding
-periodic points and is affine in the flat coordinates off the
-graphs. For nonempty graphs the precise conditions for an
-affine conjugacy of the complements to extend are given in
-\cref{prop:criterion}. In smooth
-metrics every conjugacy and its inverse have modulus of
-continuity at most $Cr(1+|\log r|)$ for $0<r<1/2$.
+There is an area-preserving homeomorphism $\psi$, smooth on $\Omega$,
+such that $\psi f\psi^{-1}$ is a real analytic diffeomorphism
+preserving a real analytic area.
+
+Let $\phi$ be any topological conjugacy between two diffeomorphisms
+for which area maximizes entropy. Then $\chi(\phi(P))=\chi(P)$ for
+every periodic point $P$, and $\phi$ is affine in the flat coordinates
+off the graphs. In smooth metrics, if two points are at distance
+$r$, $0<r<1/2$, their images under $\phi$ are at distance at most
+$Cr(1+|\log r|)$. The same holds for $\phi^{-1}$.
 \end{mainthm}
 
-In the realization assertion we specify the embedding of the
-graph up to homeomorphism. Thus we can change the exponents at
-the vertices while keeping the maps on the complements affinely
-conjugate by an area-preserving map. In general this conjugacy
-does not extend continuously to the graph.
+Here the embedding of the graph is specified up to homeomorphism.
+Recall that a topological conjugacy of $f$ and $g$ is a homeomorphism
+$\phi$ satisfying $\phi f=g\phi$. Thus we obtain equality of the
+exponents without assuming that $\phi$ is differentiable at the
+periodic points. In \cref{prop:criterion} we determine when an affine
+conjugacy of the complements of nonempty graphs extends over the graphs.
 
-For example, in \cref{sec:examples} we construct a family of
-diffeomorphisms of a surface of genus two. In each case $\Gamma$
-is a circle with four vertices, alternately sources and sinks
-for the restriction of $f$ to the circle. Each complete passage
-consists of a source followed by a sink. Thus we may give the
-sources weight $t$ and the sinks weight $1-t$ for any $0<t<1$.
-The restriction of $f$ to the complement of the circle is in
-each case the same hyperbolic toral automorphism with two fixed
-points removed. On the other hand, a topological conjugacy
-must take a source to a source, and by \cref{thm:weights} must
-preserve its exponent $h/t$. Hence we obtain a continuum of
-pairwise topologically nonconjugate diffeomorphisms.
+To illustrate \cref{thm:weights}, consider the genus two example
+of \cref{sec:examples}. The four saddle connections form a circle
+with four fixed points, alternately sources and sinks for the
+restriction of $f$ to the circle. All four are saddles on the
+surface. Each complete passage consists of a source and an adjacent
+sink. Thus if we give one source weight $t$, both sinks must have
+weight $1-t$, and the other source must have weight $t$. The
+exponents at the sources and sinks are consequently $h/t$ and
+$h/(1-t)$, respectively.
+
+For every $0<t<1$ we obtain a diffeomorphism $f_t$ which off
+the circle agrees in flat coordinates with the same power of
+the toral automorphism $T$ considered above, with two fixed points
+removed. A conjugacy of $f_t$ and $f_{t'}$ must take a source on
+one circle to a source on the other. By \cref{thm:weights},
+$h/t=h/t'$, giving $t=t'$. Thus we obtain a continuum of pairwise
+topologically nonconjugate diffeomorphisms.
 
 \subsection*{The complexity of the search and the two entropies}
 
-We now compute the two averages of $d_n$ considered above.
-Given a partition $\mathcal P_n$ of $M$, put
-\[
- \mathcal R_n=\{(U,V)\in\mathcal P_n^2:f^n(U)\cap V\ne\varnothing\},
- \qquad d_V=\#\{U:(U,V)\in\mathcal R_n\}.
-\]
-Thus $d_n(y)=d_V$ for $y\in V$. In particular, to determine
-$d_n(y)$ we need only count the cells meeting $f^{-n}V$.
+Our interest in the equality $h_m(f)=h$ arose in studying a class
+of search problems coming from dynamical systems, called \emph{telic
+problems}~\cite{Search}. Suppose we are given $y=f^n(x)$ and wish
+to determine the initial condition $x$. If $y$ is given exactly,
+then $x=f^{-n}(y)$ is uniquely determined. Suppose instead that
+we partition $M$ into small sets, called cells, and are given only
+the cell $V$ containing $y$. There are as many possibilities for the
+cell containing $x$ as there are cells intersecting $f^{-n}(V)$.
 
-Fix a smooth Riemannian metric with area element $m$, choose
-$B>1$ larger than the Lipschitz constants of $f$ and $f^{-1}$,
-and put
+For instance, in the eigendirections of $T$ the inverse image under
+$T^n$ of a square of side $\eta$ is a rectangle of sides
+$\lambda^n\eta$ and $\lambda^{-n}\eta$. Taking $\eta$ sufficiently
+small depending on $n$, we need on the order of $\lambda^n$ squares
+of side $\eta$ to cover this rectangle, independently of the
+location of the original square.
+
+We now return to an arbitrary $f$ as in the introduction, allowing
+$h_m(f)<h$. The number of possibilities can depend considerably on
+$V$. Averaging this number over $y$ with respect to area, we obtain
+exponential growth rate $h_m(f)$ for the geometric mean and $h$
+for the arithmetic mean. We specify the partitions used below.
+
+Fix a smooth Riemannian metric with area element $m$. Choose $B>1$
+larger than the Lipschitz constants of $f$ and $f^{-1}$ and let
 \[
  \eta=2^{-\lceil\kappa n/\log 2\rceil},\qquad \kappa>3\log B .
 \]
-Take a maximal $\eta$-separated subset of $M$ and assign each
-point to the nearest member of this subset, resolving ties in
-a fixed order. Each cell of the resulting partition $\mathcal P_n$
-contains an open ball of radius $\eta/2$ and is contained in a
-ball of radius $\eta$. In particular, writing $N=\#\mathcal P_n$,
-we have $m(V)\asymp\eta^2\asymp 1/N$. Here and below $\asymp$
-means that the ratio is bounded above and below by positive
-constants independent of $n$ and of the cells.
+Take a maximal collection of points at pairwise distances at least
+$\eta$. Assign each point of $M$ to the nearest of these centers,
+resolving ties in a fixed order. Each cell of the resulting partition
+$\mathcal P_n$ contains the open ball of radius $\eta/2$ about its
+center and is contained in the ball of radius $\eta$. Thus, writing
+$N=\#\mathcal P_n$, we have $m(V)\asymp\eta^2\asymp 1/N$. Here
+$\asymp$ means that the ratio is bounded above and below by positive
+constants independent of $n$ and the cells.
 
-For each $z\in M$ we claim that
+Let $\mathcal R_n$ denote the set of possible pairs of initial
+and terminal cells. More explicitly, let
 \[
-               d_n(z)\asymp\|D_z f^{-n}\| .
+ \mathcal R_n=\{(U,V)\in\mathcal P_n^2:f^n(U)\cap V\ne\varnothing\},
+ \qquad d_n(y)=d_V=\#\{U:(U,V)\in\mathcal R_n\}\quad(y\in V).
 \]
-Indeed, put $L=\|D_z f^{-n}\|$. Since $f$ preserves area,
-the singular values of $D_z f^{-n}$ are $L$ and $L^{-1}$.
-In normal coordinates the error in replacing $f^{-n}$ on
-$V$ by its linearization at $z$ is $O(B^{2n}\eta^2)$. This
-follows by applying the chain rule twice and summing the
-bounds for the second derivatives contributed by the successive
-iterates. Since $L\le B^n$ and $B^{3n}\eta\to0$, this error is
-$o(\eta/L)$. Thus $f^{-n}V$ is contained in a rectangle of
-side lengths $O(\eta L)$ and $O(\eta/L)$. The rectangle meets
-$O(L)$ cells, since a ball of radius $\eta$ meets boundedly
-many cells. On the other hand its intersection with each
-cell has area $O(\eta^2/L)$, whereas $m(f^{-n}V)\asymp\eta^2$.
-This gives the desired lower bound as well. The argument
-applies in either direction of time and to every iterate
-$s\le n$ with the \emph{same} partition $\mathcal P_n$.
+We claim that $d_n(y)\asymp\|D_y f^{-n}\|$ for every $y\in M$.
+Indeed, write $L=\|D_y f^{-n}\|$. As $f$ preserves area, the
+largest and smallest factors by which $D_y f^{-n}$ stretches a
+unit vector are $L$ and $1/L$, respectively. In normal coordinates
+the error in replacing $f^{-n}$ on $V$ by its linearization at $y$
+is $O(B^{2n}\eta^2)$, by applying the chain rule twice and summing
+the bounds for the second derivatives of the successive iterates.
+We have chosen the cells small enough that this error is negligible
+even in the contracting direction. Indeed, $L\le B^n$ and
+$B^{3n}\eta\to0$, so the error is $o(\eta/L)$.
 
-Now suppose the final point is chosen according to $m$. The
-reciprocity of the singular values gives
-$\|D_{f^nx}f^{-n}\|=\|D_xf^n\|$. Consequently, by the formulas
-of Pesin and Kozlovski recalled in~\eqref{eq:mean},
+Thus $f^{-n}(V)$ lies in a rectangle of sides $O(\eta L)$ and
+$O(\eta/L)$. We can cover this rectangle by $O(L)$ balls of radius
+$\eta$, each meeting boundedly many cells. Conversely, each cell
+meets the rectangle in a set of area at most $C\eta^2/L$. Since
+$m(f^{-n}(V))=m(V)\asymp\eta^2$, at least a constant times $L$ cells
+are needed. The argument applies in either direction of time to
+every iterate $s\le n$ using the same partition $\mathcal P_n$.
+
+Let $X_n(x)=\|D_x f^n\|$. By the formulas of Kozlovski~\cite{Koz}
+and Pesin~\cite{BP} (see \cref{imp:entropy,imp:led}),
+\begin{equation}\label{eq:mean}
+ h=\lim_n\frac1n\log\int_M X_n\,dm,\qquad
+ h_m(f)=\lim_n\frac1n\int_M\log X_n\,dm .
+\end{equation}
+Since the two singular values of $D_x f^n$ are reciprocal,
+$\|D_{f^n(x)}f^{-n}\|=X_n(x)$. Thus $d_n(f^n(x))\asymp X_n(x)$.
+Changing variables by $y=f^n(x)$ gives
 \[
  \lim_{n\to\infty}\frac1n\int_M\log d_n\,dm=h_m(f),\qquad
  \lim_{n\to\infty}\frac1n\log\int_M d_n\,dm=h .
 \]
-On the other hand, at a periodic saddle $P$ we have
-$\lim_n n^{-1}\log d_n(P)=\chi(P)$. Thus in the genus two
-example the two averages grow at the same exponential rate
-for every $t$, whereas the growth rate at any one of the
-sources determines $t$. In \cref{sec:examples} we show more
-generally that when area maximizes entropy we can recover
-$\Gamma$ knowing only the positions of the cells and the
-numbers of entries in each row and column of $\mathcal R_n$.
-
-To relate $d_V$ to the query complexity of a telic problem
-as in~\cite[\S11]{Search}, place one candidate in each open
-ball of radius $3\eta$ about the centers used to define
-$\mathcal P_n$. We are given the cell $V$ containing a target
-$y$ and are assured that $f^n x=y$ for at least one candidate
-$x$. Both $y$ and the positions of the candidates are unknown
-to us. On querying a ball we are given the rank of the distance
-of the image of its candidate from $y$, with rank zero denoting
-a solution. We wish to return the label of a ball whose candidate
-is a solution. If we specify all our queries before receiving
-any of the answers, the least number of queries in the worst
-case, plus one, is comparable to $d_V$
-(cf.~\cite[Theorem~11.2]{Search}).
-
-Indeed, it suffices to query all balls meeting $f^{-n}V$.
-There are $O(d_V)$ such balls. Conversely, each point of
-$M$ lies in at least two of the open balls for $\eta$ small.
-Indeed, extend a minimizing geodesic from the nearest center
-through the point to distance $3\eta/2$ from the center,
-using any direction if the two coincide. A different center
-is within $\eta$ of the new point and hence within $5\eta/2$
-of the given point. If two balls
-containing a possible solution were both omitted, we could
-interchange this solution and another candidate in their
-intersection, taking all remaining candidates distinct from
-the solution. All queried ranks would be unchanged, whereas
-the unique solution label would change. Thus the queried
-balls cover $f^{-n}V$, and each meets boundedly many cells.
-
-We can also interpret the difference $h-h_m(f)$ in terms of coding.
-Suppose we wish to specify the initial and terminal cells of
-an orbit by a binary string. Let $I,J$
-be the cells containing $x,f^n x$ respectively, where $x$ is
-chosen according to $m$. Given $J=V$, the rectangle estimate
-bounds each conditional probability of $I$ by $C/d_V$. Hence
-\[
- \log d_V-\log C\le H_m(I\mid J=V)\le\log d_V ,
-\]
-where $H_m$ denotes Shannon entropy with natural logarithms.
-Putting $D_n=\#\mathcal R_n=\sum_V d_V$ we obtain
-\[
- \begin{split}
- \log D_n-H_m(I,J)
-   &=\log\int_M\|D_x f^n\|\,dm(x)
-       -\int_M\log\|D_x f^n\|\,dm(x)+O(1)\\
-   &=n(h-h_m(f))+o(n).
- \end{split}
-\]
-Indeed, $H_m(J)=\log N+O(1)$ and $D_n/N\asymp\int_M d_n\,dm$.
-Dividing the left hand side by $\log 2$ gives, up to a bounded
-rounding error, the average saving in bits obtained by using
-a prefix code adapted to the frequencies of the pairs in place
-of a fixed length index.
-
-It follows in particular that if this saving is sublinear in
-$n$, it is bounded. Indeed, in this case $h_m(f)=h$, so
-$\int_M\|D_x f^n\|\,dm(x)\asymp e^{hn}$ by
-\cref{thm:moments} when $\Gamma\ne\varnothing$ and by smooth
-toral conjugacy otherwise. By subadditivity the integral of
-the logarithm is at least $nh_m(f)$.
+In the genus two example both limits are $h$ for every $t$. On
+the other hand, at a periodic saddle $P$ we have
+$n^{-1}\log d_n(P)\to\chi(P)$. At a source on the circle this
+limit is $h/t$, which can be arbitrarily large compared with $h$.
+In fact, whenever area maximizes entropy we can recover the graph
+and the exponents at its vertices given only the locations of the
+cells and the numbers of entries in each row and column of
+$\mathcal R_n$ for each $n$ (\cref{sec:examples}).
 
 \subsection{Smooth conjugacy to a toral automorphism}
 
-By \cref{thm:top}, if area maximizes entropy and every periodic
-saddle has exponent less than $2h$, then $f$ is smoothly conjugate
-to a hyperbolic toral automorphism. In fact one need only check
-a similar condition on the support of a single measure.
+Suppose area maximizes entropy and every periodic saddle has
+exponent less than $2h$. By \cref{thm:top} the graph must be empty,
+so $f$ is smoothly conjugate to a hyperbolic toral automorphism.
+In fact it suffices to know a similar inequality for the periodic
+saddles in the support of a single measure.
 
-Let $\mu$ be an ergodic invariant probability absolutely continuous
-with respect to $m$, written $\mu\ll m$. The \emph{support} $D$ of
-$\mu$ consists of the points each of whose neighborhoods has
-positive $\mu$-measure. This is a closed invariant set. We say
-that $\mu$ is \emph{maximal on its support} if
+Let $\mu$ be an ergodic invariant probability measure absolutely
+continuous with respect to $m$, i.e., $\mu(E)=0$ whenever $m(E)=0$.
+We write $\mu\ll m$. Its support $D$ consists of the points each
+of whose neighborhoods has positive $\mu$-measure. We say $\mu$
+is \emph{maximal on its support} if $h_\mu(f)=\htop(f|_D)$.
+Thus we compare the entropy of $\mu$ with the entropies of all
+invariant measures supported on $D$. Denote the common value of
+$h_\mu(f)$ and $\htop(f|_D)$ by $b$.
+
+Two further criteria involve only the growth of the derivative.
+Recall that $X_n(x)$ is the greatest length attained by a unit
+tangent vector at $x$ under $D_x f^n$. Let
 \[
-                    h_\mu(f)=\htop(f|_D).
+                     Y_n(x)=\frac{X_n(x)}{\int_M X_n\,dm}.
 \]
-We denote this common value by $b$.
+Thus $Y_n(x)=2$ means that the greatest expansion at $x$ is
+twice the average over $M$. For a toral automorphism in a
+translation invariant metric, $X_n$ is independent of $x$, so
+$Y_n=1$. A smooth change of coordinates contributes bounded factors
+at $x$ and $f^n(x)$. Thus in the smoothly conjugate case $Y_n$ is
+bounded above and away from zero independently of $x$ and $n$.
 
-We give two further criteria for smooth conjugacy in terms of
-the growth of the derivative. In the metric fixed above put
-\[
-          X_n(x)=\|D_x f^n\|,\qquad
-          Y_n(x)=\frac{X_n(x)}{\int_M X_n\,dm}.
-\]
-Thus $X_n(x)$ is the maximum length of the image of a unit
-tangent vector at $x$ under $D_x f^n$. We divide by its average
-over $M$ so that $\int_M Y_n\,dm=1$ for every $n$.
-
-For a toral automorphism with a translation invariant metric,
-$X_n$ is independent of $x$ and $Y_n=1$. Under a smooth conjugacy
-the factors contributed by the derivatives of the coordinate
-change at $x$ and $f^nx$ are bounded independently of $n$.
-Hence in the smoothly conjugate case $Y_n$ is bounded above and
-away from zero, uniformly in $x$ and $n$.
-
-We prove that it suffices for a single limit law of $Y_n$ to
-have finite, nonzero second moment. By a \emph{limit law} we mean a weak
-limit of the distributions of $Y_{n_j}$ with respect to $m$, for
-some sequence $n_j\to\infty$. Such a law always exists, since
-$m\{Y_n>T\}\le 1/T$ for all $n$.
+Choose $x$ according to $m$ and consider the distribution of $Y_n(x)$.
+By a \emph{limit law} we mean a probability measure $\rho$ on $[0,\infty)$ such
+that along some sequence $n_j\to\infty$,
+$m\{x:Y_{n_j}(x)\le t\}\to\rho([0,t])$ at every continuity point
+$t\ge0$ of the distribution function of $\rho$. Such a subsequence
+always exists since $\int_M Y_n\,dm=1$ gives $m\{Y_n>t\}\le 1/t$.
 
 \Needspace{13\baselineskip}
 \begin{mainthm}\label{thm:tests}
 For $h>0$ the following conditions are equivalent.
 \begin{enumerate}
 \item $f$ is smoothly conjugate to a hyperbolic toral automorphism.
-\item $h_m(f)=h$ and there are no saddle connections.
-\item There is an ergodic invariant probability $\mu\ll m$ maximal
-on its support $D$, of entropy $b>0$, such that $\chi(P)<2b$
-for every periodic saddle $P$ in $D$.
-\item Some limit law $\rho$ of $Y_n$ satisfies
-$0<\int t^2\,d\rho(t)<\infty$.
+\item Area maximizes entropy and $f$ has no saddle connections.
+\item There exists an ergodic invariant probability measure $\mu\ll m$
+maximal on its support $D$, with $b=h_\mu(f)>0$, such that
+$\chi(P)<2b$ for every periodic saddle $P\in D$.
+\item Some limit law $\rho$ of $Y_n$ has finite, nonzero second
+moment, i.e., $0<\int t^2\,d\rho(t)<\infty$.
 \item For some $p>2$,
-$\displaystyle\liminf_{n\to\infty}n^{-1}\log\int_M Y_n^p\,dm=0$.
+$\displaystyle\liminf_{n\to\infty}\frac1n\log\int_M Y_n^p\,dm=0$.
 \end{enumerate}
-Every measure in (3) equals $m$.
+Moreover, any measure satisfying (3) equals $m$.
 \end{mainthm}
 
-We make two comments about \cref{thm:tests}. First, in (3) the
-inequality is pointwise. We assume no uniform gap below $2b$.
-Thus, if $f$ is not smoothly conjugate to a hyperbolic toral
-automorphism, the support of \emph{each} absolutely continuous
-ergodic measure maximal on its support with $b>0$ contains a
-periodic saddle of exponent at least $2b$.
+In (3) we need only check the strict inequality at each saddle.
+We do not assume a uniform gap below $2b$. In (4) we first take
+a limit in distribution and then compute the second moment.
+In (5) we compute the moments before taking a limit. More explicitly,
+for some $p>2$ and every $\eps>0$ there are arbitrarily large $n$
+for which $\int_M Y_n^p\,dm<e^{\eps n}$. The order in which we
+take moments and limits matters. For instance,
+in \cref{sec:momentproof} we give examples in which every limit
+law has finite moment of order $3/2$, although
+$\int_M Y_n^{3/2}\,dm\asymp e^{hn}$.
 
-Second, in (4) we take a limit in distribution and then compute
-a moment. In (5) we first compute the moments of the functions
-$Y_n$. These operations need not give the same answer, as we
-show in \cref{sec:momentproof}. In particular (4) makes no
-assumption on the sequence $\int_M Y_n^2\,dm$.
+The bounds in (3), (4) and (5) are sharp. On every closed surface
+of negative Euler characteristic we construct real analytic examples
+for which area is mixing and maximizes entropy, the largest periodic
+exponent is $2h$, and
+\[
+        \sup_n\int_M Y_n^p\,dm<\infty\quad(0<p<2),
+            \qquad \int_M Y_n^2\,dm\asymp n^2 .
+\]
+Every limit law has mean one and finite moments of all positive
+orders less than two. In \cref{sec:momentproof} we determine from
+the graph and the periodic exponents which moments of $Y_n$ are
+bounded and which moments of the limit laws are finite. By
+\cref{thm:weights,cor:comparison} the order of growth of
+$\int_M X_n^p\,dm$ is a topological invariant among maps for which
+area maximizes entropy.
 
-In particular we can recognize smooth conjugacy to a hyperbolic
-toral automorphism from the list lengths $d_V$ alone. Choose
-$p$ pairs independently and uniformly from $\mathcal R_n$.
-The probability that a given pair has second member $V$ is
-$d_V/D_n$. Hence the probability that all $p$ pairs have the
-same second member is $\sum_V(d_V/D_n)^p$. For $p$ independent
-uniformly chosen cells the corresponding probability is $N^{1-p}$.
-For each fixed integer $p\geq 2$ the ratio satisfies
+\subsection*{Applications to the search problem}
+
+By \cref{thm:tests} we can recognize smooth conjugacy to a hyperbolic
+toral automorphism from the numbers $d_V$ alone. Write
+$D_n=\#\mathcal R_n=\sum_V d_V$ and choose $p$ pairs of initial
+and terminal cells independently and uniformly from $\mathcal R_n$.
+Since $d_V$ of the $D_n$ pairs end in $V$, the probability that
+all $p$ pairs end in the same cell is $\sum_V(d_V/D_n)^p$. If we
+simply choose $p$ cells independently and uniformly, the probability
+that all agree is $N^{1-p}$. For each fixed integer $p\ge2$ the
+ratio of these probabilities satisfies
 \[
          C_{p,n}=N^{p-1}\sum_V(d_V/D_n)^p
                          \asymp\int_M Y_n^p\,dm .
 \]
-Indeed $m(V)\asymp 1/N$, $d_n(f^n x)\asymp X_n(x)$ and
-$D_n/N\asymp\int_M X_n\,dm$. Taking $p=3$ in (5) and using
-the uniform bound on $Y_n$ in (1), we obtain
+Indeed, $m(V)\asymp 1/N$, $d_n(f^n(x))\asymp X_n(x)$ and
+$D_n/N\asymp\int_M X_n\,dm$. Taking $p=3$ in (5) and using the
+uniform bound on $Y_n$ in (1) gives
 \[
  \liminf_{n\to\infty}\frac1n\log C_{3,n}=0
  \quad\Longleftrightarrow\quad
  f\text{ is smoothly conjugate to a hyperbolic toral automorphism}.
 \]
-In particular we can dispense with the assumption $h_m(f)=h$
-in this criterion. Taking two pairs in place of three does
-not suffice. For example, in genus two with $t=1/2$ we have
-$C_{2,n}\asymp n^2$ and $C_{3,n}\asymp ne^{hn}$
-(\cref{sec:examples}).
+We need no assumption that area maximizes entropy. Two pairs do
+not suffice. In the genus two example with $t=1/2$ all four
+vertices have exponent $2h$, and we obtain $C_{2,n}\asymp n^2$
+and $C_{3,n}\asymp ne^{hn}$ (\cref{sec:examples}). Thus the
+exponential growth rate is zero for two pairs and $h$ for three.
 
-The constants in (3), (4) and (5) are sharp. On every closed
-surface of negative Euler characteristic we give mixing examples
-with $h_m(f)=h$ and largest periodic exponent $2h$ for which
+There is a related search problem in which $d_V$ measures the number
+of queries needed to find $x$ (cf.~\cite[\S11]{Search}). Label the
+open balls of radius $3\eta$ about the centers of $\mathcal P_n$ and
+place one candidate in each ball. We know the balls and the cell
+$V$ containing $y$, and are assured that $f^n(x)=y$ for some
+candidate $x$. The positions of the candidates and of $y$ are
+unknown. On querying a ball we are given the rank of the distance
+of the image of its candidate under $f^n$ from $y$, with rank zero
+denoting a solution. We wish to return the label of a ball whose
+candidate is a solution.
+
+Suppose we must specify all our queries before receiving any answers.
+Then the minimum number of queries in the worst case, plus one,
+is comparable to $d_V$ (cf.~\cite[Theorem~11.2]{Search}). Indeed,
+it suffices to query the $O(d_V)$ balls meeting $f^{-n}(V)$. For
+the reverse inequality observe that each point belongs to at least
+two balls for $\eta$ small. To see this, extend a minimizing geodesic
+from the nearest center through the point to distance $3\eta/2$
+from the center, choosing any direction if the two coincide.
+Another center lies within $\eta$ of the new point and hence within
+$5\eta/2$ of the given point.
+
+If some $x\in f^{-n}(V)$ were in none of the queried balls, take
+$y=f^n(x)$ and place $x$ and a second, distinct candidate in the
+intersection of two balls containing $x$. Choose all remaining
+candidates different from $x$. Interchanging the first two candidates
+changes the unique solution label and leaves every answer unchanged.
+Thus the queried balls must cover $f^{-n}(V)$, and each meets only
+boundedly many cells.
+
+We can also interpret $h-h_m(f)$ in terms of the number of bits
+needed to specify a pair of cells. A fixed length index for the
+$D_n$ pairs requires $\lceil\log_2 D_n\rceil$ bits. If $x$ is chosen
+according to $m$, we can use shorter strings for more frequent pairs.
+Denote the cells containing $x$ and $f^n(x)$ by $I$ and $J$,
+respectively. Given $J=V$, there are $d_V$ possibilities for $I$,
+each of conditional probability at most $C/d_V$ by the rectangle
+estimate. Thus, writing $H_m$ for Shannon entropy in natural units,
 \[
-        \sup_n\int_M Y_n^p\,dm<\infty\quad(0<p<2),
-            \qquad \int_M Y_n^2\,dm\asymp n^2 .
+ \log d_V-\log C\le H_m(I\mid J=V)\le\log d_V .
 \]
-Every limit law has mean one and finite moments of all
-positive orders less than two.
-In \cref{sec:momentproof} we determine both moment thresholds
-from the graph and the periodic exponents. In general
-the two thresholds differ. By \cref{thm:weights} even the
-order of growth of $\int X_n^p\,dm$ is a topological
-invariant among maps for which area maximizes entropy
-(\cref{cor:comparison}).
+Since $H_m(J)=\log N+O(1)$ and $D_n/N\asymp\int_M d_n\,dm$, we have
+\[
+ \begin{aligned}
+ \log D_n-H_m(I,J)
+   &=\log\int_M X_n\,dm-\int_M\log X_n\,dm+O(1)\\
+   &=n(h-h_m(f))+o(n).
+ \end{aligned}
+\]
+Dividing by $\log 2$ gives, up to a bounded rounding error, the
+average number of bits saved by using an optimal prefix code.
+
+In particular, if the saving is sublinear in $n$, it is bounded.
+Indeed, we then have $h_m(f)=h$, so $\int_M X_n\,dm\asymp e^{hn}$
+by \cref{thm:moments} when $\Gamma\ne\varnothing$ and by smooth
+toral conjugacy otherwise. By subadditivity
+$\int_M\log X_n\,dm\ge nh_m(f)$.
 
 \subsection{Related work}
 
-In the entropy rigidity problem for geodesic flows, Katok
-\cite[Theorems 3.1--3.2]{Kat82} proved that on a closed
-negatively curved surface Liouville measure maximizes entropy
-only in constant curvature. In a different direction, Katok
-\cite{Kat79} constructed smooth Bernoulli diffeomorphisms
-preserving smooth area on compact surfaces. For the Katok
-map on the torus, Pesin, Senti and Zhang
-\cite[Theorem 3.2]{PSZ} obtained uniqueness of equilibrium
-states for the geometric potentials with parameter in
-$(t_0,1)$ for some $t_0<0$.
-The Katok map has a neutral fixed point and is topologically
-conjugate to a hyperbolic toral automorphism
-\cite[Proposition 2.1]{PSZ}. Thus for a $C^\infty$
-area-preserving Katok map, \cref{thm:flat} excludes maximality
-of area. The entropy is positive and the neutral point is not
-a saddle. This application requires smoothness also at the
-origin, where the construction in \cite[\S2]{PSZ} asserts
-only $C^{1+\eps}$ regularity.
+Even on the torus it is important to distinguish smooth conjugacy
+from topological conjugacy. For instance, Katok~\cite{Kat79}
+constructed smooth diffeomorphisms of compact surfaces which are
+Bernoulli with respect to a smooth area. The Katok map on $\TT^2$
+is topologically conjugate to a hyperbolic toral automorphism and has
+a neutral fixed point~\cite[Proposition 2.1]{PSZ}. Thus its entropy
+is positive, but the fixed point is not a saddle. By \cref{thm:flat}
+area cannot maximize entropy for a $C^\infty$ area-preserving Katok
+map. Here we require smoothness also at the origin, where the
+construction in~\cite[\S2]{PSZ} asserts only $C^{1+\eps}$ regularity.
+For the Katok map, Pesin, Senti and Zhang~\cite[Theorem 3.2]{PSZ}
+proved uniqueness of equilibrium states for the geometric potentials
+with parameter in $(t_0,1)$ for some $t_0<0$.
 
-Let $\mu_{\max}$ denote the measure of maximal entropy
-of an area-preserving Anosov diffeomorphism of $\TT^2$, and
-let $\chi(m)$ and $\chi(\mu_{\max})$ denote the corresponding
-positive Lyapunov exponents of area and $\mu_{\max}$. Then
-$\chi(m)\le h\le\chi(\mu_{\max})$. In the homotopy class
-of any hyperbolic automorphism induced by a matrix in
-$\mathrm{SL}(2,\ZZ)$, Erchenko (\cref{imp:erch})
-realized every pair of positive exponents satisfying both
-inequalities strictly.
+For an area-preserving Anosov diffeomorphism of $\TT^2$ with measure
+of maximal entropy $\mu_{\max}$, the positive Lyapunov exponents
+satisfy $\chi(m)\le h\le\chi(\mu_{\max})$. In the homotopy class
+of any hyperbolic toral automorphism induced by a matrix in
+$\mathrm{SL}(2,\ZZ)$, Erchenko (\cref{imp:erch}) realized every
+pair of positive exponents satisfying both inequalities strictly.
 
-For $C^k$ Anosov flows preserving smooth volume on compact
-connected three-manifolds, $k\ge5$, De Simoi, Leguil, Vinhage
-and Yang \cite[Theorem A]{DLVY} characterized maximality of
-volume by $C^{k-\eps}$ conjugacy to an algebraic flow for
-arbitrarily small $\eps>0$. Bishop, Hughes, Vinhage and Yang
-\cite{BHVY} considered suspensions over area-preserving Anosov
-surface diffeomorphisms and withdrew their preprint because
-of an error in the argument.
+On closed orientable surfaces of genus at least two, Gerber and
+Katok~\cite{GK} constructed smooth diffeomorphisms topologically
+conjugate to pseudo-Anosov homeomorphisms and Bernoulli with respect
+to a smooth area. Veconi~\cite{Veconi} studied the equilibrium states
+of smooth pseudo-Anosov models, including the SRB measure and the
+measure of maximal entropy. By \cref{thm:top}, $h_m(f)<h$ throughout
+these isotopy classes. The symplectic blow-up used by Berger~\cite{Berger}
+to obtain smooth surface maps occurs as a special case of our
+construction in \cref{sec:examples}.
 
-In higher genus, Gerber and Katok \cite{GK} constructed smooth
-diffeomorphisms topologically conjugate to pseudo-Anosov
-homeomorphisms and Bernoulli with respect to a smooth area.
-Veconi \cite{Veconi} studied the equilibrium states of smooth
-pseudo-Anosov models, including the SRB measure and the measure
-of maximal entropy. By \cref{thm:top} the inequality is strict throughout
-each of these isotopy classes on closed orientable surfaces
-of genus at least two. The symplectic blow-up
-used by Berger \cite{Berger} gives a different way of passing
-from a linear map to a smooth surface map. It occurs as a special
-case in \cref{sec:examples}.
+On such a surface, suppose $f$ is isotopic to a pseudo-Anosov
+homeomorphism $g$ of the same entropy. Carrasco, Rodriguez Hertz, Rodriguez
+Hertz and Ures~\cite[Theorem A]{CRRU} proved that the fibers of
+Handel's semiconjugacy from $f$ to $g$ are cellular. If $f$ preserves
+$m$, the image of $m$ under the semiconjugacy cannot be a measure of maximal
+entropy for $g$ (cf.~\cite[Remark 1.1]{CRRU}). Indeed, the entropy
+of the image measure is at most $h_m(f)<h=\htop(g)$.
 
-Carrasco, Rodriguez Hertz, Rodriguez Hertz and Ures
-\cite[Theorem A]{CRRU} proved that the fibers of Handel's
-semiconjugacy are cellular for a $C^\infty$ diffeomorphism
-isotopic to a pseudo-Anosov homeomorphism of the same entropy.
-On a closed orientable surface of genus at least two,
-\cref{thm:top} excludes the case of \cite[Remark 1.1]{CRRU}
-in which the diffeomorphism preserves area and the image of
-area is the maximal measure of the pseudo-Anosov map, under
-this equality of topological entropies. Indeed factor entropy
-is at most $h_m(f)$, so $h\le h_m(f)\le h$, whereas \cref{thm:top} would
-give an invariant multicurve in a pseudo-Anosov class.
+The use of prime ends in \cref{sec:graph} is related to work of
+Mather~\cite{Mather}. For area-preserving diffeomorphisms of the sphere
+with nondegenerate periodic points, Moser stable elliptic points and
+no saddle connections, Franks and Le Calvez~\cite[Theorem 6.2]{FLC}
+proved that the four branches of a saddle have the same closure.
+Suppose also that all branch intersections are transverse and each
+stable branch meets each unstable branch of the same saddle. If one
+saddle belongs to the closure of a branch of another, every stable
+branch of either saddle meets every unstable branch of the other
+transversely~\cite[Proposition 7.1(7)]{FLC}.
 
-The use of prime ends in \cref{sec:graph} is related to work
-of Mather \cite{Mather}. For area-preserving diffeomorphisms
-of the sphere with nondegenerate periodic points, Moser stable
-elliptic points and no saddle connections, the four branches
-of a saddle have the same closure
-\cite[Theorem 6.2]{FLC}. For such sphere maps, if all branch
-intersections are transverse and each stable branch meets each
-unstable branch of the same saddle, Franks and Le Calvez
-\cite[Proposition 7.1(7)]{FLC} obtained transverse intersections
-of every pair of opposite types of branches of two saddles
-when one saddle belongs to the closure of a branch of the other.
+For $C^\infty$ surface diffeomorphisms of positive entropy, Luo
+and Yang~\cite[Theorem A]{LY} proved strong positive recurrence
+for every H\"older potential of oscillation less than the topological
+entropy. Micena, Moore, Rodriguez Hertz and Ures~\cite{MMRU} studied
+the SRB property of maximizing measures in terms of periodic exponents
+on their support for partially hyperbolic diffeomorphisms of the
+three-torus isotopic to Anosov automorphisms.
 
-For $C^\infty$ surface diffeomorphisms of positive entropy,
-Luo and Yang \cite[Theorem A]{LY} proved strong positive
-recurrence for every H\"older potential of oscillation less
-than the topological entropy. Micena, Moore, Rodriguez Hertz
-and Ures \cite{MMRU} studied the SRB property of maximizing
-measures for partially hyperbolic diffeomorphisms of the
-three-torus isotopic to Anosov automorphisms, in terms of
-periodic exponents on the support.
+There are related rigidity results for flows. For the geodesic flow
+on a closed negatively curved surface, Katok~\cite[Theorems 3.1--3.2]{Kat82}
+proved that Liouville measure maximizes entropy only in constant
+curvature. For $C^k$ Anosov flows preserving smooth volume on compact
+connected three-manifolds, $k\ge5$, De Simoi, Leguil, Vinhage and
+Yang~\cite[Theorem A]{DLVY} characterized maximality of volume by
+$C^{k-\eps}$ conjugacy to an algebraic flow for arbitrarily small
+$\eps>0$. Bishop, Hughes, Vinhage and Yang~\cite{BHVY} considered
+suspensions over area-preserving Anosov surface diffeomorphisms
+and withdrew their preprint because of an error in the argument.
 
-The entropy inequality can also be written in terms of
-$\|D_x f^n\|$. By the formulas of Kozlovski \cite{Koz} and
-Pesin \cite{BP} (see \cref{imp:entropy,imp:led}), for a Riemannian metric with area $m$,
-\begin{equation}\label{eq:mean}
- h=\lim_n\frac1n\log\int_M X_n\,dm,\qquad
- h_m(f)=\lim_n\frac1n\int_M\log X_n\,dm .
-\end{equation}
-For $C^r$ surface diffeomorphisms with
-$h>\lim_n n^{-1}\log\|Df^n\|_\infty/r$, Zang
-\cite[Corollary C]{Zang} characterized equality of the two
-upper limits by the existence of finitely many ergodic SRB
-measures of maximal entropy whose basins together have full
+In complex dynamics, Cantat and Dupont~\cite{CD} studied automorphisms
+of complex projective surfaces of positive entropy for which the
+measure of maximal entropy is absolutely continuous. Filip and
+Tosatti~\cite[Theorem 1.1.1]{FT} proved that a positive entropy
+automorphism of a K3 surface with absolutely continuous maximal
+measure is a Kummer example, including in the nonprojective case.
+
+Zang~\cite[Corollary C]{Zang} studied the two growth rates
+in \eqref{eq:mean}, taking upper limits, for $C^r$ surface
+diffeomorphisms satisfying $h>\lim_n n^{-1}\log\|Df^n\|_\infty/r$.
+He characterized equality by the existence of finitely many ergodic
+SRB measures of maximal entropy whose basins together have full
 measure.
-In our setting $m$ is invariant, and equality determines the
-form of $f$ even on the graph of saddle connections, a set of
-area zero.
 
-Replacing the integral of $X_n$ in \eqref{eq:mean} by its
-maximum gives a third growth rate. Since the two singular
-values of $D_x f^n$ are reciprocal, the restoration entropy of $f$
-is $\lim_n n^{-1}\log\max_M X_n$ (\cref{imp:kawan}).
-For area-preserving $C^2$ Anosov diffeomorphisms of the two-torus,
-Kawan (\cref{imp:kawan}) characterized equality of the
-restoration and topological entropies by $C^1$ conjugacy to a
-hyperbolic toral automorphism.
+We obtain a third growth rate by replacing the average of $X_n$
+in \eqref{eq:mean} by its maximum. Since the singular values of
+$D_x f^n$ are reciprocal, $\lim_n n^{-1}\log\max_M X_n$ is the
+\emph{restoration entropy} of $f$ (\cref{imp:kawan}). For $C^2$
+area-preserving Anosov diffeomorphisms of $\TT^2$, Kawan
+(\cref{imp:kawan}) proved that restoration entropy equals $h$ if
+and only if $f$ is $C^1$ conjugate to a hyperbolic toral automorphism.
+We obtain the following consequence of \cref{thm:tests}.
 
 \begin{corollary}\label[corollary]{cor:restoration}
 For a $C^\infty$ diffeomorphism of a closed connected surface
@@ -667,83 +678,72 @@ Thus (5) of \cref{thm:tests} holds. The converse follows from the
 uniform bounds on $Y_n$ under smooth conjugacy.
 \end{proof}
 
-Thus of the three quantities
-\[
- \exp\left(\int_M\log d_n\,dm\right),\qquad
- \int_M d_n\,dm,\qquad \max_M d_n,
-\]
-equality of the exponential growth rates of the first two gives
-the flat coordinates of \cref{thm:flat}, while equality for the
-last two gives smooth toral conjugacy, since
-$\max_M d_n\asymp\max_M X_n$. In~\cite[\S8]{Search} we studied
-search for Anosov diffeomorphisms with the target specified
-to within a constant times the square of the mesh of the initial
-cells. Here we use the same precision at both ends of the orbit.
-
-For a related classification in complex dynamics see Cantat
-and Dupont \cite{CD}, who studied automorphisms of complex
-projective surfaces of positive entropy for which the measure
-of maximal entropy is absolutely continuous. Filip and Tosatti
-\cite[Theorem 1.1.1]{FT} used Ricci-flat metrics to prove
-that a positive entropy automorphism of a K3 surface with
-absolutely continuous maximal measure is a Kummer example,
-including in the nonprojective case.
+In terms of the search problem, the restoration entropy is the
+exponential growth rate of the longest list of possible initial
+cells, since $\max_M d_n\asymp\max_M X_n$. Thus if the geometric
+and arithmetic means of the list lengths grow at the same exponential
+rate we obtain \cref{thm:flat}. If the arithmetic mean and maximum
+grow at the same exponential rate we obtain smooth toral conjugacy.
+In~\cite[\S8]{Search} we studied search for Anosov diffeomorphisms
+with the target specified to within a constant times the square of
+the mesh of the initial cells. Here we use the same precision at
+both ends of the orbit.
 
 \subsection{Overview of the proofs}
 
-Suppose for the moment that the coordinates of \cref{thm:flat}
-are given. The two coordinate vectors $u,s$ span a parallelogram
-of area one, and, up to signs, satisfy
+In the example of the toral automorphism $T$ we obtained coordinates
+by choosing two eigenvectors. For a general $f$ the derivative at
+$x$ takes vectors at $x$ to vectors at $f(x)$. Thus to obtain the
+coordinates of \cref{thm:flat} we first seek two vector fields $u,s$
+spanning a parallelogram of area one at each point and satisfying,
+up to signs,
 \[
                D_x f\,u(x)=e^h u(fx),\qquad
                D_x f\,s(x)=e^{-h}s(fx).
 \]
-We begin by constructing two measurable vector fields satisfying
-these equations almost everywhere. The main difficulty in using
-the vector fields to obtain coordinates is that their lengths
-need not even be bounded.
+The difficulty is that initially we obtain only measurable vector
+fields defined almost everywhere. Even their lengths can be unbounded.
 
-In \cref{sec:code,sec:paths} we work with a single measure $\mu$
-maximal on its support, with $b>0$ in place of $h$. Using results
-of Buzzi, Crovisier and Sarig we obtain the two vector fields and
-use them to parametrize the unstable and stable manifolds. To
-determine the variation of the stable vector along an unstable
-curve we compute the area between the stable curves through two
-points on the unstable curve (\cref{sec:sweep}). One consequence is
-that if the two lengths are square integrable for $\mu$, then
-$\mu=m$ and there are no saddle connections.
+In \cref{sec:code,sec:paths} we begin with an ergodic measure
+$\mu\ll m$ maximal on its support, with $b=h_\mu(f)>0$ in place
+of $h$. Using results of Buzzi, Crovisier and Sarig we construct
+$u,s$ and use them to parametrize the unstable and stable manifolds.
+To see how $s$ varies along an unstable curve we compute the area
+between stable curves through two points of the unstable curve
+(\cref{sec:sweep}). If both lengths are square integrable with
+respect to $\mu$, we obtain $\mu=m$ and there are no saddle connections.
 
-Now suppose $h_m(f)=h$. We can carry out the construction on
-each of the finitely many ergodic components of area, with $b=h$.
-In \cref{sec:graph} we consider a point at transverse distance
-of order $e^{-T}$ from the first incoming branch of a complete
-passage. It spends $T/\chi(P_i)+O(1)$ iterates near the $i$th
-saddle. If the entire passage takes $n$ iterates, we obtain,
-by computing the expansion between two transverse arcs,
+Suppose $h_m(f)=h$. We can then carry out this construction on
+each of the finitely many ergodic components of area with $b=h$.
+In \cref{sec:graph} we estimate in two ways the number $n$ of
+iterates an orbit takes to follow a complete passage. A point
+entering at distance of order $e^{-R}$ from the first stable
+branch spends $R/\chi(P_i)+O(1)$ iterates near the $i$th saddle.
+On the other hand, measuring the expansion between two transverse
+arcs at the beginning and end of the passage gives $hn=R+O(1)$.
+Thus
 \[
-             hn=T+O(1),\qquad
-             n=T\sum_i\frac1{\chi(P_i)}+O(1).
+         n=R\sum_i\frac1{\chi(P_i)}+O(1)=\frac{R}{h}+O(1).
 \]
-Dividing by $T$ gives \eqref{eq:sum}. The choice of the two
-arcs matters, since we must be able to use the measurable
+Dividing by $R$ and letting $R\to\infty$ gives \eqref{eq:sum}.
+Here we must choose the arcs so that we can use the measurable
 vectors at both ends of the orbit segment.
 
-We use this sum in \cref{sec:return} to bound the derivatives
-of iterates which start and end in a fixed compact subset of
-$\Omega$. The intermediate points can come arbitrarily close
-to the graph. We can then apply the area calculation a second
-time to obtain continuous vectors on $\Omega$, and finally smooth
-coordinates (\cref{sec:atlas}). Counting the sectors at the
-vertices gives the Euler characteristic formula in \cref{sec:top}.
+In \cref{sec:return} we use \eqref{eq:sum} to bound the derivative
+of $f^n$ when $x$ and $f^n(x)$ belong to a fixed compact subset of
+$\Omega$, even if the orbit passes arbitrarily close to $\Gamma$
+in the meantime. Applying the area calculation again, we obtain
+continuous vectors on $\Omega$ and then smooth coordinates
+(\cref{sec:atlas}). Counting the sectors at each vertex gives
+the Euler characteristic formula in \cref{sec:top}.
 
-In \cref{sec:powers,sec:realization,sec:conjugacy} we determine how
-the coordinates on $\Omega$ are related to smooth coordinates near
-the graph. This allows us to construct the analytic models and to
-decide when a conjugacy extends to the whole surface. We return to
-the case of a single measure in \cref{sec:pressure}. Each of the
-last three hypotheses in \cref{thm:tests} gives square integrability
-of the two lengths for such a measure. We conclude with the moment
-estimates and examples in \cref{sec:momentproof,sec:examples}.
+In \cref{sec:powers,sec:realization,sec:conjugacy} we compare flat
+and smooth coordinates near the graph, construct the real analytic
+models and determine when a conjugacy extends over the graph.
+In \cref{sec:pressure} we deduce square integrability of the two
+lengths for a single measure as above from each of (3), (4) and (5)
+of \cref{thm:tests}. We conclude with the moment estimates and
+examples in \cref{sec:momentproof,sec:examples}.
 
 \subsection*{Standing notation}
 \begin{center}
@@ -765,26 +765,22 @@ $F,\ H$ & $f^\ell$ and $\ell h$ for the power fixed in each argument\\
 
 \subsection{Formalization in Lean 4}\label{sec:formalization}
 
-We have formalized a number of steps of the argument in
-Lean~4 with Mathlib. For instance, consider the converse in
-\cref{thm:flat}. The flat coordinates give the exponent $a$
-almost everywhere for area and for each ergodic measure
-other than those carried by periodic orbits. An exceptional
-periodic orbit may have exponent greater than $a$, but the
-entropy of its invariant probability measure is zero. Thus
-the variational principle and Ruelle's inequality give
-$\htop(f)\le a$, while Pesin's formula gives $h_m(f)=a$.
-The formalized argument takes the assertions about exponents
-and the entropy formulas as hypotheses.
+We have formalized parts of the proofs in Lean~4 with Mathlib.
+Consider, for instance, the converse in \cref{thm:flat}. The flat
+coordinates give exponent $a$ almost everywhere for area and for
+every ergodic measure off the graph. Hence $h_m(f)=a$ by Pesin's
+formula, and each such ergodic measure has entropy at most $a$ by
+Ruelle's inequality. An ergodic measure on the graph is supported
+on a periodic orbit. Its exponent may exceed $a$, but its entropy
+is zero. Thus $\htop(f)=a$ by the variational principle.
 
-More generally, the development treats individual steps in
-a coordinate chart, on a measure preserving system, or on
-the combinatorial graph of sectors and branches. The file
-\texttt{MainTheorems.lean} gives the implications between
-these statements under explicit hypotheses. We give some
-examples in \cref{tab:lean}. The geometric and analytic
-arguments supplying these hypotheses are given in the
-sections indicated.
+The Lean proof of this implication takes the assertions about
+exponents, periodic measures and the entropy formulas as hypotheses.
+More generally, \texttt{MainTheorems.lean} gives implications
+between statements about coordinate charts, measure preserving
+systems and the graph. In \cref{tab:lean} we indicate where in
+the paper we establish the hypotheses used in several of these
+arguments.
 
 \begin{table}[ht]
 \centering

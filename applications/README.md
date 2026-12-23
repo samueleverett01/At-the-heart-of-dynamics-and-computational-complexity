@@ -1,13 +1,17 @@
 # Three applications of telic problems
 
-[Project overview](../README.md) · [General theory](../generalized-telic-problems/) · [Original trilogy](../foundations/) · [Lean proofs and audits](../VERIFICATION.md)
+[Project overview](../README.md) · [Generalized telic problems](../generalized-telic-problems/) · [Correspondences in computational and dynamical complexity](../foundations/) · [Lean proofs and audits](../VERIFICATION.md)
 
-Each paper can be read on its own. The expanded editions follow the question from the theory through the proof. Each focused edition includes the original manuscript and its LaTeX source.
+In studying reductions between telic problems we are led to consider the information about an orbit needed to solve a given problem. We give below three applications. The parallel SAT paper gives the argument directly, with the dynamical interpretation in a companion essay. The other two papers also have focused editions that present their arguments independently of the theory of telic problems.
 
-| What do we keep from the history? | Expanded paper | Focused edition | Companion |
-| --- | --- | --- | --- |
-| A word of visits | [Enumerating parallel SAT answers and finding satisfying assignments](sat-enumeration/sat-enumeration.pdf) | [Paper and Lean verification (ZIP)](sat-enumeration/sat-enumeration-focused.zip) | [From orbit names to satisfying assignments](sat-enumeration/README.md#focused-paper-and-lean-verification) |
-| A table of all earlier stages | [Average-case quantum circuit lower bounds for APP](quantum-circuit-lower-bounds/quantum-circuit-lower-bounds.pdf) | [Paper and notes (ZIP)](quantum-circuit-lower-bounds/quantum-circuit-lower-bounds-focused.zip) | [What can one bit tell us about a history?](quantum-circuit-lower-bounds/README.md#focused-paper-and-notes) |
-| The first and last cells of an orbit | [Entropy rigidity for area-preserving surface diffeomorphisms](entropy-rigidity/entropy-rigidity.pdf) | [Paper and Lean verification (ZIP)](entropy-rigidity/entropy-rigidity-focused.zip) | [Search and entropy rigidity](entropy-rigidity/README.md#focused-paper-and-lean-verification) |
+| Paper | Manuscript | Additional material |
+| --- | --- | --- |
+| [Parallel SAT answers are polynomially enumerable exactly when P = NP](parallel-sat-and-p-vs-np/) | [PDF](parallel-sat-and-p-vs-np/parallel-sat-and-p-vs-np.pdf) | [Lean proofs](parallel-sat-and-p-vs-np/lean/) · [Companion essay](parallel-sat-and-p-vs-np/notes/orbit-names.pdf) |
+| [Average-case quantum circuit lower bounds for APP](quantum-circuit-lower-bounds/) | [PDF](quantum-circuit-lower-bounds/quantum-circuit-lower-bounds.pdf) | [Focused paper and notes (ZIP)](quantum-circuit-lower-bounds/quantum-circuit-lower-bounds-focused.zip) |
+| [Entropy rigidity for area-preserving surface diffeomorphisms](entropy-rigidity/) | [PDF](entropy-rigidity/entropy-rigidity.pdf) | [Focused paper and Lean proofs (ZIP)](entropy-rigidity/entropy-rigidity-focused.zip) |
 
-The guides to [SAT enumeration](sat-enumeration/), [quantum circuits](quantum-circuit-lower-bounds/) and [entropy rigidity](entropy-rigidity/) link the source files and identify the main steps of each argument.
+In the first paper we consider a collection of Boolean formulas. By cycling through the assignments of each formula and recording whether the orbit visits the set of satisfying assignments, we obtain the string of answers to the corresponding SAT queries. We show that the existence of a polynomial-time procedure listing possibilities for this string, one of which is correct, is equivalent to $\mathsf P=\mathsf{NP}$. We describe how this problem arose in [*From orbit names to satisfying assignments*](parallel-sat-and-p-vs-np/notes/orbit-names.pdf).
+
+In the second paper we are interested in the distinction between predicting the value of a computation at a randomly chosen stage and determining its value at a prescribed stage. We make use of this distinction in proving average-case lower bounds for quantum circuits with quantum advice. The [accompanying note](quantum-circuit-lower-bounds/README.md#focused-paper-and-notes) gives an example of the construction for a computation consisting of three stages.
+
+In the third paper we suppose that the position of a point after $n$ iterates is given to a prescribed precision. We count the possible initial positions to the same precision. For the partitions considered in the paper the geometric and arithmetic means of this number grow at rates given by the metric and topological entropies, respectively. We characterize the area-preserving surface diffeomorphisms of positive topological entropy for which these rates agree. See also [*Search and entropy rigidity*](entropy-rigidity/README.md#focused-paper-and-lean-verification).

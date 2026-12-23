@@ -1,6 +1,18 @@
-# Telic problems in computation and dynamics
-
 **Samuel Everett**
+
+> This repository contains papers developing a theory I have been working on for the better part of my Ph.D. at the University of Chicago. In its most essential form, the theory associates computational problems with dynamical systems and establishes precise relationships between the computational complexity of these problems and the intrinsic complexity of the underlying dynamics.
+>
+> The ultimate goal of this theory is to develop techniques whereby complexity classes can be separated by proving two dynamical systems have different behavior. The papers in this repository take the first steps toward achieving this goal.
+>
+> Indeed, the Compatibility Theorem in the generalized telic problems paper, for example, shows something very close to this: *There exist two dynamical systems with the same fixed points that are topologically conjugate on the complement of their fixed points. Whether they are topologically conjugate on the entire space is equivalent to  $\mathsf{P}=\mathsf{NP}.$*
+>
+> The papers in the 'foundations' folder, as well as the paper in the 'generalized-telic-problems' folder, are exclusively concerned with developing these kinds of ideas.
+>
+> The papers in the 'applications' folder develop results in both dynamical systems and computational complexity that are in many ways a consequence of the wellspring of ideas this theory produces. The main proofs of these applications results do not critically rely on the theory developed here, however the ideas and techniques used very much come from working in this framework.
+>
+> **AI Usage.** The three papers in the 'foundations' folder, while originally 100% human written, have now been edited and improved by AI. I used AI lightly in editing the first two papers, and heavily in editing and writing the third paper. The generalized-telic-problems paper is at present mostly AI written (this will change), however I had a heavy hand in developing the definitions, proof techniques, and main results. In contrast, the three papers in 'applications' are almost totally AI generated and my role was to simply point ChatGPT Astra in a direction and give it the shape of a result I wanted along with the shape of a proof technique I had in mind.
+
+# Telic problems in computation and dynamics
 
 Let $(X,T)$ be a dynamical system, $B$ a subset of $X$, and $x_1,\ldots,x_k$ a collection of initial conditions. Given a positive integer $n$, we wish to determine whether
 
@@ -20,11 +32,11 @@ We give below an informal account of some of the main results of the seven paper
 
 | Paper | Manuscript | LaTeX source |
 | --- | --- | --- |
-| [I. Finite telic problems](#11-finite-telic-problems) | [PDF](foundations/01-finite-telic-problems/finite-telic-problems.pdf) | [TeX](foundations/01-finite-telic-problems/finite-telic-problems.tex) |
+| [I. Finite telic problems](#11-finite-telic-problems) | [PDF](foundations/01-finite-telic-problems/CCDSI.pdf) | [TeX](foundations/01-finite-telic-problems/CCDSI.tex) |
 | [II. Entropy and telic search reductions](#12-entropy-and-telic-search-reductions) | [PDF](foundations/02-forcing-complex-reductions/CCDSII.pdf) | [TeX](foundations/02-forcing-complex-reductions/CCDSII.tex) |
 | [III. Search complexity is dynamical complexity](#13-search-complexity-is-dynamical-complexity) | [PDF](foundations/03-search-time/search-time.pdf) | [TeX](foundations/03-search-time/search-time.tex) |
 | [Generalized telic problems in computation and dynamics](#2-generalized-telic-problems) | [PDF](generalized-telic-problems/generalized-telic-problems.pdf) | [TeX](generalized-telic-problems/generalized-telic-problems.tex) |
-| [Enumerating parallel SAT answers and finding satisfying assignments](#31-enumerating-parallel-sat-answers-and-finding-satisfying-assignments) | [PDF](applications/sat-enumeration/sat-enumeration.pdf) | [TeX](applications/sat-enumeration/sat-enumeration.tex) |
+| [Parallel SAT answers are polynomially enumerable exactly when P = NP](#31-parallel-sat-and-p-versus-np) | [PDF](applications/parallel-sat-and-p-vs-np/parallel-sat-and-p-vs-np.pdf) | [TeX](applications/parallel-sat-and-p-vs-np/parallel-sat-and-p-vs-np.tex) |
 | [Average-case quantum circuit lower bounds for APP](#32-average-case-quantum-circuit-lower-bounds-for-app) | [PDF](applications/quantum-circuit-lower-bounds/quantum-circuit-lower-bounds.pdf) | [TeX](applications/quantum-circuit-lower-bounds/quantum-circuit-lower-bounds.tex) |
 | [Entropy rigidity for area-preserving surface diffeomorphisms](#33-entropy-rigidity-for-area-preserving-surface-diffeomorphisms) | [PDF](applications/entropy-rigidity/entropy-rigidity.pdf) | [TeX](applications/entropy-rigidity/entropy-rigidity.tex) |
 
@@ -34,7 +46,7 @@ We give below an informal account of some of the main results of the seven paper
 
 ### 1.1. Finite telic problems
 
-In [the first paper](foundations/01-finite-telic-problems/finite-telic-problems.pdf) we work in the Turing model of computation. We shall say, informally, that a dynamical system $(X,T)$ is *efficiently discretizable* if, given a discretized initial condition $x$ and positive integers $n$ and $r$ written in unary, we can compute $T^n(x)$ rounded to precision $r$ in polynomial time.
+In [the first paper](foundations/01-finite-telic-problems/CCDSI.pdf) we work in the Turing model of computation. We shall say, informally, that a dynamical system $(X,T)$ is *efficiently discretizable* if, given a discretized initial condition $x$ and positive integers $n$ and $r$ written in unary, we can compute $T^n(x)$ rounded to precision $r$ in polynomial time.
 
 For simplicity suppose $X=I=[0,1]$, and put
 
@@ -52,7 +64,7 @@ We require, among other things, that we can determine in polynomial time whether
 
 Suppose $T$ is piecewise monotone. If we knew the itinerary of a point witnessing an affirmative answer, we would have only to search an interval on which $T^n$ is monotone. Thus, by considering all possible itineraries we obtain a bound on the runtime of a decider in terms of the topological entropy of $T$. Conversely, if a number of intervals are mapped by $T^n$ across the same target interval, we can use the choice of one of these intervals to specify a certificate for a polynomial-time verifier. We obtain the following correspondence.
 
-**[Theorem 1.2](foundations/01-finite-telic-problems/finite-telic-problems.pdf#page=3).** Let $T$ be Lipschitz, piecewise monotone and efficiently discretizable, with topological entropy $h>0$ in base two. Suppose we can determine in polynomial time the interval of monotonicity containing a given iterate, as specified in Part I. Then the telic problems coming from $(I,T)$ are precisely the unary languages verifiable in polynomial time with certificates of length at most
+**[Theorem 1.2](foundations/01-finite-telic-problems/CCDSI.pdf#page=3).** Let $T$ be Lipschitz, piecewise monotone and efficiently discretizable, with topological entropy $h>0$ in base two. Suppose we can determine in polynomial time the interval of monotonicity containing a given iterate, as specified in Part I. Then the telic problems coming from $(I,T)$ are precisely the unary languages verifiable in polynomial time with certificates of length at most
 
 $$
 \min\{h,1\}n+O(\log n)
@@ -62,9 +74,9 @@ on input $1^n$.
 
 The restriction to one bit per iterate is simply due to there being $2^n+1$ possible choices of $s$. A single fixed target interval suffices. Furthermore, upon allowing polynomial-time reductions, every system satisfying the hypotheses of the theorem is equivalent to the tent map $T(x)=2\min\{x,1-x\}$.
 
-In the construction of [Theorem 1.4](foundations/01-finite-telic-problems/finite-telic-problems.pdf#page=3) we displace the initial points near the sink slightly to one side or the other of a curve according as the corresponding certificate is accepted or rejected. As the points approach the sink they rotate, and the curve is chosen so that after $n$ iterates the two sets of points lie on opposite sides of the boundary of the target. Although the points approach one another, we are at the same time increasing the precision of the discretization.
+In the construction of [Theorem 1.4](foundations/01-finite-telic-problems/CCDSI.pdf#page=3) we displace the initial points near the sink slightly to one side or the other of a curve according as the corresponding certificate is accepted or rejected. As the points approach the sink they rotate, and the curve is chosen so that after $n$ iterates the two sets of points lie on opposite sides of the boundary of the target. Although the points approach one another, we are at the same time increasing the precision of the discretization.
 
-As a consequence, the assertion that every finite telic problem coming from an efficiently discretizable Morse–Smale system is solvable in polynomial time is equivalent to $\mathsf E=\mathsf{NE}$ ([Corollary 5.17](foundations/01-finite-telic-problems/finite-telic-problems.pdf#page=29)).
+As a consequence, the assertion that every finite telic problem coming from an efficiently discretizable Morse–Smale system is solvable in polynomial time is equivalent to $\mathsf E=\mathsf{NE}$ ([Corollary 5.17](foundations/01-finite-telic-problems/CCDSI.pdf#page=29)).
 
 ### 1.2. Entropy and telic search reductions
 
@@ -246,11 +258,11 @@ For a rational piecewise affine branched double cover of a square by itself with
 
 ## 3. Applications
 
-### 3.1. Enumerating parallel SAT answers and finding satisfying assignments
+### 3.1. Parallel SAT and P versus NP
 
 Suppose a telic problem $A$ is polynomial-time truth-table reducible to a telic problem $B$. Given $k$ instances of $A$, apply the reduction to each of them and collect all the queries to $B$. Notice that each possible string of answers to these queries gives a single string of answers to the $k$ original instances. Thus a procedure for listing possibilities for the former gives one for the latter, without any increase in the cardinality of the list.
 
-For fixed $k$ we can always write down all $2^k$ strings. The difficulty in applying such a procedure to a reduction is that even for a *single* instance of $A$ the number of queries to $B$ may grow with the length of the input. We were thus led to consider a single enumeration procedure working for every $k$ ([Section 1.2](applications/sat-enumeration/sat-enumeration.pdf#page=2)).
+For fixed $k$ we can always write down all $2^k$ strings. The difficulty in applying such a procedure to a reduction is that even for a *single* instance of $A$ the number of queries to $B$ may grow with the length of the input. We were thus led to consider a single enumeration procedure working for every $k$ ([Section 1.2](applications/parallel-sat-and-p-vs-np/parallel-sat-and-p-vs-np.pdf#page=2)).
 
 Take $B=\mathsf{SAT}$. Given Boolean formulas $F_1,\ldots,F_k$, suppose we can produce in polynomial time a list of words containing
 
@@ -260,10 +272,12 @@ $$
 
 We may assume that in each coordinate precisely half the words on the list give the correct answer. Indeed, simply adjoin the bitwise complement of each word and remove repetitions.
 
-In [*Enumerating parallel SAT answers and finding satisfying assignments*](applications/sat-enumeration/sat-enumeration.pdf#page=1) we show how to use such a list procedure to find a satisfying assignment of a Boolean circuit or determine that none exists in deterministic polynomial time. As a consequence we obtain the equivalence
+In [Theorem 1.1](applications/parallel-sat-and-p-vs-np/parallel-sat-and-p-vs-np.pdf#page=1) we show how to use such a list procedure to find a satisfying assignment of a Boolean circuit or determine that none exists in deterministic polynomial time. As a consequence we obtain the equivalence
 
 $$
 \mathsf P=\mathsf{NP}
+\quad\Longleftrightarrow\quad
+\text{Parallel SAT answers are polynomially enumerable}
 \quad\Longleftrightarrow\quad
 \mathsf{FP}^{\mathsf{NP}}_{\parallel}
 =\mathsf{FP}^{\mathsf{NP}[O(\log n)]}.
@@ -271,13 +285,13 @@ $$
 
 The two classes on the right consist of string-valued functions computable in polynomial time with polynomially many parallel queries to an $\mathsf{NP}$ oracle and logarithmically many adaptive queries, respectively. For decision problems the corresponding equality is already known.
 
-In passing from one instance of the search problem to the next we may have failed to eliminate a single satisfying assignment. The idea of the [proof of Theorem 1.1](applications/sat-enumeration/sat-enumeration.pdf#page=4) is to decrease the number of bits required to *specify* a satisfying assignment. Representing an assignment by the coefficients of a polynomial $P$ over a finite field, we ask if there is a satisfying assignment for which $P(a)=b$. Notice that given $a,b$ and all but the constant coefficient of $P$, we can recover the constant coefficient. We choose a collection of such equations so that the index of an equation requires only $2\ell$ bits, whereas the coefficient it replaces requires $3\ell$ bits. We may then leave the choice of equation to the next search.
+In passing from one instance of the search problem to the next we may have failed to eliminate a single satisfying assignment. The idea of the [proof of Theorem 1.1](applications/parallel-sat-and-p-vs-np/parallel-sat-and-p-vs-np.pdf#page=3) is to decrease the number of bits required to *specify* a satisfying assignment. Representing an assignment by the coefficients of a polynomial $P$ over a finite field, we ask if there is a satisfying assignment for which $P(a)=b$. Notice that given $a,b$ and all but the constant coefficient of $P$, we can recover the constant coefficient. We choose a collection of such equations so that the index of an equation requires only $2\ell$ bits, whereas the coefficient it replaces requires $3\ell$ bits. We may then leave the choice of equation to the next search.
 
-To obtain $\mathsf P=\mathsf{NP}$ it suffices even to rule out one word in polynomial time whenever $k\geq c\lceil\log_2(n+2)\rceil$, where $n$ is the maximum length of a formula and $c$ is a fixed positive integer. Replacing the logarithm by its $d$th power for any fixed positive integer $d$ yields a deterministic $2^{O(\log^d n)}$ time search algorithm and implies both $\mathsf{QP}=\mathsf{NQP}$ and $\mathsf{EXP}=\mathsf{NEXP}$. As a further application, if $\mathsf{SAT}$ is polynomial-time many-one reducible to a family of linear threshold gates, one for each input length, then $\mathsf P=\mathsf{NP}$ ([Theorems 1.2 and 1.3](applications/sat-enumeration/sat-enumeration.pdf#page=4)).
+To obtain $\mathsf P=\mathsf{NP}$ it suffices even to rule out one word in polynomial time whenever $k\geq c\lceil\log_2(n+2)\rceil$, where $n$ is the maximum length of a formula and $c$ is a fixed positive integer. Replacing the logarithm by its $d$th power for any fixed positive integer $d$ yields a deterministic $2^{O(\log^d n)}$ time search algorithm and implies both $\mathsf{QP}=\mathsf{NQP}$ and $\mathsf{EXP}=\mathsf{NEXP}$. As a further application, if $\mathsf{SAT}$ is polynomial-time many-one reducible to a family of linear threshold gates, one for each input length, then $\mathsf P=\mathsf{NP}$ ([Theorem 1.2](applications/parallel-sat-and-p-vs-np/parallel-sat-and-p-vs-np.pdf#page=2) and [Theorem 1.3](applications/parallel-sat-and-p-vs-np/parallel-sat-and-p-vs-np.pdf#page=3)).
 
-In [Section 6](applications/sat-enumeration/sat-enumeration.pdf#page=15) we return to the choice of a history. Suppose we cycle through the input variables of a satisfiable Boolean circuit, reading at each step the value of the variable in a satisfying assignment. If the only satisfying assignments are $01$ and $10$, either variable may be assigned the value one, although no assignment gives us $11$. Requiring a section of the telic projection to commute with the dynamics ensures that the same assignment is used throughout the orbit. We prove that there exists such a continuous section if and only if the answers to parallel $\mathsf{SAT}$ queries are polynomially enumerable.
+In [*Choosing a history*](applications/parallel-sat-and-p-vs-np/notes/orbit-names.pdf#page=11) we return to the dynamical interpretation of search. Suppose we cycle through the input variables of a satisfiable Boolean circuit, reading at each step the value of the variable in a satisfying assignment. If the only satisfying assignments are $01$ and $10$, either variable may be assigned the value one, although no assignment gives us $11$. Requiring a section of the telic projection to commute with the dynamics ensures that the same assignment is used throughout the orbit. We prove that there exists such a continuous section if and only if the answers to parallel $\mathsf{SAT}$ queries are polynomially enumerable.
 
-The companion essay [*From orbit names to satisfying assignments*](applications/sat-enumeration/sat-enumeration-focused.zip) concerns the frequencies of the patterns obtained in [Theorem 3.3 of the general theory](generalized-telic-problems/generalized-telic-problems.pdf#page=22). Assuming $\mathsf P\ne\mathsf{NP}$ we obtain there all doubly infinite binary sequences in countably many columns over a single minimal system. For the coded visits considered in the companion we show that $\mathsf P\ne\mathsf{NP}$ is equivalent to the existence of a computable sequence of cycles along which, whenever the input measures converge, the joint measures converge to the product of the limiting input measure with independent fair bits in every column and at every time. Thus a sequence of periodic measures, each of entropy zero, gives rise in the limit to infinite relative entropy.
+The companion essay [*From orbit names to satisfying assignments*](applications/parallel-sat-and-p-vs-np/notes/orbit-names.pdf) also concerns the frequencies of the patterns obtained in [Theorem 3.3 of the general theory](generalized-telic-problems/generalized-telic-problems.pdf#page=22). Assuming $\mathsf P\ne\mathsf{NP}$ we obtain there all doubly infinite binary sequences in countably many columns over a single minimal system. For the coded visits considered in the companion we show that $\mathsf P\ne\mathsf{NP}$ is equivalent to the existence of a computable sequence of cycles along which, whenever the input measures converge, the joint measures converge to the product of the limiting input measure with independent fair bits in every column and at every time. Thus a sequence of periodic measures, each of entropy zero, gives rise in the limit to infinite relative entropy.
 
 ### 3.2. Average-case quantum circuit lower bounds for APP
 
@@ -384,12 +398,12 @@ Given the affine formula to apply in computing an iterate, we must still verify 
 
 ## 5. Focused editions, companion notes and Lean proofs
 
-For each of the three applications we have included a second version of the paper in which we give the argument independently of the theory of telic problems. The theorem and equation numbers agree in the two versions. Each archive contains the paper and its LaTeX source in `focused/` and the accompanying material in `notes/`.
+The parallel SAT paper is accompanied by an essay on its origins in telic theory and a short account of the proof. The quantum circuit and entropy rigidity archives contain focused editions of those papers, their LaTeX sources and companion notes.
 
-| Focused edition | Companion |
+| Paper | Companion |
 | --- | --- |
-| [Enumerating parallel SAT answers and finding satisfying assignments (ZIP)](applications/sat-enumeration/sat-enumeration-focused.zip) | *From orbit names to satisfying assignments* and a short account of the proof |
+| [Parallel SAT answers are polynomially enumerable exactly when P = NP](applications/parallel-sat-and-p-vs-np/) | [*From orbit names to satisfying assignments*](applications/parallel-sat-and-p-vs-np/notes/orbit-names.pdf) and a [short account of the proof](applications/parallel-sat-and-p-vs-np/notes/key-ideas.md) |
 | [Average-case quantum circuit lower bounds for APP (ZIP)](applications/quantum-circuit-lower-bounds/quantum-circuit-lower-bounds-focused.zip) | *What can one bit tell us about a history?* |
 | [Entropy rigidity for area-preserving surface diffeomorphisms (ZIP)](applications/entropy-rigidity/entropy-rigidity-focused.zip) | *Search and entropy rigidity* |
 
-The archives for the SAT and entropy rigidity papers also contain Lean proofs in `lean/`. For [SAT enumeration](VERIFICATION.md#parallel-sat--how-much-can-the-list-get-wrong) we formalize the reductions and query bounds in the oracle model. The paper gives the circuit encodings and accounts for the time spent between queries. For [entropy rigidity](VERIFICATION.md#entropy-rigidity--what-happens-at-an-exceptional-vertex) we formalize individual steps and deductions from explicit hypotheses. The file `FORMALIZATION_NOTES.md` in the latter archive identifies the geometric arguments supplying these hypotheses. In each archive `lean/README.md` describes the formalization and `lean/AXIOM_AUDIT.md` records the axioms used.
+The [parallel SAT Lean proofs](applications/parallel-sat-and-p-vs-np/lean/README.md#correspondence) verify the reductions and query bounds in an oracle model. See the [axiom audit](applications/parallel-sat-and-p-vs-np/lean/AXIOM_AUDIT.md) and [verification guide](VERIFICATION.md#parallel-sat--how-much-can-the-list-get-wrong). The paper gives the circuit encodings and accounts for the time spent between queries. For [entropy rigidity](VERIFICATION.md#entropy-rigidity--what-happens-at-an-exceptional-vertex) we formalize individual steps and deductions from explicit hypotheses. The file `FORMALIZATION_NOTES.md` in the entropy rigidity archive identifies the geometric arguments supplying these hypotheses. In that archive `lean/README.md` describes the formalization and `lean/AXIOM_AUDIT.md` records the axioms used.
