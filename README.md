@@ -28,7 +28,7 @@ One of the aims of this work is to distinguish dynamical systems by studying red
 
 Conversely, starting with a computational problem we may use the classification theory of dynamical systems to study its complexity. For example, to the problem of finding a satisfying assignment of a Boolean formula we associate two dynamical systems $Y$ and $X$ and a projection $\pi:Y\to X$. We wish to assign to each ergodic measure of entropy zero on $X$ an ergodic measure of entropy zero on $Y$ projecting to it. In [Section 2.1](#21-associating-dynamical-systems-to-computational-problems) we show that such a choice can be made continuously if and only if $\mathsf P=\mathsf{NP}$.
 
-The three parts of *Correspondences in computational and dynamical complexity* can be read in any order, as can the three applications.
+We give below an informal account of some of the main results of the seven papers, referring the reader to the individual papers for the precise hypotheses. The three parts of *Correspondences in computational and dynamical complexity* can be read in any order, as can the three applications.
 
 | Paper | Manuscript | LaTeX source |
 | --- | --- | --- |
@@ -41,22 +41,6 @@ The three parts of *Correspondences in computational and dynamical complexity* c
 | [Entropy rigidity for area-preserving surface diffeomorphisms](#33-entropy-rigidity-for-area-preserving-surface-diffeomorphisms) | [PDF](applications/entropy-rigidity/entropy-rigidity.pdf) | [TeX](applications/entropy-rigidity/entropy-rigidity.tex) |
 
 [Open problems](#4-open-problems) · [Focused editions, companion notes and Lean proofs](#5-focused-editions-companion-notes-and-lean-proofs)
-
-## Main results
-
-1. In [Part I](foundations/01-finite-telic-problems/CCDSI.pdf#page=4) we construct a dynamical system on an ellipsoid for which all orbits save one converge to the same fixed point. In every neighborhood of this point there is a single telic decision problem to which all finite telic decision problems, including those coming from other dynamical systems, are polynomial-time reducible.
-
-2. Suppose we mark on a grid of the unit interval those points carried into a given interval after $n$ iterates. For each $n$ take the largest number of blocks of consecutive marked points we can obtain by varying the target interval. For the maps and grids of [Part II](foundations/02-forcing-complex-reductions/CCDSII.pdf#page=4) the exponential growth rate of this number is precisely the topological entropy of the map.
-
-3. Let $f$ be a homeomorphism of a closed connected manifold. Suppose we are given the target exactly and wish to find an initial condition carried to it by a single application of $f$. In the model of [Part III](foundations/03-search-time/search-time.pdf#page=6) the maximum number of queries required, taken over all targets, is independent of $f$ and bounded independently of the resolution. Nevertheless, knowing how many queries are required for each target at arbitrarily fine resolutions determines $f$ up to finitely many possibilities.
-
-4. Two distinct periodic orbits of a dynamical system are necessarily disjoint. Suppose now we take limits of periodic orbits, regarding each orbit as a set of points. In [the generalized telic problems paper](generalized-telic-problems/generalized-telic-problems.pdf#page=21) we construct a system for which no such limit properly contains another if and only if $\mathsf{NP}=\mathsf{coNP}$.
-
-5. In [the same paper](generalized-telic-problems/generalized-telic-problems.pdf#page=28) we construct a dynamical system in which every orbit converges to a fixed point in forward time and to a fixed point in backward time. From the space and the map alone we can recover, up to isomorphism, the entire class of polynomial-time computable functions on binary strings.
-
-6. On this same space we can define a second map having precisely the same fixed points as the first. The two maps are topologically conjugate on the complement of their fixed points. They are topologically conjugate on the entire space if and only if $\mathsf P=\mathsf{NP}$ ([Compatibility Theorem](generalized-telic-problems/generalized-telic-problems.pdf#page=33)). We impose no computability condition on the conjugacy.
-
-We give a more detailed account of these results in [Section 1](#1-correspondences-in-computational-and-dynamical-complexity) and [Section 2](#2-generalized-telic-problems) below, referring the reader to the individual papers for the precise statements and proofs. The three applications are described in [Section 3](#3-applications).
 
 ## 1. Correspondences in computational and dynamical complexity
 
@@ -90,7 +74,7 @@ on input $1^n$.
 
 The restriction to one bit per iterate is simply due to there being $2^n+1$ possible choices of $s$. A single fixed target interval suffices. Furthermore, upon allowing polynomial-time reductions, every system satisfying the hypotheses of the theorem is equivalent to the tent map $T(x)=2\min\{x,1-x\}$.
 
-In the construction of [Theorem 1.4](foundations/01-finite-telic-problems/CCDSI.pdf#page=4) we displace the initial points near the sink slightly to one side or the other of a curve according as the corresponding certificate is accepted or rejected. As the points approach the sink they rotate, and the curve is chosen so that after $n$ iterates the two sets of points lie on opposite sides of the boundary of the target. Although the points approach one another, we are at the same time increasing the precision of the discretization.
+In the construction of [Theorem 1.4](foundations/01-finite-telic-problems/CCDSI.pdf#page=3) we displace the initial points near the sink slightly to one side or the other of a curve according as the corresponding certificate is accepted or rejected. As the points approach the sink they rotate, and the curve is chosen so that after $n$ iterates the two sets of points lie on opposite sides of the boundary of the target. Although the points approach one another, we are at the same time increasing the precision of the discretization.
 
 As a consequence, the assertion that every finite telic problem coming from an efficiently discretizable Morse–Smale system is solvable in polynomial time is equivalent to $\mathsf E=\mathsf{NE}$ ([Corollary 5.17](foundations/01-finite-telic-problems/CCDSI.pdf#page=29)).
 
