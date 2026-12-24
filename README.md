@@ -1,15 +1,15 @@
 **Samuel Everett**
 
-> This repository contains papers developing a theory I have been working on for the better part of my Ph.D. at the University of Chicago. In its most essential form, the theory associates computational problems with dynamical systems and establishes precise relationships between the computational complexity of these problems and the intrinsic complexity of the underlying dynamics.
->
-> The ultimate goal of this theory is to develop techniques whereby complexity classes can be separated by proving two dynamical systems have different behavior. The papers in this repository take the first steps toward achieving this goal.
->
-> Indeed, the Compatibility Theorem in the generalized telic problems paper, for example, shows something very close to this: *There exist two dynamical systems with the same fixed points that are topologically conjugate on the complement of their fixed points. Whether they are topologically conjugate on the entire space is equivalent to  $\mathsf{P}=\mathsf{NP}.$*
->
-> The papers in the 'foundations' folder, as well as the paper in the 'generalized-telic-problems' folder, are exclusively concerned with developing these kinds of ideas.
->
-> The papers in the 'applications' folder develop results in both dynamical systems and computational complexity that are in many ways a consequence of the wellspring of ideas this theory produces. The main proofs of these applications results do not critically rely on the theory developed here, however the ideas and techniques used very much come from working in this framework.
->
+This repository contains papers developing a theory I have been working on for the better part of my Ph.D. at the University of Chicago. In its most essential form, the theory associates computational problems with dynamical systems and establishes precise relationships between the computational complexity of these problems and the intrinsic complexity of the underlying dynamics.
+
+The ultimate goal of this theory is to develop techniques whereby complexity classes can be separated by proving two dynamical systems have different behavior. The papers in this repository take the first steps toward achieving this goal.
+
+Indeed, the Compatibility Theorem in the generalized telic problems paper, for example, shows something very close to this: *There exist two dynamical systems with the same fixed points that are topologically conjugate on the complement of their fixed points. Whether they are topologically conjugate on the entire space is equivalent to  $\mathsf{P}=\mathsf{NP}.$*
+
+The papers in the 'foundations' folder, as well as the paper in the 'generalized-telic-problems' folder, are exclusively concerned with developing these kinds of ideas.
+
+The papers in the 'applications' folder develop results in both dynamical systems and computational complexity that are in many ways a consequence of the wellspring of ideas this theory produces. The main proofs of these applications results do not critically rely on the theory developed here, however the ideas and techniques used very much come from working in this framework.
+
 > **AI Usage.** The three papers in the 'foundations' folder, while originally 100% human written, have now been edited and improved by AI. I used AI lightly in editing the first two papers, and heavily in editing and writing the third paper. The generalized-telic-problems paper is at present mostly AI written (this will change), however I had a heavy hand in developing the definitions, proof techniques, and main results. In contrast, the three papers in 'applications' are almost totally AI generated and my role was to simply point ChatGPT Astra in a direction and give it the shape of a result I wanted along with the shape of a proof technique I had in mind.
 
 # Telic problems in computation and dynamics
