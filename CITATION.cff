@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Telic problems in computation and dynamics"
+authors:
+  - given-names: Samuel
+    family-names: Everett
+url: "https://github.com/samueleverett01/At-the-heart-of-dynamics-and-computational-complexity"

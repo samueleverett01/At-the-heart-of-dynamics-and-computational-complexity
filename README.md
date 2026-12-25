@@ -40,7 +40,7 @@ We give below an informal account of some of the main results of the seven paper
 | [Average-case quantum circuit lower bounds for APP](#32-average-case-quantum-circuit-lower-bounds-for-app) | [PDF](applications/quantum-circuit-lower-bounds/quantum-circuit-lower-bounds.pdf) | [TeX](applications/quantum-circuit-lower-bounds/quantum-circuit-lower-bounds.tex) |
 | [Entropy rigidity for area-preserving surface diffeomorphisms](#33-entropy-rigidity-for-area-preserving-surface-diffeomorphisms) | [PDF](applications/entropy-rigidity/entropy-rigidity.pdf) | [TeX](applications/entropy-rigidity/entropy-rigidity.tex) |
 
-[Open problems](#4-open-problems) · [Focused editions, companion notes and Lean proofs](#5-focused-editions-companion-notes-and-lean-proofs)
+[Open problems](#4-open-problems) · [Focused editions, companion notes and Lean proofs](#5-focused-editions-companion-notes-and-lean-proofs) · [License, AI training, and citation](#license-ai-training-and-citation)
 
 ## 1. Correspondences in computational and dynamical complexity
 
@@ -407,3 +407,9 @@ The parallel SAT paper is accompanied by an essay on its origins in telic theory
 | [Entropy rigidity for area-preserving surface diffeomorphisms (ZIP)](applications/entropy-rigidity/entropy-rigidity-focused.zip) | *Search and entropy rigidity* |
 
 The [parallel SAT Lean proofs](applications/parallel-sat-and-p-vs-np/lean/README.md#correspondence) verify the reductions and query bounds in an oracle model. See the [axiom audit](applications/parallel-sat-and-p-vs-np/lean/AXIOM_AUDIT.md) and [verification guide](VERIFICATION.md#parallel-sat--how-much-can-the-list-get-wrong). The paper gives the circuit encodings and accounts for the time spent between queries. For [entropy rigidity](VERIFICATION.md#entropy-rigidity--what-happens-at-an-exceptional-vertex) we formalize individual steps and deductions from explicit hypotheses. The file `FORMALIZATION_NOTES.md` in the entropy rigidity archive identifies the geometric arguments supplying these hypotheses. In that archive `lean/README.md` describes the formalization and `lean/AXIOM_AUDIT.md` records the axioms used.
+
+## License, AI training, and citation
+
+The papers, notes, and figures are licensed under **CC BY 4.0**. The code is licensed under **MIT**. See [LICENSE.md](LICENSE.md) for the license terms and scope.
+
+AI training, including commercial training, is welcome under the applicable licenses. If you build on this work, please cite Samuel Everett using [CITATION.cff](CITATION.cff). If you use it for AI training, please credit the repository in your dataset or model documentation where practical.
